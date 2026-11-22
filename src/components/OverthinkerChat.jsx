@@ -146,14 +146,18 @@ export function OverthinkerOrbIcon({ size = 34, isThinking = false }) {
 // ------------------------------------------------------------------ shared chat body
 function OverthinkerChatBody({
   mode = "github", // "github" | "world"
+  variant = "widget", // "widget" | "page"
   initialMessage,
   quickPrompts,
   dashboardContext,
   inputPlaceholder = "Pergunte algo...",
   statusSubtitle = "",
+  heroTitle = "",
+  heroSubtitle = "",
   showCloseButton = false,
   onClose
 }) {
+  const isPage = variant === "page";
   const [messages, setMessages] = useState([initialMessage]);
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
@@ -261,37 +265,56 @@ function OverthinkerChatBody({
         </div>
       </header>
 
-      <div className="overthinker-messages" aria-live="polite">
-        {messages.map((msg) => (
-          <motion.div
-            key={msg.id}
-            className={`overthinker-msg ${msg.role}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            {msg.role === "assistant" ? (
-              <FormattedMessage content={msg.content} />
-            ) : (
-              <p className="overthinker-md-p">{msg.content}</p>
-            )}
-            {msg.usedGithubTool && (
-              <span className="overthinker-tool-badge">
-                <GitBranch size={11} aria-hidden="true" />
-                Repositório consultado ao vivo na API do GitHub
-              </span>
-            )}
-          </motion.div>
-        ))}
-
-        {!hasUserMessages && !isThinking && (
-          <div className="overthinker-suggestions">
-            {quickPrompts.map((prompt) => (
-              <button key={prompt} type="button" className="overthinker-suggestion-chip" onClick={() => sendQuestion(prompt)}>
-                {prompt}
-              </button>
-            ))}
+      <div className={`overthinker-messages${isPage ? " is-page" : ""}`} aria-live="polite">
+        {isPage && !hasUserMessages && !isThinking ? (
+          <div className="overthinker-hero">
+            <div className="overthinker-hero-orb">
+              <OverthinkerOrbIcon size={54} />
+            </div>
+            {heroTitle && <h2>{heroTitle}</h2>}
+            {heroSubtitle && <p className="overthinker-hero-sub">{heroSubtitle}</p>}
+            <div className="overthinker-suggestions">
+              {quickPrompts.map((prompt) => (
+                <button key={prompt} type="button" className="overthinker-suggestion-chip" onClick={() => sendQuestion(prompt)}>
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
+        ) : (
+          <>
+            {messages.map((msg) => (
+              <motion.div
+                key={msg.id}
+                className={`overthinker-msg ${msg.role}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                {msg.role === "assistant" ? (
+                  <FormattedMessage content={msg.content} />
+                ) : (
+                  <p className="overthinker-md-p">{msg.content}</p>
+                )}
+                {msg.usedGithubTool && (
+                  <span className="overthinker-tool-badge">
+                    <GitBranch size={11} aria-hidden="true" />
+                    Repositório consultado ao vivo na API do GitHub
+                  </span>
+                )}
+              </motion.div>
+            ))}
+
+            {!hasUserMessages && !isThinking && (
+              <div className="overthinker-suggestions">
+                {quickPrompts.map((prompt) => (
+                  <button key={prompt} type="button" className="overthinker-suggestion-chip" onClick={() => sendQuestion(prompt)}>
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {isThinking && (
@@ -360,14 +383,17 @@ export function OverthinkerGitHubPanel({ profile, skills, languages, totalLangua
   );
 
   return (
-    <div className="github-ot-panel">
+    <div className="github-ot-panel is-page">
       <OverthinkerChatBody
         mode="github"
+        variant="page"
         initialMessage={INITIAL_GITHUB_MSG}
         quickPrompts={QUICK_PROMPTS_GITHUB}
         dashboardContext={dashboardContext}
-        inputPlaceholder="Pergunte sobre skills, projetos, idiomas ou experiência do Mikael..."
+        inputPlaceholder="Pergunte qualquer coisa sobre o dashboard..."
         statusSubtitle="Analista neural do portfólio & GitHub ao vivo"
+        heroTitle="Como posso ajudar com o dashboard?"
+        heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com dados ao vivo da API do GitHub."
       />
     </div>
   );

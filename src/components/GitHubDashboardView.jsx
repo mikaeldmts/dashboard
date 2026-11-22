@@ -43,7 +43,23 @@ export function GitHubDashboardView({
       initial="hidden"
       animate="visible"
     >
-      {/* Left column: original dashboard cards */}
+      {/* Chat-first page: Overthinker as the main surface (ChatGPT-style) */}
+      <motion.section
+        className="github-chat-hero"
+        variants={cardVariants}
+        aria-label="Overthinker — tira-dúvidas do dashboard"
+      >
+        <OverthinkerGitHubPanel
+          profile={profile}
+          skills={skills}
+          languages={languages}
+          totalLanguagesCount={totalLanguagesCount}
+          syncedAt={syncedAt}
+          statusText={ghStatusText}
+        />
+      </motion.section>
+
+      {/* Below the chat: the dashboard cards */}
       <div className="github-dashboard-cards">
         <div className="bento-top">
           <HeroCard profile={profile} variants={cardVariants} />
@@ -70,18 +86,6 @@ export function GitHubDashboardView({
           variants={cardVariants}
         />
       </div>
-
-      {/* Right column: Overthinker chat panel (open by default, profile-focused) */}
-      <aside className="github-dashboard-chat-col" aria-label="Assistente Overthinker — Perfil profissional">
-        <OverthinkerGitHubPanel
-          profile={profile}
-          skills={skills}
-          languages={languages}
-          totalLanguagesCount={totalLanguagesCount}
-          syncedAt={syncedAt}
-          statusText={ghStatusText}
-        />
-      </aside>
 
       <Footer />
     </motion.main>

@@ -7,3 +7,4 @@ dist/
 .agents/
 test-results/
 playwright-report/
+/freebuff-sites-build/

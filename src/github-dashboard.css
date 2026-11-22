@@ -1,42 +1,39 @@
 /* ================================================================
-   GitHub Dashboard — Two-Column Layout with Inline Overthinker
+   GitHub Dashboard — Chat-first page (Overthinker on top, cards below)
    ================================================================ */
 .github-dashboard-layout {
   position: relative;
   z-index: 1;
-  max-width: 1420px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 24px 24px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.72fr);
-  grid-template-rows: auto 1fr;
-  gap: 20px;
+  padding: 26px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
   min-height: calc(100dvh - 60px);
-  align-items: start;
+}
+
+/* Chat surface: the main thing visitors see when opening the page */
+.github-chat-hero {
+  width: 100%;
+  height: clamp(560px, calc(100dvh - 168px), 860px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .github-dashboard-cards {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  /* Scroll independently if content overflows */
   min-width: 0;
-}
-
-/* Chat column: sticky beside the cards */
-.github-dashboard-chat-col {
-  position: sticky;
-  top: calc(60px + 16px); /* topbar height + gap */
-  height: calc(100dvh - 60px - 40px);
-  min-height: 520px;
-  display: flex;
-  flex-direction: column;
 }
 
 .github-ot-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   background: rgba(11, 17, 30, 0.84);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -44,6 +41,10 @@
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+}
+
+.github-ot-panel.is-page {
+  border-radius: 24px;
 }
 
 .ot-body {
@@ -60,9 +61,89 @@
   overflow-y: auto;
 }
 
-/* Footer: layout stretches down to footer */
+/* ------------------------------------------------------------------
+   Page variant: roomier, centered conversation column (ChatGPT-ish)
+   ------------------------------------------------------------------ */
+.github-ot-panel.is-page .overthinker-header {
+  padding: 18px 24px;
+}
+
+.github-ot-panel.is-page .overthinker-messages {
+  padding: 26px max(20px, calc((100% - 900px) / 2));
+  gap: 14px;
+}
+
+.github-ot-panel.is-page .overthinker-msg {
+  max-width: min(86%, 720px);
+  padding: 13px 18px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  border-radius: 16px;
+}
+
+.github-ot-panel.is-page .overthinker-input-bar {
+  padding: 14px max(20px, calc((100% - 900px) / 2)) 18px;
+}
+
+.github-ot-panel.is-page .overthinker-input-bar textarea {
+  min-height: 46px;
+  padding: 11px 14px;
+  border-radius: 14px;
+}
+
+.github-ot-panel.is-page .overthinker-send-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+
+/* Empty state: centered greeting + suggestion chips */
+.overthinker-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  margin: auto 0;
+  padding: 16px 4px;
+}
+
+.overthinker-hero-orb {
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 40% 30%, rgba(56, 189, 248, 0.18), rgba(8, 12, 22, 0.6));
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 18px 40px -20px rgba(56, 189, 248, 0.6);
+}
+
+.overthinker-hero h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.overthinker-hero-sub {
+  margin: 0;
+  max-width: 560px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.overthinker-hero .overthinker-suggestions {
+  justify-content: center;
+  max-width: 720px;
+  margin-top: 6px;
+}
+
+/* Footer: pinned to the bottom of the page flow */
 .github-dashboard-layout > footer {
-  grid-column: 1 / -1;
   margin-top: auto;
 }
 
@@ -94,21 +175,37 @@
 }
 
 /* Responsive */
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .github-dashboard-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-    min-height: auto;
+    padding: 18px 16px 0;
+    gap: 18px;
   }
 
-  .github-dashboard-chat-col {
-    position: relative;
-    top: 0;
-    height: 72vh;
-    min-height: 480px;
+  .github-chat-hero {
+    height: calc(100dvh - 140px);
+    min-height: 520px;
   }
 
-  .github-dashboard-layout > footer {
-    grid-column: 1;
+  .github-ot-panel.is-page .overthinker-header {
+    padding: 14px 18px;
+  }
+
+  .github-ot-panel.is-page .overthinker-messages {
+    padding: 18px 16px;
+  }
+
+  .github-ot-panel.is-page .overthinker-msg {
+    max-width: 90%;
+    font-size: 0.88rem;
+  }
+
+  .github-ot-panel.is-page .overthinker-input-bar {
+    padding: 12px 16px 14px;
+  }
+
+  .overthinker-hero-orb {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
   }
 }
