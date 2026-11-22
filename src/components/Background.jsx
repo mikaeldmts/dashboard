@@ -3,7 +3,7 @@ import { Particles, ParticlesProvider } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
 import { useReducedMotion } from "framer-motion";
 
-const PARTICLE_COLORS = ["#60a5fa", "#93c5fd", "#818cf8", "#34d399"];
+const PARTICLE_COLORS = ["#f0f0f0", "#b0b0b0", "#bdbdbd", "#34d399"];
 
 export function createParticlesOptions(shouldReduceMotion = false) {
   return {
@@ -38,7 +38,7 @@ export function createParticlesOptions(shouldReduceMotion = false) {
           distance: 170,
           links: {
             opacity: 0.36,
-            color: "#60a5fa"
+            color: "#f0f0f0"
           }
         },
         attract: {
@@ -82,7 +82,7 @@ export function createParticlesOptions(shouldReduceMotion = false) {
       },
       links: {
         enable: true,
-        color: "#60a5fa",
+        color: "#f0f0f0",
         distance: 145,
         opacity: 0.16,
         width: 1

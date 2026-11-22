@@ -4,17 +4,17 @@ import { Activity, AlertTriangle, Sparkles, TrendingUp } from "lucide-react";
 const RADAR_AXES = [
   { key: "conflict", short: "Geopolítica", full: "Conflitos & Geopolítica", color: "#f87171" },
   { key: "economy", short: "Economia", full: "Economia & Mercados", color: "#fbbf24" },
-  { key: "tech", short: "Tecnologia", full: "Tecnologia & IA", color: "#38bdf8" },
-  { key: "society", short: "Sociedade", full: "Política & Sociedade", color: "#93c5fd" },
+  { key: "tech", short: "Tecnologia", full: "Tecnologia & IA", color: "#d4d4d4" },
+  { key: "society", short: "Sociedade", full: "Política & Sociedade", color: "#b0b0b0" },
   { key: "climate", short: "Clima", full: "Clima & Sísmico", color: "#34d399" }
 ];
 
 const DOMAIN_META = {
   conflict: { label: "Conflitos & Geopolítica", color: "#f87171" },
   economy: { label: "Economia & Mercados", color: "#fbbf24" },
-  tech: { label: "Tecnologia & IA", color: "#38bdf8" },
+  tech: { label: "Tecnologia & IA", color: "#d4d4d4" },
   climate: { label: "Clima & Sísmico", color: "#34d399" },
-  society: { label: "Política & Sociedade", color: "#93c5fd" }
+  society: { label: "Política & Sociedade", color: "#b0b0b0" }
 };
 
 function polarPoint(cx, cy, radius, index, total = 5) {
@@ -60,7 +60,7 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
                   key={lvl}
                   points={pts}
                   fill="none"
-                  stroke="rgba(148, 163, 184, 0.14)"
+                  stroke="rgba(255, 255, 255, 0.14)"
                   strokeWidth="1"
                 />
               );
@@ -76,7 +76,7 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
                     y1={cy}
                     x2={ox}
                     y2={oy}
-                    stroke="rgba(148, 163, 184, 0.16)"
+                    stroke="rgba(255, 255, 255, 0.16)"
                     strokeWidth="1"
                   />
                   <text
@@ -94,8 +94,8 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
 
             <polygon
               points={polygonPoints}
-              fill="rgba(56, 189, 248, 0.18)"
-              stroke="#38bdf8"
+              fill="rgba(240, 240, 240, 0.18)"
+              stroke="#d4d4d4"
               strokeWidth="1.8"
             />
 
@@ -113,7 +113,7 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
                     cy={pt.y}
                     r={active ? 6 : 4}
                     fill={pt.color}
-                    stroke="#06080f"
+                    stroke="#000000"
                     strokeWidth="1.5"
                   />
                 </g>
@@ -197,7 +197,7 @@ function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
     <div className="macro-chart-box">
       <div className="macro-chart-legend">
         <span>
-          <i style={{ background: "#38bdf8" }} /> PIB Real (% a.a.)
+          <i style={{ background: "#d4d4d4" }} /> PIB Real (% a.a.)
         </span>
         <span>
           <i style={{ background: "#fbbf24" }} /> Inflação (% a.a.)
@@ -216,14 +216,14 @@ function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
           y1={zeroY}
           x2={W - padX}
           y2={zeroY}
-          stroke="rgba(148, 163, 184, 0.22)"
+          stroke="rgba(255, 255, 255, 0.22)"
           strokeDasharray="3 4"
         />
 
         {gdpSeries.length >= 2 && (
           <polyline
             fill="none"
-            stroke="#38bdf8"
+            stroke="#d4d4d4"
             strokeWidth="2.2"
             points={buildPolyline(gdpMap)}
           />
@@ -252,7 +252,7 @@ function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
             >
               <rect x={cx - 18} y={0} width={36} height={H} fill="transparent" />
               {gdpVal != null && (
-                <circle cx={cx} cy={yFor(gdpVal)} r={activeIndex === idx ? 4.8 : 3.4} fill="#38bdf8" />
+                <circle cx={cx} cy={yFor(gdpVal)} r={activeIndex === idx ? 4.8 : 3.4} fill="#d4d4d4" />
               )}
               {infVal != null && (
                 <circle cx={cx} cy={yFor(infVal)} r={activeIndex === idx ? 4.6 : 3.2} fill="#fbbf24" />
@@ -362,7 +362,7 @@ export function TelemetryAnalyticsCard({
                 key={b.key}
                 style={{
                   width: `${Math.max(6, b.share)}%`,
-                  background: DOMAIN_META[b.key]?.color || "#60a5fa"
+                  background: DOMAIN_META[b.key]?.color || "#f0f0f0"
                 }}
                 title={`${b.label}: ${b.share}% (${b.count})`}
               />
@@ -372,7 +372,7 @@ export function TelemetryAnalyticsCard({
         <div className="domain-stack-legend">
           {breakdown.map((b) => (
             <span key={b.key}>
-              <i style={{ background: DOMAIN_META[b.key]?.color || "#60a5fa" }} />
+              <i style={{ background: DOMAIN_META[b.key]?.color || "#f0f0f0" }} />
               {b.label.split(" ")[0]} <strong>{b.share}%</strong>
             </span>
           ))}
@@ -418,7 +418,7 @@ function ProbabilityRing({ value = 50, impact = "Alto" }) {
   const clamped = Math.max(5, Math.min(98, Number(value) || 50));
   const offset = circumference - (clamped / 100) * circumference;
   const stroke =
-    impact === "Crítico" ? "#f87171" : impact === "Alto" ? "#fbbf24" : "#38bdf8";
+    impact === "Crítico" ? "#f87171" : impact === "Alto" ? "#fbbf24" : "#d4d4d4";
 
   return (
     <div className="prob-ring" aria-label={`Probabilidade estimada de ${clamped}%`}>
@@ -428,7 +428,7 @@ function ProbabilityRing({ value = 50, impact = "Alto" }) {
           cy="27"
           r={radius}
           fill="none"
-          stroke="rgba(148, 163, 184, 0.15)"
+          stroke="rgba(255, 255, 255, 0.15)"
           strokeWidth="3.5"
         />
         <circle

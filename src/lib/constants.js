@@ -83,7 +83,7 @@ export const SKILL_COLORS = {
   Firebase: "#ffca28",
   Git: "#f1502f",
   GitHub: "#8b949e",
-  "API REST": "#38bdf8",
+  "API REST": "#d4d4d4",
   "Express.js": "#a3a3a3",
   Bootstrap: "#7952b3",
   "Vue.js": "#42b883",

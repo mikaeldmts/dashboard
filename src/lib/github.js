@@ -192,7 +192,7 @@ export function hexToRgb(hexColor) {
 }
 
 export function getSkillColor(skillName) {
-  return SKILL_COLORS[skillName] || "#7dd3fc";
+  return SKILL_COLORS[skillName] || "#cfcfcf";
 }
 
 export function getSkillMeta(skillName) {

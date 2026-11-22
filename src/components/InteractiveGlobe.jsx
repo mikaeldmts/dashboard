@@ -19,10 +19,10 @@ import {
 
 const DOMAIN_COLORS = {
   conflict: "#f87171",
-  tech: "#38bdf8",
+  tech: "#d4d4d4",
   economy: "#fbbf24",
   climate: "#34d399",
-  society: "#93c5fd"
+  society: "#b0b0b0"
 };
 
 function clampLat(lat) {
@@ -243,9 +243,9 @@ export function InteractiveGlobe({
 
       // 1. Outer atmospheric scatter halo
       const outerHalo = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.16);
-      outerHalo.addColorStop(0, "rgba(56, 189, 248, 0.18)");
-      outerHalo.addColorStop(0.55, "rgba(96, 165, 250, 0.06)");
-      outerHalo.addColorStop(1, "rgba(6, 8, 15, 0)");
+      outerHalo.addColorStop(0, "rgba(240, 240, 240, 0.18)");
+      outerHalo.addColorStop(0.55, "rgba(240, 240, 240, 0.06)");
+      outerHalo.addColorStop(1, "rgba(10, 10, 10, 0)");
       ctx.fillStyle = outerHalo;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.16, 0, Math.PI * 2);
@@ -260,16 +260,16 @@ export function InteractiveGlobe({
         cy,
         radius
       );
-      oceanGrad.addColorStop(0, "#10203a");
-      oceanGrad.addColorStop(0.52, "#081224");
-      oceanGrad.addColorStop(1, "#040812");
+      oceanGrad.addColorStop(0, "#1a1a1a");
+      oceanGrad.addColorStop(0.52, "#060606");
+      oceanGrad.addColorStop(1, "#000000");
       ctx.fillStyle = oceanGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
 
       // 3. Graticule meridians & parallels
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       path(worldGeo.graticule);
@@ -305,30 +305,30 @@ export function InteractiveGlobe({
         path(item.feature);
 
         if (isSelected) {
-          ctx.fillStyle = "rgba(56, 189, 248, 0.42)";
+          ctx.fillStyle = "rgba(240, 240, 240, 0.42)";
         } else if (isHovered) {
-          ctx.fillStyle = "rgba(96, 165, 250, 0.28)";
+          ctx.fillStyle = "rgba(240, 240, 240, 0.28)";
         } else if (hotspot) {
           ctx.fillStyle =
             hotspot.domain === "conflict"
               ? "rgba(248, 113, 113, 0.19)"
               : hotspot.domain === "tech"
-                ? "rgba(56, 189, 248, 0.17)"
-                : "rgba(30, 49, 78, 0.92)";
+                ? "rgba(240, 240, 240, 0.17)"
+                : "rgba(52, 52, 52, 0.92)";
         } else {
-          ctx.fillStyle = "rgba(21, 34, 56, 0.92)";
+          ctx.fillStyle = "rgba(37, 37, 37, 0.92)";
         }
         ctx.fill();
 
         if (isSelected || isHovered) {
-          ctx.strokeStyle = isSelected ? "#7dd3fc" : "rgba(147, 197, 253, 0.75)";
+          ctx.strokeStyle = isSelected ? "#cfcfcf" : "rgba(240, 240, 240, 0.75)";
           ctx.lineWidth = isSelected ? 1.5 : 1.1;
           ctx.stroke();
         }
       }
 
       // 5. Internal country borders mesh
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
       ctx.lineWidth = 0.65;
       ctx.beginPath();
       path(worldGeo.borders);
@@ -386,7 +386,7 @@ export function InteractiveGlobe({
         const pt = projection([h.lon, h.lat]);
         if (!pt) continue;
 
-        const color = DOMAIN_COLORS[h.domain] || "#60a5fa";
+        const color = DOMAIN_COLORS[h.domain] || "#f0f0f0";
         const pulse = ((now * 0.0015 + i * 0.29) % 1);
 
         ctx.strokeStyle = color;
@@ -419,13 +419,13 @@ export function InteractiveGlobe({
           if (pt) {
             const [px, py] = pt;
             const ringR = 12 + Math.sin(now * 0.005) * 2;
-            ctx.strokeStyle = "#7dd3fc";
+            ctx.strokeStyle = "#cfcfcf";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.arc(px, py, ringR, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.fillStyle = "#38bdf8";
+            ctx.fillStyle = "#d4d4d4";
             ctx.beginPath();
             ctx.arc(px, py, 3.6, 0, Math.PI * 2);
             ctx.fill();
@@ -434,7 +434,7 @@ export function InteractiveGlobe({
       }
 
       // 10. Crisp planetary rim stroke
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.34)";
+      ctx.strokeStyle = "rgba(240, 240, 240, 0.34)";
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -599,7 +599,7 @@ export function InteractiveGlobe({
             <i style={{ background: "#f87171" }} /> Conflitos
           </span>
           <span>
-            <i style={{ background: "#38bdf8" }} /> Tecnologia/IA
+            <i style={{ background: "#d4d4d4" }} /> Tecnologia/IA
           </span>
           <span>
             <i style={{ background: "#fbbf24" }} /> Economia / Sismos

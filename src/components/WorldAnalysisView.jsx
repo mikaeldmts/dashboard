@@ -30,10 +30,10 @@ const DOMAIN_FILTERS = [
 
 const DOMAIN_BADGE = {
   conflict: { label: "Geopolítica", color: "#f87171" },
-  tech: { label: "Tecnologia", color: "#38bdf8" },
+  tech: { label: "Tecnologia", color: "#d4d4d4" },
   economy: { label: "Economia", color: "#fbbf24" },
   climate: { label: "Clima", color: "#34d399" },
-  society: { label: "Sociedade", color: "#93c5fd" }
+  society: { label: "Sociedade", color: "#b0b0b0" }
 };
 
 function formatRelativeTime(isoDate) {

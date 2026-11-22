@@ -76,7 +76,7 @@ export function DonutChart({
                   cy={CENTER}
                   r={RADIUS}
                   fill="none"
-                  stroke="rgba(130, 150, 180, 0.08)"
+                  stroke="rgba(255, 255, 255, 0.08)"
                   strokeWidth={STROKE_WIDTH}
                 />
 

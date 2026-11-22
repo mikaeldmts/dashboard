@@ -67,9 +67,9 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
 
       // Atmospheric outer aura
       const halo = ctx.createRadialGradient(cx, cy, radius * 0.78, cx, cy, radius * 1.28);
-      halo.addColorStop(0, "rgba(56, 189, 248, 0.14)");
-      halo.addColorStop(0.5, "rgba(96, 165, 250, 0.05)");
-      halo.addColorStop(1, "rgba(6, 8, 15, 0)");
+      halo.addColorStop(0, "rgba(240, 240, 240, 0.14)");
+      halo.addColorStop(0.5, "rgba(240, 240, 240, 0.05)");
+      halo.addColorStop(1, "rgba(10, 10, 10, 0)");
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.28, 0, Math.PI * 2);
@@ -84,9 +84,9 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
         cy,
         radius
       );
-      sphereGrad.addColorStop(0, "rgba(22, 37, 64, 0.92)");
-      sphereGrad.addColorStop(0.55, "rgba(10, 17, 32, 0.96)");
-      sphereGrad.addColorStop(1, "rgba(4, 7, 14, 0.99)");
+      sphereGrad.addColorStop(0, "rgba(41, 41, 41, 0.92)");
+      sphereGrad.addColorStop(0.55, "rgba(20, 20, 20, 0.96)");
+      sphereGrad.addColorStop(1, "rgba(8, 8, 8, 0.99)");
       ctx.fillStyle = sphereGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -98,7 +98,7 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.clip();
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.09)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
       ctx.lineWidth = 1;
 
       for (let i = -4; i <= 4; i += 1) {
@@ -119,11 +119,11 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
 
       // Telemetry pulse nodes on planetary surface
       const beacons = [
-        { a: 0.9, b: -0.25, color: "#38bdf8" },
+        { a: 0.9, b: -0.25, color: "#d4d4d4" },
         { a: 1.45, b: 0.12, color: "#34d399" },
         { a: 2.05, b: -0.35, color: "#fbbf24" },
         { a: 2.6, b: 0.28, color: "#f87171" },
-        { a: 0.35, b: 0.32, color: "#60a5fa" }
+        { a: 0.35, b: 0.32, color: "#f0f0f0" }
       ];
 
       beacons.forEach((b, idx) => {
@@ -150,7 +150,7 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
       ctx.restore();
 
       // Crisp horizon rim arc
-      ctx.strokeStyle = "rgba(96, 165, 250, 0.34)";
+      ctx.strokeStyle = "rgba(240, 240, 240, 0.34)";
       ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -160,7 +160,7 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-0.32);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.strokeStyle = "rgba(240, 240, 240, 0.16)";
       ctx.setLineDash([5, 9]);
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -172,7 +172,7 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
       const sx = Math.cos(satAngle) * radius * 1.18;
       const sy = Math.sin(satAngle) * radius * 0.42;
       ctx.setLineDash([]);
-      ctx.fillStyle = "#eaf0f9";
+      ctx.fillStyle = "#f2f2f2";
       ctx.beginPath();
       ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
       ctx.fill();

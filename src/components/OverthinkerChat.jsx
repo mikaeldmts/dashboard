@@ -108,26 +108,26 @@ export function OverthinkerOrbIcon({ size = 34, isThinking = false }) {
     >
       <defs>
         <radialGradient id={`ot-core-${uid}`} cx="38%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#e0f2fe" />
-          <stop offset="45%" stopColor="#38bdf8" />
+          <stop offset="0%" stopColor="#f0f0f0" />
+          <stop offset="45%" stopColor="#d4d4d4" />
           <stop offset="100%" stopColor="#10b981" />
         </radialGradient>
         <linearGradient id={`ot-ring-a-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.95" />
-          <stop offset="50%" stopColor="#60a5fa" stopOpacity="0.35" />
+          <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#f0f0f0" stopOpacity="0.35" />
           <stop offset="100%" stopColor="#34d399" stopOpacity="0.9" />
         </linearGradient>
         <linearGradient id={`ot-ring-b-${uid}`} x1="100%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#34d399" stopOpacity="0.9" />
-          <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#93c5fd" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#d4d4d4" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#b0b0b0" stopOpacity="0.95" />
         </linearGradient>
       </defs>
-      <circle cx="24" cy="24" r="20" stroke="rgba(147,197,253,0.28)" strokeWidth="1" strokeDasharray="3 4" className="ot-halo-ring" />
+      <circle cx="24" cy="24" r="20" stroke="rgba(240, 240, 240, 0.28)" strokeWidth="1" strokeDasharray="3 4" className="ot-halo-ring" />
       <g transform="rotate(-32 24 24)">
         <g className="ot-orbit-cw">
           <ellipse cx="24" cy="24" rx="17.5" ry="7.5" stroke={`url(#ot-ring-a-${uid})`} strokeWidth="1.5" />
-          <circle cx="41.5" cy="24" r="2.3" fill="#7dd3fc" />
+          <circle cx="41.5" cy="24" r="2.3" fill="#cfcfcf" />
         </g>
       </g>
       <g transform="rotate(34 24 24)">
@@ -136,7 +136,7 @@ export function OverthinkerOrbIcon({ size = 34, isThinking = false }) {
           <circle cx="6.5" cy="24" r="2.1" fill="#34d399" />
         </g>
       </g>
-      <circle cx="24" cy="24" r="8.2" fill="rgba(56,189,248,0.18)" className="ot-core-pulse" />
+      <circle cx="24" cy="24" r="8.2" fill="rgba(240, 240, 240, 0.18)" className="ot-core-pulse" />
       <circle cx="24" cy="24" r="5.6" fill={`url(#ot-core-${uid})`} />
       <circle cx="22.2" cy="22" r="1.5" fill="#ffffff" fillOpacity="0.85" />
     </svg>
