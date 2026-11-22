@@ -65,9 +65,9 @@ export function useOrganicLoop(fn, { baseMs = 900, spread = 0.45, seed = 0, enab
 
 /**
  * Mantém um valor por linha, e cada linha é atualizada no próprio ritmo.
- * Um único requestAnimationFrame serve de relógio, mas só as linhas cujo
- * horário venceu são recomputadas — por isso as barras param de pulsar
- * em uníssono.
+ * Um temporizador acorda só quando a próxima linha vence (as barras
+ * animam pela transição de CSS), então não há trabalho a 60/120 fps —
+ * o que derrubava o celular. A aba oculta suspende as atualizações.
  */
 export function useOrganicRows(
   count,
@@ -91,10 +91,29 @@ export function useOrganicRows(
     const nextAt = live.map(() => Date.now() + 120 + rand() * baseMs * 1.7);
     setRows(live);
 
-    let raf = 0;
-    const frame = () => {
-      raf = window.requestAnimationFrame(frame);
-      // rAF entrega tempo relativo; os vencimentos usam epoch (Date.now).
+    let timer = null;
+    let stopped = false;
+
+    const schedule = (delay) => {
+      if (stopped) return;
+      let wait = delay;
+      if (wait == null) {
+        const now = Date.now();
+        wait = Infinity;
+        for (let index = 0; index < count; index += 1) {
+          wait = Math.min(wait, nextAt[index] - now);
+        }
+        wait = Math.max(90, wait);
+      }
+      timer = window.setTimeout(tick, wait);
+    };
+
+    const tick = () => {
+      if (stopped) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        schedule(1000);
+        return;
+      }
       const now = Date.now();
       let dirty = false;
       for (let index = 0; index < count; index += 1) {
@@ -104,10 +123,15 @@ export function useOrganicRows(
         dirty = true;
       }
       if (dirty) setRows(live.slice());
+      schedule();
     };
 
-    raf = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(raf);
+    schedule(120);
+
+    return () => {
+      stopped = true;
+      if (timer) window.clearTimeout(timer);
+    };
   }, [count, baseMs, spread, seed, enabled]);
 
   return rows;

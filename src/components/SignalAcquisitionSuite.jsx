@@ -11,6 +11,7 @@ import {
   clamp
 } from "../lib/telemetry.js";
 import { useOrganicLoop, useOrganicRows, useOrganicValue } from "../lib/organic.js";
+import { createSizeTracker, getPerfProfile, startFrameLoop } from "../lib/performance.js";
 
 const TONE = {
   conflict: "#f87171",
@@ -150,10 +151,16 @@ function SpectralArray({ seedBase }) {
     if (!ctx) return undefined;
     const buffer = document.createElement("canvas");
     const bctx = buffer.getContext("2d");
-    let raf = 0;
+    const profile = getPerfProfile();
+    const size = createSizeTracker(canvas, { width: 320, height: 186 });
     let lastPush = 0;
     let width = 0;
     let height = 0;
+    let fade = null;
+    let fadeKey = "";
+
+    // Amplitude de cada canal: uma vez por linha, não a cada pixel.
+    const channelPeaks = SPECTRAL_CHANNELS.map(() => 0.5);
 
     const pushRow = (now) => {
       const w = buffer.width;
@@ -163,6 +170,11 @@ function SpectralArray({ seedBase }) {
       bctx.fillStyle = "#080808";
       bctx.fillRect(0, 0, w, 1);
 
+      for (let i = 0; i < SPECTRAL_CHANNELS.length; i += 1) {
+        channelPeaks[i] =
+          0.3 + 0.7 * drift(seedBase + i * 131, now, 0.0004 + i * 0.000012, i);
+      }
+
       for (let x = 0; x < w; x += 2) {
         const freq = x / w;
         let peak = 0;
@@ -171,8 +183,7 @@ function SpectralArray({ seedBase }) {
           const channel = SPECTRAL_CHANNELS[i];
           const offset = (freq - channel.center) / channel.width;
           if (offset < -2 || offset > 2) continue;
-          const live = 0.3 + 0.7 * drift(seedBase + i * 131, now, 0.0004 + i * 0.000012, i);
-          const amplitude = Math.exp(-offset * offset) * live * channel.gain;
+          const amplitude = Math.exp(-offset * offset) * channelPeaks[i] * channel.gain;
           if (amplitude > peak) {
             peak = amplitude;
             strongest = channel;
@@ -184,11 +195,12 @@ function SpectralArray({ seedBase }) {
       }
     };
 
+    const rowMs = profile.lowPower ? 56 : 44;
+
     const frame = (now) => {
-      raf = window.requestAnimationFrame(frame);
-      const rect = canvas.getBoundingClientRect();
-      const cssWidth = Math.max(180, Math.round(rect.width));
-      const cssHeight = Math.max(80, Math.round(rect.height));
+      const measured = size.read();
+      const cssWidth = Math.max(180, Math.round(measured.width));
+      const cssHeight = Math.max(80, Math.round(measured.height));
 
       if (width !== cssWidth || height !== cssHeight) {
         width = cssWidth;
@@ -199,7 +211,7 @@ function SpectralArray({ seedBase }) {
         bctx.fillRect(0, 0, buffer.width, buffer.height);
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, profile.dprCap);
       const targetW = Math.round(cssWidth * dpr);
       const targetH = Math.round(cssHeight * dpr);
       if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -207,7 +219,7 @@ function SpectralArray({ seedBase }) {
         canvas.height = targetH;
       }
 
-      if (now - lastPush >= 44) {
+      if (now - lastPush >= rowMs) {
         lastPush = now;
         pushRow(now);
       }
@@ -217,9 +229,13 @@ function SpectralArray({ seedBase }) {
       ctx.drawImage(buffer, 0, 0, cssWidth, cssHeight);
 
       // Máscaras de leitura: fading inferior + régua de frequência
-      const fade = ctx.createLinearGradient(0, cssHeight * 0.55, 0, cssHeight);
-      fade.addColorStop(0, "rgba(8, 8, 8, 0)");
-      fade.addColorStop(1, "rgba(8, 8, 8, 0.92)");
+      const key = `${cssWidth}x${cssHeight}`;
+      if (fadeKey !== key) {
+        fade = ctx.createLinearGradient(0, cssHeight * 0.55, 0, cssHeight);
+        fade.addColorStop(0, "rgba(8, 8, 8, 0)");
+        fade.addColorStop(1, "rgba(8, 8, 8, 0.92)");
+        fadeKey = key;
+      }
       ctx.fillStyle = fade;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
 
@@ -240,8 +256,11 @@ function SpectralArray({ seedBase }) {
       ctx.stroke();
     };
 
-    raf = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(raf);
+    const stopLoop = startFrameLoop(frame, { element: canvas, fps: profile.canvasFps });
+    return () => {
+      stopLoop();
+      size.stop();
+    };
   }, [seedBase]);
 
   return (
@@ -510,14 +529,15 @@ function OrbitalAcquisition({ seedBase, site }) {
     if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
-    let raf = 0;
+    const profile = getPerfProfile();
+    const size = createSizeTracker(canvas, { width: 240, height: 240 });
+    const steps = profile.orbitSteps;
 
     const frame = (now) => {
-      raf = window.requestAnimationFrame(frame);
-      const rect = canvas.getBoundingClientRect();
-      const cssWidth = Math.max(160, Math.round(rect.width));
-      const cssHeight = Math.max(160, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const measured = size.read();
+      const cssWidth = Math.max(160, Math.round(measured.width));
+      const cssHeight = Math.max(160, Math.round(measured.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, profile.dprCap);
       if (canvas.width !== Math.round(cssWidth * dpr) || canvas.height !== Math.round(cssHeight * dpr)) {
         canvas.width = Math.round(cssWidth * dpr);
         canvas.height = Math.round(cssHeight * dpr);
@@ -563,8 +583,8 @@ function OrbitalAcquisition({ seedBase, site }) {
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         let drawing = false;
-        for (let step = 0; step <= 180; step += 1) {
-          const u = (step / 180) * Math.PI * 2 + (now / sat.period) * Math.PI * 2 + sat.offset;
+        for (let step = 0; step <= steps; step += 1) {
+          const u = (step / steps) * Math.PI * 2 + (now / sat.period) * Math.PI * 2 + sat.offset;
           const [lon, lat] = orbitalSubpoint(sat.inclination, sat.node, u);
           const look = lookAngles(siteLon, siteLat, lon, lat);
           if (look.elevation < 1) {
@@ -613,8 +633,11 @@ function OrbitalAcquisition({ seedBase, site }) {
       });
     };
 
-    raf = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(raf);
+    const stopLoop = startFrameLoop(frame, { element: canvas, fps: profile.canvasFps });
+    return () => {
+      stopLoop();
+      size.stop();
+    };
   }, [constellation, siteLat, siteLon]);
 
   const tracked = readout.tracked;
@@ -709,14 +732,16 @@ export function LiveIngestRail({ articles = [], stats, updatedAt }) {
     if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
-    let raf = 0;
+    const profile = getPerfProfile();
+    const size = createSizeTracker(canvas, { width: 120, height: 28 });
+    let fill = null;
+    let fillKey = "";
 
     const frame = () => {
-      raf = window.requestAnimationFrame(frame);
-      const rect = canvas.getBoundingClientRect();
-      const cssWidth = Math.max(120, Math.round(rect.width));
-      const cssHeight = Math.max(24, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const measured = size.read();
+      const cssWidth = Math.max(120, Math.round(measured.width));
+      const cssHeight = Math.max(24, Math.round(measured.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, profile.dprCap);
       if (canvas.width !== Math.round(cssWidth * dpr) || canvas.height !== Math.round(cssHeight * dpr)) {
         canvas.width = Math.round(cssWidth * dpr);
         canvas.height = Math.round(cssHeight * dpr);
@@ -746,15 +771,22 @@ export function LiveIngestRail({ articles = [], stats, updatedAt }) {
       ctx.lineTo(cssWidth, cssHeight);
       ctx.lineTo(0, cssHeight);
       ctx.closePath();
-      const fill = ctx.createLinearGradient(0, 0, 0, cssHeight);
-      fill.addColorStop(0, "rgba(240, 240, 240, 0.22)");
-      fill.addColorStop(1, "rgba(240, 240, 240, 0)");
+      const key = `${cssWidth}x${cssHeight}`;
+      if (fillKey !== key) {
+        fill = ctx.createLinearGradient(0, 0, 0, cssHeight);
+        fill.addColorStop(0, "rgba(240, 240, 240, 0.22)");
+        fill.addColorStop(1, "rgba(240, 240, 240, 0)");
+        fillKey = key;
+      }
       ctx.fillStyle = fill;
       ctx.fill();
     };
 
-    raf = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(raf);
+    const stopLoop = startFrameLoop(frame, { element: canvas, fps: profile.sparkFps });
+    return () => {
+      stopLoop();
+      size.stop();
+    };
   }, []);
 
   return (

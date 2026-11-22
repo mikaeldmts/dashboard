@@ -2,17 +2,22 @@ import { useCallback, useMemo } from "react";
 import { Particles, ParticlesProvider } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
 import { useReducedMotion } from "framer-motion";
+import { getPerfProfile } from "../lib/performance.js";
 
 const PARTICLE_COLORS = ["#f0f0f0", "#b0b0b0", "#bdbdbd", "#34d399"];
 
-export function createParticlesOptions(shouldReduceMotion = false) {
+export function createParticlesOptions(shouldReduceMotion = false, profile = null) {
+  // Em celulares a malha de partículas cobre a tela inteira: desenhar em
+  // 3x (retina) e a 60 fps custa caro e não muda o que se vê.
+  const lean = Boolean(profile?.lowPower);
+
   return {
     autoPlay: !shouldReduceMotion,
     fullScreen: {
       enable: false
     },
-    fpsLimit: 60,
-    detectRetina: true,
+    fpsLimit: lean ? 40 : 60,
+    detectRetina: !lean,
     resize: {
       enable: true
     },
@@ -55,7 +60,7 @@ export function createParticlesOptions(shouldReduceMotion = false) {
     },
     particles: {
       number: {
-        value: 48,
+        value: lean ? 32 : 48,
         density: {
           enable: true,
           width: 1440,
@@ -109,7 +114,7 @@ export function Background() {
   }, []);
 
   const options = useMemo(
-    () => createParticlesOptions(Boolean(shouldReduceMotion)),
+    () => createParticlesOptions(Boolean(shouldReduceMotion), getPerfProfile()),
     [shouldReduceMotion]
   );
 

@@ -3133,3 +3133,42 @@
     animation: none;
   }
 }
+
+/* ================================================================
+   Desempenho em telas pequenas
+   Nada é removido: mesmos cartões, mesmas animações. O desfoque de
+   fundo (que obriga a GPU a recompor a página inteira a cada quadro)
+   dá lugar a uma superfície praticamente opaca, invisível no tema
+   escuro, e o brilho ambiente perde raio de desfoque.
+   ================================================================ */
+@media (max-width: 900px) {
+  .world-command-bar,
+  .globe-card,
+  .world-intel-console,
+  .world-panel-card,
+  .prediction-card,
+  .signal-card {
+    background: rgba(20, 20, 20, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .topbar {
+    background: rgba(9, 9, 9, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .card,
+  .streaming-hero,
+  .streaming-detail-card,
+  .streaming-article {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ambient-glow {
+    filter: blur(58px);
+    opacity: 0.18;
+  }
+}

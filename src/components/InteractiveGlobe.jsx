@@ -18,6 +18,14 @@ import {
   STRATEGIC_COUNTRY_COORDS
 } from "../data/countryCatalog.js";
 import { clockStamp, fingerprint, orbitalSubpoint } from "../lib/telemetry.js";
+import { createSizeTracker, getPerfProfile, startFrameLoop } from "../lib/performance.js";
+
+const DEFAULT_COUNTRY_FILL = "rgba(37, 37, 37, 0.92)";
+const SELECTED_COUNTRY_FILL = "rgba(240, 240, 240, 0.42)";
+const HOVERED_COUNTRY_FILL = "rgba(240, 240, 240, 0.28)";
+const CONFLICT_FILL = "rgba(248, 113, 113, 0.19)";
+const TECH_FILL = "rgba(240, 240, 240, 0.17)";
+const HOT_COUNTRY_FILL = "rgba(52, 52, 52, 0.92)";
 
 const DOMAIN_COLORS = {
   conflict: "#f87171",
@@ -221,7 +229,8 @@ export function InteractiveGlobe({
     return closest;
   };
 
-  // Main 60fps Canvas Render Loop
+  // Loop de render do globo: fps e resolução acompanham o aparelho, e o
+  // desenho para enquanto o globo está fora da tela ou a aba oculta.
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
@@ -229,13 +238,18 @@ export function InteractiveGlobe({
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
-    let rafId = 0;
-    let lastTs = performance.now();
+    const profile = getPerfProfile();
+    const size = createSizeTracker(container, { width: 520, height: 520 });
 
-    const renderFrame = (now) => {
-      const dt = Math.min(48, now - lastTs);
-      lastTs = now;
+    // Projeção e caminho reaproveitados: criar um geoPath por quadro custa caro.
+    const projection = geoOrthographic().clipAngle(90);
+    const path = geoPath(projection, ctx);
+    const satCircle = geoCircle();
 
+    let gradients = { key: "", outer: null, ocean: null };
+    let overlayCache = { hotspots: null, filter: null, map: new Map() };
+
+    const renderFrame = (now, dt) => {
       // Update camera rotation
       if (!dragStateRef.current.active) {
         if (targetRotationRef.current) {
@@ -260,9 +274,10 @@ export function InteractiveGlobe({
         }
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = container.clientWidth || 520;
-      const height = container.clientHeight || 520;
+      const dpr = Math.min(window.devicePixelRatio || 1, profile.dprCap);
+      const measured = size.read();
+      const width = Math.round(measured.width) || container.clientWidth || 520;
+      const height = Math.round(measured.height) || container.clientHeight || 520;
       if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
@@ -276,40 +291,43 @@ export function InteractiveGlobe({
       const cy = height / 2;
       const radius = Math.min(width, height) * 0.445;
 
-      const projection = geoOrthographic()
-        .translate([cx, cy])
-        .scale(radius)
-        .rotate(rotationRef.current)
-        .clipAngle(90);
+      projection.translate([cx, cy]).scale(radius).rotate(rotationRef.current);
 
-      const path = geoPath(projection, ctx);
       const viewCenterForOrbit = [-rotationRef.current[0], -rotationRef.current[1]];
       const frontFacing = (lon, lat) =>
         geoDistance([lon, lat], viewCenterForOrbit) < Math.PI / 2 - 0.02;
 
+      // Gradientes só mudam quando o globo é redimensionado.
+      const gradientKey = `${Math.round(cx)}|${Math.round(cy)}|${Math.round(radius)}`;
+      if (gradients.key !== gradientKey) {
+        const outerHalo = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.16);
+        outerHalo.addColorStop(0, "rgba(240, 240, 240, 0.18)");
+        outerHalo.addColorStop(0.55, "rgba(240, 240, 240, 0.06)");
+        outerHalo.addColorStop(1, "rgba(10, 10, 10, 0)");
+
+        const oceanGrad = ctx.createRadialGradient(
+          cx - radius * 0.3,
+          cy - radius * 0.32,
+          radius * 0.06,
+          cx,
+          cy,
+          radius
+        );
+        oceanGrad.addColorStop(0, "#1a1a1a");
+        oceanGrad.addColorStop(0.52, "#060606");
+        oceanGrad.addColorStop(1, "#000000");
+
+        gradients = { key: gradientKey, outer: outerHalo, ocean: oceanGrad };
+      }
+
       // 1. Outer atmospheric scatter halo
-      const outerHalo = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.16);
-      outerHalo.addColorStop(0, "rgba(240, 240, 240, 0.18)");
-      outerHalo.addColorStop(0.55, "rgba(240, 240, 240, 0.06)");
-      outerHalo.addColorStop(1, "rgba(10, 10, 10, 0)");
-      ctx.fillStyle = outerHalo;
+      ctx.fillStyle = gradients.outer;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.16, 0, Math.PI * 2);
       ctx.fill();
 
       // 2. Deep ocean sphere
-      const oceanGrad = ctx.createRadialGradient(
-        cx - radius * 0.3,
-        cy - radius * 0.32,
-        radius * 0.06,
-        cx,
-        cy,
-        radius
-      );
-      oceanGrad.addColorStop(0, "#1a1a1a");
-      oceanGrad.addColorStop(0.52, "#060606");
-      oceanGrad.addColorStop(1, "#000000");
-      ctx.fillStyle = oceanGrad;
+      ctx.fillStyle = gradients.ocean;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
@@ -329,48 +347,76 @@ export function InteractiveGlobe({
         activeDomainFilter: filter
       } = dataOverlayRef.current;
 
-      const hotspotByIso = new Map();
-      for (const h of liveHotspots) {
-        if (filter !== "all" && h.domain !== filter) continue;
-        hotspotByIso.set(h.iso2, h);
+      if (overlayCache.hotspots !== liveHotspots || overlayCache.filter !== filter) {
+        const map = new Map();
+        for (const h of liveHotspots) {
+          if (filter !== "all" && h.domain !== filter) continue;
+          map.set(h.iso2, h);
+        }
+        overlayCache = { hotspots: liveHotspots, filter, map };
       }
+      const hotspotByIso = overlayCache.map;
 
       const activeSelectedIso = selectedRef.current?.iso2;
       const activeSelectedId = selectedRef.current?.id;
       const activeHoveredId = hoveredIdRef.current;
 
       // 4. Country polygons
+      // Agrupados por cor: um `fill()` por grupo em vez de um por país
+      // (eram ~170 chamadas de preenchimento por quadro).
+      const fillBuckets = new Map();
+      const outlined = [];
       for (const item of worldGeo.enrichedFeatures) {
         const isSelected =
           (activeSelectedIso && item.meta.iso2 === activeSelectedIso) ||
           (activeSelectedId && item.meta.id === activeSelectedId);
         const isHovered = activeHoveredId && item.meta.id === activeHoveredId;
+
+        // Metade de trás do globo: o clip descartaria tudo, então nem projeta.
+        if (
+          !isSelected &&
+          !isHovered &&
+          geoDistance([item.meta.lon, item.meta.lat], viewCenterForOrbit) > Math.PI / 2 + 0.35
+        ) {
+          continue;
+        }
+
         const hotspot = item.meta.iso2 ? hotspotByIso.get(item.meta.iso2) : null;
 
+        let fill = DEFAULT_COUNTRY_FILL;
+        if (isSelected) {
+          fill = SELECTED_COUNTRY_FILL;
+        } else if (isHovered) {
+          fill = HOVERED_COUNTRY_FILL;
+        } else if (hotspot) {
+          fill =
+            hotspot.domain === "conflict"
+              ? CONFLICT_FILL
+              : hotspot.domain === "tech"
+                ? TECH_FILL
+                : HOT_COUNTRY_FILL;
+        }
+
+        const bucket = fillBuckets.get(fill);
+        if (bucket) bucket.push(item.feature);
+        else fillBuckets.set(fill, [item.feature]);
+
+        if (isSelected || isHovered) outlined.push({ feature: item.feature, isSelected });
+      }
+
+      for (const [fill, features] of fillBuckets) {
+        ctx.beginPath();
+        for (const feature of features) path(feature);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      for (const item of outlined) {
         ctx.beginPath();
         path(item.feature);
-
-        if (isSelected) {
-          ctx.fillStyle = "rgba(240, 240, 240, 0.42)";
-        } else if (isHovered) {
-          ctx.fillStyle = "rgba(240, 240, 240, 0.28)";
-        } else if (hotspot) {
-          ctx.fillStyle =
-            hotspot.domain === "conflict"
-              ? "rgba(248, 113, 113, 0.19)"
-              : hotspot.domain === "tech"
-                ? "rgba(240, 240, 240, 0.17)"
-                : "rgba(52, 52, 52, 0.92)";
-        } else {
-          ctx.fillStyle = "rgba(37, 37, 37, 0.92)";
-        }
-        ctx.fill();
-
-        if (isSelected || isHovered) {
-          ctx.strokeStyle = isSelected ? "#cfcfcf" : "rgba(240, 240, 240, 0.75)";
-          ctx.lineWidth = isSelected ? 1.5 : 1.1;
-          ctx.stroke();
-        }
+        ctx.strokeStyle = item.isSelected ? "#cfcfcf" : "rgba(240, 240, 240, 0.75)";
+        ctx.lineWidth = item.isSelected ? 1.5 : 1.1;
+        ctx.stroke();
       }
 
       // 5. Internal country borders mesh
@@ -411,8 +457,13 @@ export function InteractiveGlobe({
         ctx.setLineDash([3, 5]);
         ctx.beginPath();
         let penDown = false;
-        for (let k = 0; k <= 120; k += 1) {
-          const [tlon, tlat] = orbitalSubpoint(sat.inclination, nodeDrift, (k / 120) * Math.PI * 2);
+        const trackSteps = profile.lowPower ? 72 : 120;
+        for (let k = 0; k <= trackSteps; k += 1) {
+          const [tlon, tlat] = orbitalSubpoint(
+            sat.inclination,
+            nodeDrift,
+            (k / trackSteps) * Math.PI * 2
+          );
           if (!frontFacing(tlon, tlat)) {
             penDown = false;
             continue;
@@ -438,9 +489,7 @@ export function InteractiveGlobe({
         const spt = projection([slon, slat]);
         if (!spt) continue;
 
-        const footprint = geoCircle()
-          .center([slon, slat])
-          .radius(5.4 + (s % 3) * 1.4)();
+        const footprint = satCircle.center([slon, slat]).radius(5.4 + (s % 3) * 1.4)();
         ctx.beginPath();
         path(footprint);
         ctx.strokeStyle = "rgba(52, 211, 153, 0.26)";
@@ -631,11 +680,17 @@ export function InteractiveGlobe({
       ctx.stroke();
 
       ctx.restore();
-      rafId = window.requestAnimationFrame(renderFrame);
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
-    return () => window.cancelAnimationFrame(rafId);
+    const stopLoop = startFrameLoop(renderFrame, {
+      element: canvas,
+      fps: profile.globeFps
+    });
+
+    return () => {
+      stopLoop();
+      size.stop();
+    };
   }, [worldGeo, constellation]);
 
   // Pointer interaction handlers (drag to rotate + click to select country)
