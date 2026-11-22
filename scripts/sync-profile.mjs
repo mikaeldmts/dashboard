@@ -7,7 +7,7 @@ if (fs.existsSync(".env.local")) {
 }
 
 const username = process.env.GH_USERNAME || "mikaeldmts";
-const githubToken = process.env.GH_PROFILE_PAT || "";
+const githubToken = process.env.GITHUB_API_KEY || process.env.GH_PROFILE_PAT || process.env.GITHUB_TOKEN || "";
 const serviceAccountRaw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH || "service-account.json";
 

@@ -25,7 +25,8 @@ function getGithubHeaders() {
     Accept: "application/vnd.github+json",
     "User-Agent": "mikaeldmts-dashboard-overthinker"
   };
-  const token = process.env.GH_PROFILE_PAT || process.env.GITHUB_TOKEN;
+  const token =
+    process.env.GITHUB_API_KEY || process.env.GH_PROFILE_PAT || process.env.GITHUB_TOKEN;
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -78,10 +79,16 @@ async function getLiveGithubOverview(username = GITHUB_USERNAME) {
 
   const headers = getGithubHeaders();
   const encodedUser = encodeURIComponent(username);
+  // /users/{login}/repos nao lista repositorios privados; o dono do token precisa de /user/repos.
+  const includePrivateRepos =
+    Boolean(headers.Authorization) && username.toLowerCase() === GITHUB_USERNAME.toLowerCase();
+  const reposUrl = includePrivateRepos
+    ? "https://api.github.com/user/repos?affiliation=owner&visibility=all&sort=updated&per_page=100"
+    : `https://api.github.com/users/${encodedUser}/repos?sort=updated&per_page=100`;
 
   const [profileRes, reposRes, eventsRes] = await Promise.all([
     fetchJsonSafe(`https://api.github.com/users/${encodedUser}`, headers),
-    fetchJsonSafe(`https://api.github.com/users/${encodedUser}/repos?sort=updated&per_page=100`, headers),
+    fetchJsonSafe(reposUrl, headers),
     fetchJsonSafe(`https://api.github.com/users/${encodedUser}/events/public?per_page=12`, headers)
   ]);
 

@@ -108,7 +108,7 @@ describe("fetchGithubJson & fetchDashboardData", () => {
     const res = await fetchGithubJson("https://api.github.com/users/mikaeldmts", 'W/"etag1"', "mikaeldmts");
     expect(res).toEqual({ notModified: true, data: null, etag: 'W/"etag1"' });
     expect(fetchSpy).toHaveBeenCalledWith(
-      "https://api.github.com/users/mikaeldmts",
+      `/api/github?path=${encodeURIComponent("/users/mikaeldmts")}`,
       expect.objectContaining({
         headers: {
           Accept: "application/vnd.github+json",

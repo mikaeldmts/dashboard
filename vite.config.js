@@ -17,6 +17,10 @@ function localVercelApiPlugin() {
         const { default: worldIntelHandler } = await import("./api/world-intel.js");
         await worldIntelHandler(req, res);
       });
+      server.middlewares.use("/api/github", async (req, res) => {
+        const { default: githubHandler } = await import("./api/github.js");
+        await githubHandler(req, res);
+      });
     }
   };
 }
@@ -28,6 +32,9 @@ export default defineConfig(({ mode }) => {
   }
   if (env.GH_PROFILE_PAT && !process.env.GH_PROFILE_PAT) {
     process.env.GH_PROFILE_PAT = env.GH_PROFILE_PAT;
+  }
+  if (env.GITHUB_API_KEY && !process.env.GITHUB_API_KEY) {
+    process.env.GITHUB_API_KEY = env.GITHUB_API_KEY;
   }
 
   return {

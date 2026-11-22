@@ -203,6 +203,16 @@ export function getSkillDescription(skillName) {
   return SKILL_DESCRIPTIONS[skillName] || "Tecnologia utilizada em projetos reais do GitHub.";
 }
 
+const GITHUB_API_ORIGIN = "https://api.github.com";
+
+function toGithubProxyUrl(url) {
+  if (typeof url === "string" && url.startsWith(`${GITHUB_API_ORIGIN}/`)) {
+    const path = url.slice(GITHUB_API_ORIGIN.length);
+    return `/api/github?path=${encodeURIComponent(path)}`;
+  }
+  return url;
+}
+
 export async function fetchGithubJson(url, etag, username = APP_CONFIG.githubUsername, signal) {
   const lockedUntil = getRateLimitResetMs(username);
   if (lockedUntil) {
@@ -218,7 +228,7 @@ export async function fetchGithubJson(url, etag, username = APP_CONFIG.githubUse
   }
 
   const fetchOptions = signal ? { headers, signal } : { headers };
-  const response = await fetch(url, fetchOptions);
+  const response = await fetch(toGithubProxyUrl(url), fetchOptions);
   updateRateLimitFromHeaders(response, username);
 
   if (response.status === 304) {
