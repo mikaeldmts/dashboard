@@ -158,12 +158,28 @@
   color: #f7f7f7;
 }
 
-.welcome-lead {
-  margin: 0;
-  font-size: 1.02rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
-  max-width: 58ch;
+.welcome-user-handle {
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
+  color: transparent;
+  background: linear-gradient(100deg, #7f7f7f 18%, #f4f4f4 44%, #7f7f7f 70%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: welcome-user-shimmer 4.4s linear infinite;
+}
+
+@keyframes welcome-user-shimmer {
+  from {
+    background-position: 135% 0;
+  }
+  to {
+    background-position: -35% 0;
+  }
 }
 
 .welcome-cta-row {

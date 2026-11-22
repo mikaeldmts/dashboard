@@ -262,59 +262,10 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming })
             </div>
 
             <h1 className="welcome-headline">
-              Bem-vindo ao meu mundo de análise de dados.
+              Bem vindo ao meu observatório
             </h1>
 
-            <p className="welcome-lead">
-              Um espaço onde tecnologia, geopolítica e engenharia de dados se encontram.
-              Explore inteligência global ao vivo, métricas de código e um assistente de IA
-              treinado para falar sobre cada detalhe do meu trabalho.
-            </p>
-
-            <div className="welcome-tools-stack">
-              <span>React</span>
-              <span>Node.js</span>
-              <span>Python</span>
-              <span>Groq AI</span>
-              <span>Firebase</span>
-              <span>Vercel</span>
-              <span>d3-geo</span>
-              <span>REST APIs</span>
-            </div>
-
-            <div className="welcome-cta-row">
-              <motion.button
-                id="enter-dashboard-btn"
-                type="button"
-                className="welcome-primary-btn"
-                onClick={onEnterWorld}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Globe2 size={18} aria-hidden="true" />
-                <span>Entrar no Dashboard</span>
-                <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
-              </motion.button>
-
-              <button
-                id="enter-github-secondary-btn"
-                type="button"
-                className="welcome-secondary-btn"
-                onClick={onEnterGithub}
-              >
-                <span>Ver GitHub Dashboard</span>
-              </button>
-
-              <button
-                id="enter-streaming-btn"
-                type="button"
-                className="welcome-secondary-btn"
-                onClick={onEnterStreaming}
-              >
-                <PlaySquare size={14} aria-hidden="true" />
-                <span>My Streaming</span>
-              </button>
-            </div>
+            <span className="welcome-user-handle">datazeromi</span>
 
             {featured && (
               <div className="welcome-featured">
@@ -371,6 +322,51 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming })
                 </button>
               </div>
             )}
+
+            <div className="welcome-tools-stack">
+              <span>React</span>
+              <span>Node.js</span>
+              <span>Python</span>
+              <span>Groq AI</span>
+              <span>Firebase</span>
+              <span>Vercel</span>
+              <span>d3-geo</span>
+              <span>REST APIs</span>
+            </div>
+
+            <div className="welcome-cta-row">
+              <motion.button
+                id="enter-dashboard-btn"
+                type="button"
+                className="welcome-primary-btn"
+                onClick={onEnterWorld}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Globe2 size={18} aria-hidden="true" />
+                <span>Entrar no Dashboard</span>
+                <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
+              </motion.button>
+
+              <button
+                id="enter-github-secondary-btn"
+                type="button"
+                className="welcome-secondary-btn"
+                onClick={onEnterGithub}
+              >
+                <span>Ver GitHub Dashboard</span>
+              </button>
+
+              <button
+                id="enter-streaming-btn"
+                type="button"
+                className="welcome-secondary-btn"
+                onClick={onEnterStreaming}
+              >
+                <PlaySquare size={14} aria-hidden="true" />
+                <span>My Streaming</span>
+              </button>
+            </div>
           </motion.div>
 
           <motion.aside
