@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   geoArea,
   geoCentroid,
+  geoCircle,
   geoContains,
   geoDistance,
   geoGraticule10,
@@ -16,6 +17,7 @@ import {
   resolveCountryFromFeature,
   STRATEGIC_COUNTRY_COORDS
 } from "../data/countryCatalog.js";
+import { clockStamp, fingerprint, orbitalSubpoint } from "../lib/telemetry.js";
 
 const DOMAIN_COLORS = {
   conflict: "#f87171",
@@ -70,6 +72,47 @@ export function InteractiveGlobe({
 
   const dataOverlayRef = useRef({ hotspots, quakes, eonet, activeDomainFilter });
   dataOverlayRef.current = { hotspots, quakes, eonet, activeDomainFilter };
+
+  const targetsRef = useRef([]);
+  targetsRef.current = useMemo(() => {
+    const list = [];
+    hotspots.slice(0, 4).forEach((spot) => {
+      list.push({
+        lon: spot.lon,
+        lat: spot.lat,
+        tag: spot.iso2 || "FOCO",
+        tone: DOMAIN_COLORS[spot.domain] || "#f0f0f0"
+      });
+    });
+    quakes.slice(0, 3).forEach((quake) => {
+      list.push({
+        lon: quake.lon,
+        lat: quake.lat,
+        tag: `M${Number(quake.mag || 0).toFixed(1)}`,
+        tone: quake.mag >= 5.5 ? "#f87171" : "#fbbf24"
+      });
+    });
+    eonet.slice(0, 2).forEach((event) => {
+      list.push({ lon: event.lon, lat: event.lat, tag: "EO", tone: "#34d399" });
+    });
+    return list.slice(0, 7);
+  }, [hotspots, quakes, eonet]);
+
+  const constellation = useMemo(
+    () => [
+      { id: "ORB-11", inclination: 51.6, node: 24, period: 54000, offset: 0.6 },
+      { id: "ORB-24", inclination: 97.4, node: 161, period: 61500, offset: 2.4 },
+      { id: "ORB-38", inclination: 28.5, node: 268, period: 47500, offset: 4.1 }
+    ],
+    []
+  );
+
+  const [acquisitionTick, setAcquisitionTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setAcquisitionTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Precompute world geometries once
   const worldGeo = useMemo(() => {
@@ -240,6 +283,9 @@ export function InteractiveGlobe({
         .clipAngle(90);
 
       const path = geoPath(projection, ctx);
+      const viewCenterForOrbit = [-rotationRef.current[0], -rotationRef.current[1]];
+      const frontFacing = (lon, lat) =>
+        geoDistance([lon, lat], viewCenterForOrbit) < Math.PI / 2 - 0.02;
 
       // 1. Outer atmospheric scatter halo
       const outerHalo = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.16);
@@ -339,6 +385,108 @@ export function InteractiveGlobe({
       const isVisibleOnFront = (lon, lat) =>
         geoDistance([lon, lat], viewCenter) < Math.PI / 2 - 0.04;
 
+      // 5b. Varredura raster de imageamento
+      const sweepY = cy - radius + ((now * 0.026) % (radius * 2));
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+      const sweepTrail = ctx.createLinearGradient(0, sweepY - 52, 0, sweepY);
+      sweepTrail.addColorStop(0, "rgba(240, 240, 240, 0)");
+      sweepTrail.addColorStop(0.74, "rgba(240, 240, 240, 0.045)");
+      sweepTrail.addColorStop(1, "rgba(240, 240, 240, 0.14)");
+      ctx.fillStyle = sweepTrail;
+      ctx.fillRect(cx - radius, sweepY - 52, radius * 2, 52);
+      ctx.fillStyle = "rgba(240, 240, 240, 0.42)";
+      ctx.fillRect(cx - radius, sweepY, radius * 2, 1);
+      ctx.restore();
+
+      // 5c. Trajetórias orbitais, pegada de cobertura e enlace de downlink
+      for (let s = 0; s < constellation.length; s += 1) {
+        const sat = constellation[s];
+        const nodeDrift = sat.node + (now / sat.period) * 2.6;
+
+        ctx.strokeStyle = "rgba(240, 240, 240, 0.17)";
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        let penDown = false;
+        for (let k = 0; k <= 120; k += 1) {
+          const [tlon, tlat] = orbitalSubpoint(sat.inclination, nodeDrift, (k / 120) * Math.PI * 2);
+          if (!frontFacing(tlon, tlat)) {
+            penDown = false;
+            continue;
+          }
+          const tpt = projection([tlon, tlat]);
+          if (!tpt) {
+            penDown = false;
+            continue;
+          }
+          if (!penDown) {
+            ctx.moveTo(tpt[0], tpt[1]);
+            penDown = true;
+          } else {
+            ctx.lineTo(tpt[0], tpt[1]);
+          }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const u = (now / sat.period) * Math.PI * 2 + sat.offset;
+        const [slon, slat] = orbitalSubpoint(sat.inclination, nodeDrift, u);
+        if (!frontFacing(slon, slat)) continue;
+        const spt = projection([slon, slat]);
+        if (!spt) continue;
+
+        const footprint = geoCircle()
+          .center([slon, slat])
+          .radius(5.4 + (s % 3) * 1.4)();
+        ctx.beginPath();
+        path(footprint);
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.26)";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(52, 211, 153, 0.07)";
+        ctx.fill();
+
+        ctx.fillStyle = "#f0f0f0";
+        ctx.beginPath();
+        ctx.arc(spt[0], spt[1], 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(240, 240, 240, 0.5)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(spt[0], spt[1], 5.4 + Math.sin(now * 0.003 + s) * 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (s === 0) {
+          let nearest = null;
+          let nearestDistance = 0.9;
+          for (const spot of liveHotspots) {
+            const dist = geoDistance([slon, slat], [spot.lon, spot.lat]);
+            if (dist < nearestDistance) {
+              nearestDistance = dist;
+              nearest = spot;
+            }
+          }
+          if (nearest && frontFacing(nearest.lon, nearest.lat)) {
+            const groundPoint = projection([nearest.lon, nearest.lat]);
+            if (groundPoint) {
+              ctx.strokeStyle = "rgba(240, 240, 240, 0.24)";
+              ctx.lineWidth = 0.8;
+              ctx.setLineDash([2, 4]);
+              ctx.beginPath();
+              ctx.moveTo(spt[0], spt[1]);
+              ctx.lineTo(groundPoint[0], groundPoint[1]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+        }
+      }
+
       // 6. Live NASA EONET natural markers
       if (filter === "all" || filter === "climate") {
         for (const ev of liveEonet.slice(0, 14)) {
@@ -433,6 +581,48 @@ export function InteractiveGlobe({
         }
       }
 
+      // 9b. Retículos de aquisição pontual em pontos de interesse
+      const acquisitionTargets = targetsRef.current;
+      ctx.font = "8px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      for (let i = 0; i < acquisitionTargets.length; i += 1) {
+        const target = acquisitionTargets[i];
+        if (!frontFacing(target.lon, target.lat)) continue;
+        const apt = projection([target.lon, target.lat]);
+        if (!apt) continue;
+
+        const cycle = (now * 0.00021 + fingerprint(i, 3) * 0.8) % 1;
+        const alpha =
+          cycle < 0.14 ? cycle / 0.14 : cycle > 0.88 ? (1 - cycle) / 0.12 : 1;
+        if (alpha <= 0.03) continue;
+
+        const opening = 5 + 4 * Math.sin(Math.min(1, cycle * 1.8) * Math.PI);
+        const px = apt[0];
+        const py = apt[1];
+        ctx.strokeStyle = `rgba(240, 240, 240, ${(0.4 * alpha).toFixed(3)})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(px - opening, py - opening + 3);
+        ctx.lineTo(px - opening, py - opening);
+        ctx.lineTo(px - opening + 3, py - opening);
+        ctx.moveTo(px + opening - 3, py - opening);
+        ctx.lineTo(px + opening, py - opening);
+        ctx.lineTo(px + opening, py - opening + 3);
+        ctx.moveTo(px - opening, py + opening - 3);
+        ctx.lineTo(px - opening, py + opening);
+        ctx.lineTo(px - opening + 3, py + opening);
+        ctx.moveTo(px + opening - 3, py + opening);
+        ctx.lineTo(px + opening, py + opening);
+        ctx.lineTo(px + opening, py + opening - 3);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(240, 240, 240, ${(0.6 * alpha).toFixed(3)})`;
+        ctx.fillText(target.tag, px + opening + 4, py - 1);
+        ctx.fillStyle = `rgba(190, 190, 190, ${(0.34 * alpha).toFixed(3)})`;
+        ctx.fillText(`${target.lat.toFixed(1)}° ${target.lon.toFixed(1)}°`, px + opening + 4, py + 8);
+      }
+      ctx.textAlign = "start";
+
       // 10. Crisp planetary rim stroke
       ctx.strokeStyle = "rgba(240, 240, 240, 0.34)";
       ctx.lineWidth = 1.25;
@@ -446,7 +636,7 @@ export function InteractiveGlobe({
 
     rafId = window.requestAnimationFrame(renderFrame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [worldGeo]);
+  }, [worldGeo, constellation]);
 
   // Pointer interaction handlers (drag to rotate + click to select country)
   const handlePointerDown = (e) => {
@@ -527,6 +717,12 @@ export function InteractiveGlobe({
         </div>
 
         <div className="globe-controls">
+          <span className="globe-acquisition-chip" title="Segmento orbital sincronizado">
+            <i />
+            <span>AQUISIÇÃO ATIVA</span>
+            <em>{clockStamp(new Date(acquisitionTick))}</em>
+          </span>
+
           <button
             type="button"
             className="globe-ctrl-btn"
@@ -563,6 +759,21 @@ export function InteractiveGlobe({
           onPointerLeave={handlePointerLeave}
           aria-label="Globo mundial interativo. Arraste para girar e clique em um país para analisar acontecimentos em tempo real."
         />
+
+        <div className="globe-telemetry-hud" aria-hidden="true">
+          <div>
+            <span>PASS</span>
+            <strong>{String(11 + constellation.length).padStart(3, "0")}</strong>
+          </div>
+          <div>
+            <span>SCAN</span>
+            <strong>{128 + (Math.floor(acquisitionTick / 1000) % 7)} Hz</strong>
+          </div>
+          <div>
+            <span>LOCK</span>
+            <strong>{String(targetsRef.current.length).padStart(2, "0")}/07</strong>
+          </div>
+        </div>
 
         {/* Floating Country Readout HUD */}
         <div className="globe-hud-bottom">

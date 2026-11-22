@@ -1817,3 +1817,701 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ================================================================
+   Signal Acquisition Mesh — captação, fusão e correlação
+   ================================================================ */
+
+.signal-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
+  animation: signal-pulse 2.4s ease-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes signal-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(52, 211, 153, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+  }
+}
+
+/* Live ingest rail ------------------------------------------------- */
+
+.ingest-rail {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(16, 16, 16, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.ingest-rail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  color: #cfcfcf;
+  flex-shrink: 0;
+}
+
+.ingest-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 62px;
+  flex-shrink: 0;
+}
+
+.ingest-metric span {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.ingest-metric strong {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ingest-spark {
+  flex: 1 1 160px;
+  min-width: 90px;
+  height: 30px;
+  opacity: 0.85;
+}
+
+.ingest-spark canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ingest-ticker {
+  flex: 1 1 320px;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 18px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 18px), transparent);
+}
+
+.ingest-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ingest-marquee 68s linear infinite;
+}
+
+.ingest-ticker-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ingest-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-right: 26px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: #9e9e9e;
+  white-space: nowrap;
+}
+
+.ingest-ticker-item i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(240, 240, 240, 0.4);
+  flex-shrink: 0;
+}
+
+@keyframes ingest-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ingest-uptime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.ingest-uptime span {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.ingest-uptime strong {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: #34d399;
+}
+
+/* Suite ------------------------------------------------------------ */
+
+.signal-suite {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.signal-suite-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+
+.signal-suite-head h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.signal-suite-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.signal-suite-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.signal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: rgba(19, 19, 19, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  min-width: 0;
+}
+
+.signal-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.signal-card-head h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Spectral waterfall ---------------------------------------------- */
+
+.signal-spectral-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 148px;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.signal-spectral-canvas {
+  position: relative;
+  min-height: 186px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #080808;
+}
+
+.signal-spectral-canvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.signal-spectral-scale {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px 5px;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.05em;
+  color: rgba(200, 200, 200, 0.5);
+  background: linear-gradient(0deg, rgba(8, 8, 8, 0.9), rgba(8, 8, 8, 0));
+  pointer-events: none;
+}
+
+.signal-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+}
+
+.signal-channel-row {
+  display: grid;
+  grid-template-columns: 38px 26px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+}
+
+.signal-channel-id {
+  color: rgba(160, 160, 160, 0.8);
+}
+
+.signal-channel-band {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.signal-channel-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.signal-channel-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 420ms ease;
+  opacity: 0.9;
+}
+
+.signal-channel-db {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fusion pipeline -------------------------------------------------- */
+
+.fusion-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fusion-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(78px, 0.9fr) minmax(0, 1.4fr) 62px;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 8px;
+}
+
+.fusion-stage::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: -2px;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(240, 240, 240, 0.26), rgba(240, 240, 240, 0.05));
+}
+
+.fusion-stage.is-terminal::after {
+  display: none;
+}
+
+.fusion-stage-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 240, 240, 0.6);
+  background: rgba(19, 19, 19, 1);
+  box-shadow: 0 0 0 3px rgba(240, 240, 240, 0.06);
+}
+
+.fusion-stage-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fusion-stage-meta strong {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fusion-stage-meta small {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fusion-stage-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.fusion-stage-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(240, 240, 240, 0.4), #f0f0f0);
+  transition: width 400ms ease;
+}
+
+.fusion-stage-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fusion-stage-readout em {
+  font-style: normal;
+  color: rgba(200, 200, 200, 0.75);
+}
+
+.fusion-log {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fusion-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.fusion-log-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(52, 211, 153, 0.85);
+}
+
+.fusion-log-live i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: signal-pulse 1.8s ease-out infinite;
+}
+
+.fusion-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fusion-log-row {
+  display: grid;
+  grid-template-columns: 52px 56px minmax(0, 1fr);
+  gap: 7px;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: rgba(170, 170, 170, 0.86);
+  animation: log-in 260ms ease;
+}
+
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fusion-log-time {
+  color: rgba(130, 130, 130, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.fusion-log-tag {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.fusion-log-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(190, 190, 190, 0.88);
+}
+
+/* Corroboration matrix -------------------------------------------- */
+
+.corro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) repeat(var(--corro-cols, 5), minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+}
+
+.corro-corner,
+.corro-col-head,
+.corro-row-head {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 2px 3px;
+}
+
+.corro-col-head {
+  text-align: center;
+  font-weight: 600;
+}
+
+.corro-row-head {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(190, 190, 190, 0.9);
+  font-size: 0.6rem;
+}
+
+.corro-cell {
+  height: 17px;
+  border-radius: 3px;
+  transition: background 900ms ease, box-shadow 220ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.corro-cell.is-scanning {
+  box-shadow: 0 0 0 1px rgba(240, 240, 240, 0.28);
+}
+
+.corro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+.corro-footer strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Orbital sky plot ------------------------------------------------ */
+
+.orbital-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 12px;
+  align-items: center;
+}
+
+.orbital-plot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-height: 232px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: radial-gradient(circle at 50% 50%, rgba(30, 30, 30, 0.5), rgba(8, 8, 8, 0.9));
+  overflow: hidden;
+}
+
+.orbital-plot canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.orbital-readouts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.orbital-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.orbital-readout span {
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.orbital-readout strong {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.orbital-readout small {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  color: rgba(140, 140, 140, 0.9);
+}
+
+/* Globe acquisition overlays -------------------------------------- */
+
+.globe-acquisition-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.08);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
+  color: rgba(160, 235, 205, 0.95);
+}
+
+.globe-acquisition-chip i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #34d399;
+  animation: signal-pulse 2.2s ease-out infinite;
+}
+
+.globe-acquisition-chip em {
+  font-style: normal;
+  color: rgba(190, 190, 190, 0.7);
+}
+
+.globe-telemetry-hud {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.globe-telemetry-hud div {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.globe-telemetry-hud span {
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  color: rgba(150, 150, 150, 0.72);
+}
+
+.globe-telemetry-hud strong {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: rgba(225, 225, 225, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1080px) {
+  .signal-suite-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ingest-spark {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .ingest-rail {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  .ingest-ticker {
+    order: 9;
+    flex-basis: 100%;
+  }
+
+  .signal-spectral-body,
+  .orbital-body {
+    grid-template-columns: 1fr;
+  }
+
+  .signal-channel-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .orbital-plot {
+    max-height: 210px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .orbital-readouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .globe-telemetry-hud {
+    gap: 10px;
+  }
+}

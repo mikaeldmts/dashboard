@@ -19,6 +19,7 @@ import {
   PredictionsDeck,
   TelemetryAnalyticsCard
 } from "./WorldCharts.jsx";
+import { LiveIngestRail, SignalAcquisitionSuite } from "./SignalAcquisitionSuite.jsx";
 
 const DOMAIN_FILTERS = [
   { id: "all", label: "Todos os Domínios" },
@@ -152,6 +153,12 @@ export function WorldAnalysisView({
           </div>
         </div>
       </section>
+
+      <LiveIngestRail
+        articles={intel?.articles || []}
+        stats={globalData?.stats}
+        updatedAt={intel?.updatedAt || globalData?.updatedAt}
+      />
 
       {/* Filter Pills + Country Search Bar */}
       <section className="world-toolbar" aria-label="Filtros de domínio e busca de países">
@@ -374,6 +381,16 @@ export function WorldAnalysisView({
           )}
         </aside>
       </section>
+
+      <SignalAcquisitionSuite
+        hotspots={globalData?.hotspots || []}
+        quakes={globalData?.quakes || []}
+        eonet={globalData?.eonet || []}
+        articles={intel?.articles || []}
+        breakdown={intel?.breakdown || []}
+        tensionIndex={intel?.tensionIndex ?? 62}
+        updatedAt={intel?.updatedAt || globalData?.updatedAt}
+      />
 
       {/* Charts & Strategic Predictions Deck */}
       <section className="world-analytics-grid" aria-label="Gráficos analíticos">
