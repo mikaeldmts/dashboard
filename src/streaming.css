@@ -745,13 +745,24 @@
   border: 1px solid var(--line);
 }
 
-.welcome-featured-media img,
-.welcome-featured-media iframe {
+.welcome-featured-media img {
   width: 100%;
   height: 100%;
   border: 0;
   display: block;
   object-fit: cover;
+}
+
+/* Mesmo enquadramento do player do My Streaming (.streaming-player). */
+.welcome-featured-media iframe,
+.welcome-featured-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
 }
 
 .welcome-featured-play {

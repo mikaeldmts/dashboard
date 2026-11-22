@@ -284,7 +284,16 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming })
                       allowFullScreen
                     />
                   ) : isPlayingFeatured && featured.mediaUrl ? (
-                    <video src={featured.mediaUrl} controls autoPlay playsInline />
+                    <video
+                      controls
+                      preload="metadata"
+                      playsInline
+                      autoPlay
+                      poster={featured.coverUrl || undefined}
+                    >
+                      <source src={featured.mediaUrl} />
+                      Seu navegador não suporta a reprodução deste vídeo.
+                    </video>
                   ) : (
                     <button
                       type="button"
