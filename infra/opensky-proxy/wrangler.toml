@@ -1,0 +1,8 @@
+name = "opensky-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Deploy: npx wrangler deploy
+# Secrets: npx wrangler secret put OPENSKY_CLIENT_ID
+#          npx wrangler secret put OPENSKY_CLIENT_SECRET
+#          npx wrangler secret put PROXY_TOKEN   (opcional, recomendado)

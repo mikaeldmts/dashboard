@@ -15,7 +15,16 @@
 
 import { getSearchParams, methodNotAllowed, sendError, sendJson } from "./_lib/http.js";
 
-const OPENSKY_STATES_URL = "https://opensky-network.org/api/states/all";
+const OPENSKY_DEFAULT_BASE = "https://opensky-network.org";
+// Opcional: proxy próprio (ex.: Cloudflare Worker) quando a hospedagem está
+// bloqueada pela OpenSky — a Vercel roda em AWS e a OpenSky bloqueia IPs de
+// nuvem/hyperscaler. O Worker também pode guardar as credenciais OAuth2.
+const OPENSKY_PROXY_URL = (process.env.OPENSKY_PROXY_URL || "").replace(/\/+$/, "");
+const OPENSKY_PROXY_TOKEN = process.env.OPENSKY_PROXY_TOKEN || "";
+
+function openskyStatesUrl() {
+  return `${OPENSKY_PROXY_URL || OPENSKY_DEFAULT_BASE}/api/states/all`;
+}
 const OPENSKY_TOKEN_URL =
   "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token";
 const SIGMET_URL = "https://aviationweather.gov/api/data/isigmet?format=json";
@@ -65,6 +74,50 @@ async function fetchJson(url, { headers = {}, timeoutMs = 15000 } = {}) {
     throw error;
   }
   return { data: await res.json(), headers: res.headers };
+}
+
+/**
+ * Traduz a falha da OpenSky em um diagnóstico verificável: limite de créditos,
+ * credencial recusada ou rede bloqueada (caso das hospedagens em AWS).
+ */
+function describeOpenSkyFailure(error) {
+  const cause = error?.cause;
+  // O undici agrupa tentativas IPv4/IPv6: o código real pode estar no primeiro erro.
+  const nested = Array.isArray(cause?.errors) ? cause.errors[0] : null;
+  const code = cause?.code || cause?.errno || nested?.code || nested?.errno || error?.code || null;
+  const causeMessage = cause?.message || nested?.message || null;
+  const statusCode = Number.isFinite(error?.statusCode) ? error.statusCode : null;
+  const base = {
+    statusCode,
+    code,
+    message: error?.message || "erro desconhecido",
+    cause: causeMessage
+  };
+
+  if (statusCode === 429) {
+    return {
+      ...base,
+      kind: "quota",
+      warning:
+        "A OpenSky recusou a consulta por limite de créditos (HTTP 429). Configure OPENSKY_CLIENT_ID/OPENSKY_CLIENT_SECRET para ampliar a cota; o último retrato confirmado continua na tela."
+    };
+  }
+  if (statusCode === 401 || statusCode === 403) {
+    return {
+      ...base,
+      kind: "auth",
+      warning: `A OpenSky recusou as credenciais (HTTP ${statusCode}). Revise OPENSKY_CLIENT_ID/OPENSKY_CLIENT_SECRET — o ID do API client termina em -api-client e não é o login do site.`
+    };
+  }
+  if (statusCode) {
+    return { ...base, kind: "http", warning: `A OpenSky respondeu HTTP ${statusCode}.` };
+  }
+  return {
+    ...base,
+    kind: "network",
+    warning:
+      "Sem conexão com a OpenSky: o provedor bloqueia IPs de nuvem/hyperscaler (AWS, onde a Vercel roda). Nem a conta nem o API client contornam esse bloqueio por si só — é preciso consultar a OpenSky por um proxy fora da AWS (OPENSKY_PROXY_URL). A ausência de aeronaves aqui não indica fechamento do espaço aéreo."
+  };
 }
 
 /* ------------------------------------------------------------------ OpenSky */
@@ -155,12 +208,27 @@ function thinAircraft(aircraft, limit) {
 }
 
 async function refreshStates() {
-  const token = await getOpenSkyToken();
-  const headers = token ? { Authorization: `Bearer ${token}` } : {};
-  const { data, headers: responseHeaders } = await fetchJson(OPENSKY_STATES_URL, {
-    headers,
-    timeoutMs: 20000
+  const url = openskyStatesUrl();
+  const headersFor = (token) => ({
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(OPENSKY_PROXY_TOKEN ? { "x-proxy-token": OPENSKY_PROXY_TOKEN } : {})
   });
+
+  let token = await getOpenSkyToken();
+  let result;
+  try {
+    result = await fetchJson(url, { headers: headersFor(token), timeoutMs: 20000 });
+  } catch (error) {
+    // Token expirado (30 min): descarta o cache e tenta uma única vez de novo.
+    if (token && error?.statusCode === 401) {
+      tokenCache = { token: null, expiresAt: 0 };
+      token = await getOpenSkyToken();
+      result = await fetchJson(url, { headers: headersFor(token), timeoutMs: 20000 });
+    } else {
+      throw error;
+    }
+  }
+  const { data, headers: responseHeaders } = result;
 
   const aircraft = (Array.isArray(data?.states) ? data.states : [])
     .map(normalizeState)
@@ -187,26 +255,32 @@ async function refreshStates() {
 async function getStates() {
   const age = Date.now() - statesCache.fetchedAt;
   if (statesCache.aircraft.length && age < STATES_TTL_MS) {
-    return { ...statesCache, stale: false, cacheAgeSeconds: Math.round(age / 1000), warning: null };
+    return {
+      ...statesCache,
+      stale: false,
+      cacheAgeSeconds: Math.round(age / 1000),
+      warning: null,
+      sourceError: null
+    };
   }
   if (statesInflight) return statesInflight;
 
   statesInflight = (async () => {
     try {
       const fresh = await refreshStates();
-      return { ...fresh, stale: false, cacheAgeSeconds: 0, warning: null };
+      return { ...fresh, stale: false, cacheAgeSeconds: 0, warning: null, sourceError: null };
     } catch (error) {
-      // 429 da OpenSky: preserva o último retrato real e avisa que ele envelheceu.
+      const failure = describeOpenSkyFailure(error);
+      error.openskyFailure = failure;
+      // Falha na fonte: preserva o último retrato real e avisa que ele envelheceu.
       if (statesCache.aircraft.length) {
         const ageMs = Date.now() - statesCache.fetchedAt;
         return {
           ...statesCache,
           stale: true,
           cacheAgeSeconds: Math.round(ageMs / 1000),
-          warning:
-            error?.statusCode === 429
-              ? "Limite de créditos da OpenSky atingido. Exibindo o último retrato confirmado."
-              : "Fonte de posições indisponível agora. Exibindo o último retrato confirmado."
+          sourceError: failure,
+          warning: `${failure.warning} Exibindo o último retrato confirmado (${Math.round(ageMs / 1000)}s atrás).`
         };
       }
       throw error;
@@ -615,6 +689,7 @@ export default async function handler(req, res) {
         fetchedAt: snapshot.fetchedAt,
         cacheAgeSeconds: snapshot.cacheAgeSeconds,
         warning: snapshot.warning,
+        sourceError: snapshot.sourceError || null,
         source: snapshot.source,
         totalTracked: snapshot.totalTracked,
         returned: list.length,
@@ -644,7 +719,10 @@ export default async function handler(req, res) {
             : "live",
         fetchedAt: statesOk ? snapshot.fetchedAt : null,
         cacheAgeSeconds: statesOk ? snapshot.cacheAgeSeconds : null,
-        warning: statesOk ? snapshot.warning : "Não foi possível consultar a OpenSky agora.",
+        warning: statesOk
+          ? snapshot.warning
+          : snapshot.error?.openskyFailure?.warning || "Não foi possível consultar a OpenSky agora.",
+        sourceError: statesOk ? null : snapshot.error?.openskyFailure || null,
         source: statesOk ? snapshot.source : null,
         totalTracked: statesOk ? snapshot.totalTracked : 0,
         returned: aircraft.list.length,
@@ -667,8 +745,16 @@ export default async function handler(req, res) {
 
     return sendError(res, 400, "Modo inválido. Use all, states ou restrictions.");
   } catch (error) {
+    const failure = error?.openskyFailure;
     return sendError(res, 502, "Não foi possível sincronizar os dados de voo agora.", {
-      detail: error?.message || "Erro interno"
+      detail: [
+        error?.message || "Erro interno",
+        failure?.code,
+        failure?.cause,
+        failure?.statusCode ? `HTTP ${failure.statusCode}` : null
+      ]
+        .filter(Boolean)
+        .join(" · ")
     });
   }
 }

@@ -3,7 +3,15 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { altitudeColor, aircraftLabel, formatClock, formatRelativeAge, restrictionStyle } from "../lib/flights.js";
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+// Fundo escuro sem chave de API. A CARTO passou a exigir API key nos tiles
+// raster (o mapa fica coberto pelo aviso "API KEY REQUIRED"), então usamos o
+// Esri Gray Canvas, público e sem cadastro, mantendo o mesmo tom escuro.
+const TILE_URL =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+const LABEL_TILE_URL =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}";
+const TILE_ATTRIBUTION =
+  'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -84,11 +92,11 @@ export function FlightMap({
     });
 
     L.tileLayer(TILE_URL, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd",
-      maxZoom: 10,
-      detectRetina: true
+      attribution: TILE_ATTRIBUTION,
+      maxZoom: 16
     }).addTo(map);
+
+    L.tileLayer(LABEL_TILE_URL, { maxZoom: 16 }).addTo(map);
 
     L.control.zoom({ position: "topright" }).addTo(map);
 
