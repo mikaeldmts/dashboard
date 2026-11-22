@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { ChatWidget } from "./components/ChatWidget.jsx";
@@ -10,9 +10,16 @@ import { WorldAnalysisView } from "./components/WorldAnalysisView.jsx";
 import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
+import { startPresenceTracking } from "./lib/firebase.js";
 
 export function App() {
   const [activeView, setActiveView] = useState("welcome");
+
+  // Presença em tempo real: alimenta a métrica "online agora" do painel admin.
+  useEffect(() => {
+    const stopTracking = startPresenceTracking();
+    return typeof stopTracking === "function" ? stopTracking : undefined;
+  }, []);
 
   const {
     profile,

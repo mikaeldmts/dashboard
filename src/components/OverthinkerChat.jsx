@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, GitBranch, Globe2, RotateCcw, Sparkles, X } from "lucide-react";
 import { SPOKEN_LANGUAGES } from "../lib/constants.js";
+import { logOverthinkerQuestion } from "../lib/firebase.js";
 
 // ------------------------------------------------------------------ constants
 const INITIAL_GITHUB_MSG = {
@@ -184,6 +185,9 @@ function OverthinkerChatBody({
     setInput("");
     setErrorText("");
     setIsThinking(true);
+
+    // Fire-and-forget: registra a pergunta para as métricas do painel admin.
+    logOverthinkerQuestion({ mode, question: trimmed });
 
     try {
       const apiHistory = nextMessages

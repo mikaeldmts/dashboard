@@ -2,9 +2,12 @@ import { getApps, initializeApp } from "firebase/app";
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
   getFirestore,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  setDoc
 } from "firebase/firestore";
 
 const env = typeof import.meta !== "undefined" ? import.meta.env : undefined;
@@ -19,6 +22,9 @@ const firebaseConfig = {
 };
 
 export const DEFAULT_SEND_TIMEOUT_MS = 10_000;
+export const PRESENCE_INTERVAL_MS = 25_000;
+
+const PRESENCE_SESSION_KEY = "presence_session_id";
 
 let dbInstance = null;
 
@@ -210,5 +216,66 @@ export function subscribeVisitorMessages(nome, onMessages, onError) {
       onError(error);
     }
     return () => {};
+  }
+}
+
+function readPresenceSessionId() {
+  try {
+    const stored = window.sessionStorage.getItem(PRESENCE_SESSION_KEY);
+    if (stored) return stored;
+    const generated =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `s_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    window.sessionStorage.setItem(PRESENCE_SESSION_KEY, generated);
+    return generated;
+  } catch {
+    return `s_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+// Heartbeat de presença consumido pela métrica "online agora" do painel admin.
+export function startPresenceTracking() {
+  if (typeof window === "undefined") return () => {};
+
+  const sessionId = readPresenceSessionId();
+  const presenceDoc = () => doc(getFirestoreDb(), "presence", sessionId);
+
+  const heartbeat = () => {
+    setDoc(
+      presenceDoc(),
+      { ultimaAtividade: serverTimestamp(), viewport: window.innerWidth },
+      { merge: true }
+    ).catch(() => {});
+  };
+
+  heartbeat();
+  const intervalId = window.setInterval(heartbeat, PRESENCE_INTERVAL_MS);
+
+  const stop = () => {
+    window.clearInterval(intervalId);
+    window.removeEventListener("pagehide", stop);
+    deleteDoc(presenceDoc()).catch(() => {});
+  };
+
+  window.addEventListener("pagehide", stop);
+  return stop;
+}
+
+// Registra a pergunta feita ao Overthinker (alimenta o painel admin).
+export async function logOverthinkerQuestion({ mode = "github", question } = {}) {
+  const pergunta = String(question || "").trim().slice(0, 800);
+  if (!pergunta) return { success: false, error: "Pergunta vazia." };
+
+  try {
+    await addDoc(collection(getFirestoreDb(), "overthinker_perguntas"), {
+      pergunta,
+      modo: mode === "world" ? "world" : "github",
+      criadoEm: serverTimestamp(),
+      sessao: readPresenceSessionId()
+    });
+    return { success: true };
+  } catch {
+    return { success: false };
   }
 }

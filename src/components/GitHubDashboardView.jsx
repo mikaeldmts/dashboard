@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Lock } from "lucide-react";
 import { DonutChart } from "./DonutChart.jsx";
 import { Footer } from "./Footer.jsx";
 import { HeroCard } from "./HeroCard.jsx";
@@ -88,6 +89,13 @@ export function GitHubDashboardView({
       </div>
 
       <Footer />
+
+      <div className="admin-access-row">
+        <a className="admin-access-link" href="login.html" title="Acesso ao painel administrativo">
+          <Lock size={11} aria-hidden="true" />
+          Admin
+        </a>
+      </div>
     </motion.main>
   );
 }

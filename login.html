@@ -1,265 +1,356 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Painel do Admin</title>
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin · Mikael F. de Matos</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e5e5e5' stroke-opacity='0.35' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23e5e5e5' stroke-width='6' stroke-dasharray='64 36' transform='rotate(-90 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2334d399'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      :root {
+        --bg-0: #000000;
+        --bg-1: #080808;
+        --surface-0: rgba(19, 19, 19, 0.72);
+        --surface-1: rgba(27, 27, 27, 0.68);
+        --text: #f2f2f2;
+        --text-secondary: #c9c9c9;
+        --muted: #8f8f8f;
+        --line: rgba(255, 255, 255, 0.1);
+        --line-hover: rgba(255, 255, 255, 0.2);
+        --accent: #f0f0f0;
+        --accent-soft: #d4d4d4;
+        --accent-muted: rgba(240, 240, 240, 0.12);
+        --emerald: #34d399;
+        --danger: #ef4444;
+        --mono: "JetBrains Mono", monospace;
+        --sans: "Inter", system-ui, -apple-system, sans-serif;
+        --radius-sm: 10px;
+        --radius-md: 16px;
+        --radius-lg: 22px;
+        --transition: 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--text);
+        background-color: var(--bg-0);
+        background-image:
+          radial-gradient(900px 620px at 10% -12%, rgba(255, 255, 255, 0.07), transparent 65%),
+          radial-gradient(760px 520px at 96% 8%, rgba(52, 211, 153, 0.05), transparent 62%),
+          radial-gradient(680px 460px at 45% 108%, rgba(255, 255, 255, 0.04), transparent 65%);
+        background-attachment: fixed;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .auth-shell {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 32px 20px;
+      }
+
+      .back-link {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 7px 12px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        transition: color var(--transition), border-color var(--transition), background var(--transition);
+      }
+
+      .back-link:hover {
+        color: var(--text);
+        border-color: var(--line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .auth-card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface-0);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        backdrop-filter: blur(18px) saturate(1.1);
+        -webkit-backdrop-filter: blur(18px) saturate(1.1);
+        box-shadow:
+          0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+          0 28px 60px -24px rgba(0, 0, 0, 0.85);
+      }
+
+      .auth-head {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 26px;
+      }
+
+      .auth-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+        background: var(--accent-muted);
+        border: 1px solid rgba(240, 240, 240, 0.2);
+        margin-bottom: 6px;
+      }
+
+      .kicker {
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .auth-head h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .auth-head p {
+        margin: 0;
+        font-size: 0.84rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .auth-error {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(239, 68, 68, 0.28);
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        font-size: 0.78rem;
+        line-height: 1.4;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 16px;
+      }
+
+      .field label {
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+
+      .field input {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(27, 27, 27, 0.75);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 16px;
+        line-height: 1.35;
+        transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+      }
+
+      .field input::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      .field input:focus {
+        outline: none;
+        border-color: rgba(240, 240, 240, 0.42);
+        background: rgba(27, 27, 27, 0.95);
+        box-shadow: 0 0 0 3px rgba(240, 240, 240, 0.09);
+      }
+
+      .btn-primary {
+        width: 100%;
+        margin-top: 6px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(240, 240, 240, 0.26);
+        background: linear-gradient(
+          135deg,
+          rgba(240, 240, 240, 0.18) 0%,
+          rgba(240, 240, 240, 0.1) 100%
+        );
+        color: var(--accent-soft);
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background var(--transition), border-color var(--transition), box-shadow var(--transition),
+          transform var(--transition);
+      }
+
+      .btn-primary:hover {
+        background: rgba(240, 240, 240, 0.22);
+        border-color: rgba(240, 240, 240, 0.42);
+        box-shadow: 0 10px 26px -14px rgba(240, 240, 240, 0.55);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .auth-foot {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 0.74rem;
+        line-height: 1.5;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .auth-caption {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.28);
+      }
+
+      @media (max-width: 480px) {
+        .auth-card {
+          padding: 24px 20px;
+          border-radius: var(--radius-md);
+        }
+
+        .auth-shell {
+          justify-content: flex-start;
+          padding: 20px 16px 32px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
         * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+          transition: none !important;
         }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .login-container {
-            width: 100%;
-            max-width: 400px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            animation: slideIn 0.4s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .login-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px 30px;
-            text-align: center;
-        }
-
-        .login-header h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .login-header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        .login-body {
-            padding: 40px 30px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-            font-size: 14px;
-        }
-
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            font-family: inherit;
-        }
-
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        input[type="email"]::placeholder,
-        input[type="password"]::placeholder {
-            color: #999;
-        }
-
-        .btn-login {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-login:active {
-            transform: translateY(0);
-        }
-
-        .btn-login.loading {
-            opacity: 0.7;
-            pointer-events: none;
-        }
-
-        #error-message {
-            background: #fee;
-            color: #c33;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            border-left: 4px solid #c33;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        #error-message i {
-            font-size: 16px;
-        }
-
-        .login-footer {
-            padding: 20px 30px;
-            text-align: center;
-            background: #f9f9f9;
-            font-size: 13px;
-            color: #666;
-        }
-
-        .back-button {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-
-        .back-button:hover {
-            background: rgba(102, 126, 234, 0.1);
-            text-decoration: none;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+      }
     </style>
-</head>
-<body>
-    <div class="login-container">
-        <div class="login-header">
-            <h1>
-                <i class="fas fa-lock"></i>
-                Admin Panel
-            </h1>
-            <p>Acesso restrito aos administradores</p>
-        </div>
+  </head>
+  <body>
+    <main class="auth-shell">
+      <a class="back-link" href="index.html">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Voltar ao site
+      </a>
 
-        <div class="login-body">
-            <a href="index.html" class="back-button">
-                <i class="fas fa-arrow-left"></i>
-                Voltar para o site
-            </a>
+      <section class="auth-card" aria-labelledby="login-title">
+        <header class="auth-head">
+          <div class="auth-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="11" rx="2.5" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              <circle cx="12" cy="15.5" r="1.2" />
+            </svg>
+          </div>
+          <span class="kicker">Restricted access</span>
+          <h1 id="login-title">Painel administrativo</h1>
+          <p>Acesso restrito ao administrador da suite de monitoramento.</p>
+        </header>
 
-            <div id="error-message" class="hidden">
-                <i class="fas fa-exclamation-circle"></i>
-                <span></span>
-            </div>
+        <div id="error-message" class="auth-error hidden" role="alert"></div>
 
-            <form id="login-form">
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input 
-                        type="email" 
-                        id="email" 
-                        name="email" 
-                        placeholder="admin@example.com"
-                        required
-                    >
-                </div>
+        <form id="login-form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="admin@dominio.com"
+              autocomplete="email"
+              required
+            />
+          </div>
 
-                <div class="form-group">
-                    <label for="password">Senha</label>
-                    <input 
-                        type="password" 
-                        id="password" 
-                        name="password" 
-                        placeholder="••••••••"
-                        required
-                    >
-                </div>
+          <div class="field">
+            <label for="password">Senha</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </div>
 
-                <button type="submit" class="btn-login" id="submit-btn">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span>Entrar</span>
-                </button>
-            </form>
-        </div>
+          <button type="submit" class="btn-primary" id="submit-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <path d="m10 17 5-5-5-5" />
+              <path d="M15 12H3" />
+            </svg>
+            Entrar
+          </button>
+        </form>
 
-        <div class="login-footer">
-            💡 Para acessar o painel, solicite as credenciais ao administrador.
-        </div>
-    </div>
+        <footer class="auth-foot">
+          Para acessar o painel, solicite as credenciais ao administrador.
+        </footer>
+      </section>
 
-    <!-- Scripts -->
+      <p class="auth-caption">GitHub Realtime Dashboard · área restrita</p>
+    </main>
+
     <script type="module" src="assets/js/auth.js"></script>
-    
-    <script>
-        // Estilos para esconder elemento
-        const style = document.createElement('style');
-        style.textContent = '.hidden { display: none !important; }';
-        document.head.appendChild(style);
-    </script>
-</body>
+  </body>
 </html>
