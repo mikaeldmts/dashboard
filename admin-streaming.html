@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin · My Streaming</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e5e5e5' stroke-opacity='0.35' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23e5e5e5' stroke-width='6' stroke-dasharray='64 36' transform='rotate(-90 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2334d399'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <link rel="stylesheet" href="assets/css/admin-streaming.css" />
+  </head>
+  <body>
+    <header class="admin-topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="m10 9 5 3-5 3V9Z" />
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-kicker">Admin Console</span>
+          <span class="brand-title">My Streaming</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav" aria-label="Seções do painel">
+        <a href="admin-chat.html">Chats</a>
+        <a href="admin-streaming.html" class="active" aria-current="page">My Streaming</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="user-chip">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="user-email">Carregando...</span>
+        </div>
+        <button class="btn-ghost" id="logout-btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <main class="stream-admin-main">
+      <section class="stream-admin-hero">
+        <div>
+          <span class="stream-kicker">Biblioteca pessoal</span>
+          <h1>Gerenciar publicações</h1>
+          <p>
+            Crie vídeos por link, vídeos por upload e textos com formatação. Somente publicações com
+            status <strong>publicado</strong> aparecem na página pública My Streaming.
+          </p>
+        </div>
+        <button class="btn-primary stream-new-btn" id="new-post-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nova publicação
+        </button>
+      </section>
+
+      <section class="stream-admin-stats" aria-label="Resumo das publicações">
+        <article class="stream-stat">
+          <span>Total</span>
+          <strong id="stat-total">—</strong>
+        </article>
+        <article class="stream-stat">
+          <span>Publicados</span>
+          <strong id="stat-published">—</strong>
+        </article>
+        <article class="stream-stat">
+          <span>Rascunhos</span>
+          <strong id="stat-drafts">—</strong>
+        </article>
+        <article class="stream-stat">
+          <span>Categorias</span>
+          <strong id="stat-categories">—</strong>
+        </article>
+        <a class="stream-public-link" href="index.html?view=streaming" target="_blank" rel="noopener">
+          Ver página pública
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </section>
+
+      <div class="stream-admin-tabs" role="tablist" aria-label="Seções do gerenciador">
+        <button type="button" role="tab" class="stream-tab active" data-tab="posts" aria-selected="true">
+          Publicações
+        </button>
+        <button type="button" role="tab" class="stream-tab" data-tab="categories" aria-selected="false">
+          Categorias
+        </button>
+      </div>
+
+      <section id="panel-posts" class="stream-panel">
+        <div class="stream-toolbar">
+          <select id="filter-status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option value="published">Publicados</option>
+            <option value="draft">Rascunhos</option>
+          </select>
+          <select id="filter-type" aria-label="Filtrar por formato">
+            <option value="">Todos os formatos</option>
+            <option value="video_link">Vídeo por link</option>
+            <option value="video_upload">Vídeo por upload</option>
+            <option value="text">Texto / Aula</option>
+          </select>
+          <input type="search" id="filter-search" placeholder="Buscar por título" aria-label="Buscar publicações" />
+          <button type="button" class="btn-ghost" id="refresh-posts">Atualizar</button>
+        </div>
+
+        <div id="posts-list" class="stream-posts" aria-live="polite">
+          <div class="stream-empty">Carregando publicações...</div>
+        </div>
+      </section>
+
+      <section id="panel-categories" class="stream-panel" hidden>
+        <div class="stream-cat-grid">
+          <form id="category-form" class="stream-cat-form">
+            <h2>Nova categoria</h2>
+            <div class="stream-field">
+              <label for="category-name">Nome</label>
+              <input id="category-name" type="text" maxlength="60" placeholder="Ex.: Engenharia de Dados" required />
+            </div>
+            <div class="stream-field">
+              <label for="category-description">Descrição (opcional)</label>
+              <input id="category-description" type="text" maxlength="300" placeholder="Resumo curto da categoria" />
+            </div>
+            <div class="stream-field">
+              <label for="category-order">Ordem</label>
+              <input id="category-order" type="number" min="0" max="999" value="0" />
+            </div>
+            <div class="stream-form-actions">
+              <button type="submit" class="btn-primary">Criar categoria</button>
+              <button type="button" class="btn-ghost" id="category-cancel" hidden>Cancelar edição</button>
+            </div>
+            <p class="stream-hint" id="category-status" role="status"></p>
+          </form>
+
+          <div class="stream-cat-list-wrap">
+            <h2>Categorias existentes</h2>
+            <div id="categories-list" class="stream-cat-list">
+              <div class="stream-empty">Carregando...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= EDITOR ================= -->
+    <div class="stream-modal" id="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <div class="stream-modal-panel">
+        <header class="stream-modal-head">
+          <div>
+            <span class="stream-kicker" id="editor-kicker">Nova publicação</span>
+            <h2 id="editor-title">Criar conteúdo</h2>
+          </div>
+          <div class="stream-modal-head-actions">
+            <button type="button" class="btn-ghost" id="editor-preview">Prévia</button>
+            <button type="button" class="icon-btn" id="editor-close" aria-label="Fechar editor">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <form id="post-form" class="stream-form">
+          <div class="stream-form-grid">
+            <div class="stream-field">
+              <label for="post-title">Título *</label>
+              <input id="post-title" type="text" maxlength="160" required placeholder="Título da publicação" />
+            </div>
+            <div class="stream-field">
+              <label for="post-subtitle">Subtítulo</label>
+              <input id="post-subtitle" type="text" maxlength="200" placeholder="Linha de apoio (opcional)" />
+            </div>
+          </div>
+
+          <fieldset class="stream-field">
+            <legend>Formato *</legend>
+            <div class="stream-type-picker" id="post-type-picker">
+              <label class="stream-type-option">
+                <input type="radio" name="post-type" value="video_link" checked />
+                <span>
+                  <strong>Vídeo por link</strong>
+                  <small>YouTube, Vimeo, Dailymotion ou arquivo externo</small>
+                </span>
+              </label>
+              <label class="stream-type-option">
+                <input type="radio" name="post-type" value="video_upload" />
+                <span>
+                  <strong>Vídeo por upload</strong>
+                  <small>Envie o arquivo para o armazenamento de objetos</small>
+                </span>
+              </label>
+              <label class="stream-type-option">
+                <input type="radio" name="post-type" value="text" />
+                <span>
+                  <strong>Texto / Aula</strong>
+                  <small>Editor com formatação e página de leitura</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="stream-form-grid">
+            <div class="stream-field">
+              <label for="post-category">Categoria</label>
+              <select id="post-category">
+                <option value="">Sem categoria</option>
+              </select>
+            </div>
+            <div class="stream-field">
+              <label for="post-status">Status</label>
+              <select id="post-status">
+                <option value="draft">Rascunho (não aparece no site)</option>
+                <option value="published">Publicado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="stream-field">
+            <label for="post-description">Descrição</label>
+            <textarea id="post-description" rows="3" maxlength="3000" placeholder="Resumo que aparece no card e na página do conteúdo"></textarea>
+          </div>
+
+          <!-- Vídeo por link -->
+          <div class="stream-source" data-source="video_link">
+            <div class="stream-field">
+              <label for="post-video-url">URL do vídeo</label>
+              <input id="post-video-url" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+              <p class="stream-hint" id="video-link-hint">
+                YouTube, Vimeo, Dailymotion e arquivos .mp4/.webm são incorporados automaticamente.
+              </p>
+            </div>
+          </div>
+
+          <!-- Upload -->
+          <div class="stream-source" data-source="video_upload" hidden>
+            <div class="stream-field">
+              <label for="post-video-file">Arquivo de vídeo</label>
+              <input id="post-video-file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-m4v" />
+              <p class="stream-hint">MP4, WebM, OGG ou MOV · até 500 MB. O arquivo vai direto para o armazenamento.</p>
+            </div>
+            <div class="stream-upload-progress" id="video-progress-wrap" hidden>
+              <div class="stream-upload-bar"><span id="video-progress-bar"></span></div>
+              <span class="stream-upload-text" id="video-progress-text">0%</span>
+            </div>
+            <p class="stream-hint" id="video-upload-status" role="status"></p>
+            <div class="stream-media-current" id="video-current" hidden>
+              <video id="video-current-player" controls preload="metadata"></video>
+              <div class="stream-media-current-meta">
+                <span id="video-current-name">Arquivo enviado</span>
+                <button type="button" class="btn-ghost" id="video-remove">Remover</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Texto -->
+          <div class="stream-source" data-source="text" hidden>
+            <div class="stream-field">
+              <label for="post-content">Conteúdo do texto</label>
+              <div class="stream-editor">
+                <div class="stream-editor-toolbar" role="toolbar" aria-label="Formatação do texto">
+                  <button type="button" data-command="bold" title="Negrito"><strong>B</strong></button>
+                  <button type="button" data-command="italic" title="Itálico"><em>I</em></button>
+                  <button type="button" data-command="underline" title="Sublinhado"><u>U</u></button>
+                  <button type="button" data-command="formatBlock" data-value="h2" title="Subtítulo">H2</button>
+                  <button type="button" data-command="formatBlock" data-value="h3" title="Seção">H3</button>
+                  <button type="button" data-command="formatBlock" data-value="p" title="Parágrafo">¶</button>
+                  <button type="button" data-command="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+                  <button type="button" data-command="insertOrderedList" title="Lista numerada">1. Lista</button>
+                  <button type="button" data-command="formatBlock" data-value="blockquote" title="Citação">Citação</button>
+                  <button type="button" data-command="createLink" title="Inserir link">Link</button>
+                  <button type="button" data-command="insertImage" title="Inserir imagem">Imagem</button>
+                  <button type="button" data-command="removeFormat" title="Limpar formatação">Limpar</button>
+                </div>
+                <div
+                  id="post-content"
+                  class="stream-editor-area streaming-prose"
+                  contenteditable="true"
+                  data-placeholder="Escreva sua aula ou artigo..."
+                  role="textbox"
+                  aria-multiline="true"
+                ></div>
+              </div>
+              <p class="stream-hint">Use os botões acima para subtítulos, listas, links e imagens. O HTML é sanitizado no servidor.</p>
+            </div>
+          </div>
+
+          <!-- Capa -->
+          <div class="stream-field">
+            <label for="post-cover-url">Thumbnail / imagem de capa</label>
+            <div class="stream-cover-row">
+              <input id="post-cover-url" type="url" placeholder="https://... (ou envie uma imagem)" />
+              <label class="btn-ghost stream-file-btn">
+                Enviar imagem
+                <input id="post-cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden />
+              </label>
+              <button type="button" class="btn-ghost" id="cover-from-video">Usar thumb do vídeo</button>
+            </div>
+            <p class="stream-hint" id="cover-upload-status" role="status"></p>
+            <div class="stream-cover-preview" id="cover-preview" hidden>
+              <img id="cover-preview-img" alt="Prévia da capa" />
+            </div>
+          </div>
+
+          <p class="stream-form-status" id="post-form-status" role="status"></p>
+
+          <footer class="stream-form-footer">
+            <button type="button" class="btn-ghost stream-danger" id="post-delete" hidden>Excluir</button>
+            <div class="stream-form-footer-actions">
+              <button type="button" class="btn-ghost" id="post-save-draft">Salvar rascunho</button>
+              <button type="submit" class="btn-primary" id="post-save">Salvar</button>
+              <button type="button" class="btn-primary" id="post-publish">Publicar</button>
+              <button type="button" class="btn-ghost" id="post-unpublish" hidden>Despublicar</button>
+            </div>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= PREVIEW ================= -->
+    <div class="stream-modal" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="stream-modal-panel stream-preview-panel">
+        <header class="stream-modal-head">
+          <div>
+            <span class="stream-kicker">Prévia da publicação</span>
+            <h2 id="preview-title">Como o visitante verá</h2>
+          </div>
+          <button type="button" class="icon-btn" id="preview-close" aria-label="Fechar prévia">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div class="stream-preview-body" id="preview-body"></div>
+        <p class="stream-hint" id="preview-hint">A prévia não publica o conteúdo.</p>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/admin-streaming.js"></script>
+  </body>
+</html>

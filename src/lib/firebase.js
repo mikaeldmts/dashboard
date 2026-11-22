@@ -1,39 +1,12 @@
-import { getApps, initializeApp } from "firebase/app";
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getFirestore,
-  onSnapshot,
-  serverTimestamp,
-  setDoc
-} from "firebase/firestore";
-
-const env = typeof import.meta !== "undefined" ? import.meta.env : undefined;
-
-const firebaseConfig = {
-  apiKey: env?.VITE_FIREBASE_API_KEY || "AIzaSyA0VoWMLTJIyI54Pj0P5T75gCH6KpgAcbk",
-  authDomain: env?.VITE_FIREBASE_AUTH_DOMAIN || "mikaelfmts.firebaseapp.com",
-  projectId: env?.VITE_FIREBASE_PROJECT_ID || "mikaelfmts",
-  storageBucket: env?.VITE_FIREBASE_STORAGE_BUCKET || "mikaelfmts.firebasestorage.app",
-  messagingSenderId: env?.VITE_FIREBASE_MESSAGING_SENDER_ID || "516762612351",
-  appId: env?.VITE_FIREBASE_APP_ID || "1:516762612351:web:f8a0f229ffd5def8ec054a"
-};
+// Camada de dados do chat do visitante.
+// O armazenamento agora é o Neon PostgreSQL (via /api/chat); o login do painel
+// administrativo continua no Firebase Authentication, em assets/js/auth.js.
 
 export const DEFAULT_SEND_TIMEOUT_MS = 10_000;
 export const PRESENCE_INTERVAL_MS = 25_000;
+export const THREAD_POLL_INTERVAL_MS = 9_000;
 
 const PRESENCE_SESSION_KEY = "presence_session_id";
-
-let dbInstance = null;
-
-export function getFirestoreDb() {
-  if (dbInstance) return dbInstance;
-  const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-  dbInstance = getFirestore(app);
-  return dbInstance;
-}
 
 export function buildChatId(nome, nowMs = Date.now()) {
   const cleanName = String(nome || "")
@@ -73,6 +46,19 @@ function resolveDocTimestampMs(docItem) {
   return Number.MAX_SAFE_INTEGER;
 }
 
+async function postChatAction(action, payload) {
+  const response = await fetch(`/api/chat?action=${encodeURIComponent(action)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.error || `Falha na operação (${response.status})`);
+  }
+  return data;
+}
+
 export async function sendVisitorMessage(nome, mensagem, options = {}) {
   const trimmedName = String(nome || "").trim();
   const trimmedMessage = String(mensagem || "").trim();
@@ -90,21 +76,12 @@ export async function sendVisitorMessage(nome, mensagem, options = {}) {
 
   let timeoutId = null;
   try {
-    const chatId = buildChatId(trimmedName);
-    const payload = {
-      chat_id: chatId,
-      nome: trimmedName,
-      mensagem: trimmedMessage,
-      hora: serverTimestamp(),
-      respondido: false,
-      resposta: null,
-      horaResposta: null
-    };
+    const payload = { nome: trimmedName, mensagem: trimmedMessage };
 
     const writePromise =
       typeof options?.writeMessageFn === "function"
         ? options.writeMessageFn(payload)
-        : addDoc(collection(getFirestoreDb(), "mensagens"), payload);
+        : postChatAction("message", payload);
 
     const timeoutPromise = new Promise((_, reject) => {
       timeoutId = setTimeout(() => {
@@ -112,12 +89,12 @@ export async function sendVisitorMessage(nome, mensagem, options = {}) {
       }, timeoutMs);
     });
 
-    const docRef = await Promise.race([writePromise, timeoutPromise]);
+    const result = await Promise.race([writePromise, timeoutPromise]);
 
     return {
       success: true,
-      messageId: docRef.id,
-      chatId
+      messageId: result?.messageId || result?.id || null,
+      chatId: result?.chatId || buildChatId(trimmedName)
     };
   } catch (error) {
     return {
@@ -187,36 +164,42 @@ export function normalizeVisitorThread(docs, visitorName) {
 
 export function subscribeVisitorMessages(nome, onMessages, onError) {
   const targetName = String(nome || "").trim();
-  if (!targetName) {
+  if (!targetName || typeof window === "undefined") {
     return () => {};
   }
 
-  try {
-    const db = getFirestoreDb();
-    const messagesRef = collection(db, "mensagens");
+  let cancelled = false;
+  let timerId = null;
 
-    return onSnapshot(
-      messagesRef,
-      (snapshot) => {
-        const rawDocs = [];
-        snapshot.forEach((docSnap) => {
-          rawDocs.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        const thread = normalizeVisitorThread(rawDocs, targetName);
-        onMessages(thread);
-      },
-      (error) => {
-        if (typeof onError === "function") {
-          onError(error);
-        }
+  const load = async () => {
+    try {
+      const response = await fetch(
+        `/api/chat?action=thread&name=${encodeURIComponent(targetName)}`,
+        { headers: { Accept: "application/json" }, cache: "no-store" }
+      );
+      if (!response.ok) {
+        throw new Error(`Falha ao carregar mensagens (${response.status})`);
       }
-    );
-  } catch (error) {
-    if (typeof onError === "function") {
-      onError(error);
+      const data = await response.json();
+      if (cancelled) return;
+      onMessages(normalizeVisitorThread(Array.isArray(data?.messages) ? data.messages : [], targetName));
+    } catch (error) {
+      if (!cancelled && typeof onError === "function") {
+        onError(error);
+      }
+    } finally {
+      if (!cancelled) {
+        timerId = window.setTimeout(load, THREAD_POLL_INTERVAL_MS);
+      }
     }
-    return () => {};
-  }
+  };
+
+  load();
+
+  return () => {
+    cancelled = true;
+    if (timerId) window.clearTimeout(timerId);
+  };
 }
 
 function readPresenceSessionId() {
@@ -239,14 +222,9 @@ export function startPresenceTracking() {
   if (typeof window === "undefined") return () => {};
 
   const sessionId = readPresenceSessionId();
-  const presenceDoc = () => doc(getFirestoreDb(), "presence", sessionId);
 
   const heartbeat = () => {
-    setDoc(
-      presenceDoc(),
-      { ultimaAtividade: serverTimestamp(), viewport: window.innerWidth },
-      { merge: true }
-    ).catch(() => {});
+    postChatAction("presence", { sessionId, viewport: window.innerWidth }).catch(() => {});
   };
 
   heartbeat();
@@ -255,7 +233,15 @@ export function startPresenceTracking() {
   const stop = () => {
     window.clearInterval(intervalId);
     window.removeEventListener("pagehide", stop);
-    deleteDoc(presenceDoc()).catch(() => {});
+    try {
+      const blob = new Blob([JSON.stringify({ sessionId })], { type: "application/json" });
+      if (navigator.sendBeacon && navigator.sendBeacon("/api/chat?action=leave", blob)) {
+        return;
+      }
+    } catch {
+      // fallback abaixo
+    }
+    postChatAction("leave", { sessionId }).catch(() => {});
   };
 
   window.addEventListener("pagehide", stop);
@@ -268,10 +254,9 @@ export async function logOverthinkerQuestion({ mode = "github", question } = {})
   if (!pergunta) return { success: false, error: "Pergunta vazia." };
 
   try {
-    await addDoc(collection(getFirestoreDb(), "overthinker_perguntas"), {
+    await postChatAction("question", {
       pergunta,
       modo: mode === "world" ? "world" : "github",
-      criadoEm: serverTimestamp(),
       sessao: readPresenceSessionId()
     });
     return { success: true };

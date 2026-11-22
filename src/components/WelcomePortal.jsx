@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Compass, Cpu, Globe2, Radio, ShieldAlert } from "lucide-react";
+import { ArrowRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
+import { fetchFeaturedVideo } from "../lib/streamingClient.js";
 
 const GREETINGS = [
   { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
@@ -14,10 +15,23 @@ function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
+export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming }) {
   const canvasRef = useRef(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
+  const [featured, setFeatured] = useState(null);
+  const [isPlayingFeatured, setIsPlayingFeatured] = useState(false);
+
+  // Prévia do último vídeo publicado no My Streaming.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchFeaturedVideo(controller.signal)
+      .then((post) => {
+        if (post) setFeatured(post);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
@@ -290,7 +304,73 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub }) {
               >
                 <span>Ver GitHub Dashboard</span>
               </button>
+
+              <button
+                id="enter-streaming-btn"
+                type="button"
+                className="welcome-secondary-btn"
+                onClick={onEnterStreaming}
+              >
+                <PlaySquare size={14} aria-hidden="true" />
+                <span>My Streaming</span>
+              </button>
             </div>
+
+            {featured && (
+              <div className="welcome-featured">
+                <div className="welcome-featured-head">
+                  <span>Último vídeo publicado</span>
+                  <span>{featured.category?.name || "My Streaming"}</span>
+                </div>
+
+                <div className="welcome-featured-media">
+                  {isPlayingFeatured && featured.embedUrl ? (
+                    <iframe
+                      src={featured.embedUrl}
+                      title={featured.title}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                    />
+                  ) : isPlayingFeatured && featured.mediaUrl ? (
+                    <video src={featured.mediaUrl} controls autoPlay playsInline />
+                  ) : (
+                    <button
+                      type="button"
+                      className="welcome-featured-play"
+                      onClick={() => setIsPlayingFeatured(true)}
+                      aria-label={`Reproduzir ${featured.title}`}
+                    >
+                      {featured.coverUrl ? (
+                        <img src={featured.coverUrl} alt="" loading="lazy" />
+                      ) : null}
+                      <span>
+                        <Play size={20} fill="currentColor" aria-hidden="true" />
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="welcome-featured-info">
+                  <span className="welcome-featured-title">{featured.title}</span>
+                  <span className="welcome-featured-meta">
+                    {featured.provider === "upload" ? "Upload" : featured.provider || "Vídeo"}
+                    {featured.publishedAt
+                      ? ` · ${new Date(featured.publishedAt).toLocaleDateString("pt-BR")}`
+                      : ""}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="welcome-featured-link"
+                  onClick={onEnterStreaming}
+                >
+                  Explorar My Streaming
+                  <ArrowRight size={13} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </motion.div>
 
           <motion.aside

@@ -4,6 +4,7 @@ import { Background } from "./components/Background.jsx";
 import { ChatWidget } from "./components/ChatWidget.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
 import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
+import { StreamingView } from "./components/StreamingView.jsx";
 import { Topbar } from "./components/Topbar.jsx";
 import { WelcomePortal } from "./components/WelcomePortal.jsx";
 import { WorldAnalysisView } from "./components/WorldAnalysisView.jsx";
@@ -12,8 +13,36 @@ import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 
+const KNOWN_VIEWS = ["welcome", "world", "github", "streaming"];
+
+function resolveInitialView() {
+  if (typeof window === "undefined") return "welcome";
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("post")) return "streaming";
+  const view = params.get("view");
+  return KNOWN_VIEWS.includes(view) ? view : "welcome";
+}
+
+function syncLocation(view) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (view === "welcome") {
+    url.search = "";
+  } else {
+    url.searchParams.set("view", view);
+    url.searchParams.delete("post");
+  }
+  window.history.pushState({ view }, "", url);
+}
+
 export function App() {
-  const [activeView, setActiveView] = useState("welcome");
+  const [activeView, setActiveView] = useState(resolveInitialView);
+
+  useEffect(() => {
+    const onPopState = () => setActiveView(resolveInitialView());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   // Presença em tempo real: alimenta a métrica "online agora" do painel admin.
   useEffect(() => {
@@ -93,6 +122,7 @@ export function App() {
 
   function handleNavigate(nextView) {
     setActiveView(nextView);
+    syncLocation(nextView);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -114,6 +144,7 @@ export function App() {
             <WelcomePortal
               onEnterWorld={() => handleNavigate("world")}
               onEnterGithub={() => handleNavigate("github")}
+              onEnterStreaming={() => handleNavigate("streaming")}
             />
           </motion.div>
         ) : (
@@ -127,11 +158,21 @@ export function App() {
             <Topbar
               activeView={activeView}
               onSelectView={handleNavigate}
-              statusText={activeView === "world" ? worldStatusText : ghStatusText}
-              statusVariant={activeView === "world" ? worldStatusVariant : ghStatusVariant}
-              isLoading={activeView === "world" ? worldIsBusy : ghIsLoading}
-              isRateLimited={activeView === "world" ? false : ghIsRateLimited}
-              onRefresh={activeView === "world" ? refreshWorld : refreshGithub}
+              statusText={
+                activeView === "streaming"
+                  ? "Biblioteca · Online"
+                  : activeView === "world"
+                    ? worldStatusText
+                    : ghStatusText
+              }
+              statusVariant={
+                activeView === "streaming" ? "online" : activeView === "world" ? worldStatusVariant : ghStatusVariant
+              }
+              isLoading={activeView === "streaming" ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
+              isRateLimited={activeView === "world" || activeView === "streaming" ? false : ghIsRateLimited}
+              onRefresh={
+                activeView === "streaming" ? undefined : activeView === "world" ? refreshWorld : refreshGithub
+              }
             />
 
             {activeView === "world" ? (
@@ -146,6 +187,8 @@ export function App() {
                 onSelectCountry={selectCountry}
                 onClearCountry={clearCountry}
               />
+            ) : activeView === "streaming" ? (
+              <StreamingView />
             ) : (
               <GitHubDashboardView
                 profile={profile}

@@ -1,206 +1,76 @@
-// Chat System - Gerencia mensagens no Firestore
-import { 
-    initializeApp, 
-    getApps 
-} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { 
-    getFirestore, 
-    collection, 
-    addDoc, 
-    onSnapshot, 
-    query, 
-    where, 
-    orderBy, 
-    updateDoc, 
-    doc,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+// Painel admin — gerenciador de chats via API (Neon PostgreSQL).
+// O login continua sendo feito pelo Firebase Authentication (assets/js/auth.js).
 
-// Configuração do Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyA0VoWMLTJIyI54Pj0P5T75gCH6KpgAcbk",
-  authDomain: "mikaelfmts.firebaseapp.com",
-  projectId: "mikaelfmts",
-  storageBucket: "mikaelfmts.firebasestorage.app",
-  messagingSenderId: "516762612351",
-  appId: "1:516762612351:web:f8a0f229ffd5def8ec054a"
-};
-
-// Initialize Firebase
-let app;
-if (getApps().length === 0) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApps()[0];
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
 }
 
-const db = getFirestore(app);
+/** Cliente autenticado das rotas /api/admin-*. */
+export class AdminApi {
+  constructor(getToken) {
+    this.getToken = typeof getToken === "function" ? getToken : async () => "";
+  }
 
-// Classe para gerenciar o chat
-export class ChatManager {
-    constructor() {
-        this.listeners = [];
+  async request(path, { method = "GET", body, signal } = {}) {
+    const token = await this.getToken();
+    if (!token) {
+      throw new ApiError("Sessão expirada. Entre novamente no painel.", 401);
     }
 
-    // Enviar mensagem do visitante
-    async sendMessage(nome, mensagem) {
-        try {
-            // Gerar chat_id único (hash do nome + timestamp)
-            const chatId = `${nome.toLowerCase().replace(/\s+/g, '_')}_${Date.now()}`;
-            
-            const docRef = await addDoc(collection(db, 'mensagens'), {
-                chat_id: chatId,
-                nome: nome,
-                mensagem: mensagem,
-                hora: serverTimestamp(),
-                respondido: false,
-                resposta: null,
-                horaResposta: null
-            });
+    const response = await fetch(path, {
+      method,
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(body ? { "Content-Type": "application/json" } : {})
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+      signal
+    });
 
-            console.log('Mensagem enviada com ID:', docRef.id);
-            return {
-                success: true,
-                messageId: docRef.id,
-                chatId: chatId
-            };
-        } catch (error) {
-            console.error('Erro ao enviar mensagem:', error);
-            return {
-                success: false,
-                error: error.message
-            };
-        }
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = "login.html";
+      }
+      throw new ApiError(data?.error || `Falha na requisição (${response.status})`, response.status);
     }
 
-    // Carregar todos os chats (para o admin)
-    onChatsLoad(callback) {
-        try {
-            const messagesRef = collection(db, 'mensagens');
-            const q = query(messagesRef);
+    return data;
+  }
+}
 
-            const unsubscribe = onSnapshot(q, (snapshot) => {
-                console.log('Snapshot recebido:', snapshot.docs.length, 'documentos');
-                
-                const chatsMap = new Map();
-                const allMessages = [];
+// Compatibilidade com o painel existente.
+export class ChatManager extends AdminApi {
+  async loadChats() {
+    const data = await this.request("/api/admin-console?resource=chats");
+    return Array.isArray(data.chats) ? data.chats : [];
+  }
 
-                snapshot.forEach((doc) => {
-                    allMessages.push({ data: doc.data(), id: doc.id });
-                });
+  async loadMessages(chatId) {
+    const data = await this.request(
+      `/api/admin-console?resource=messages&chatId=${encodeURIComponent(chatId)}`
+    );
+    return Array.isArray(data.messages) ? data.messages : [];
+  }
 
-                console.log('Total de mensagens:', allMessages.length);
-
-                // Ordenar por hora
-                allMessages.sort((a, b) => {
-                    const horaA = a.data.hora ? (typeof a.data.hora.toDate === 'function' ? a.data.hora.toDate().getTime() : 0) : 0;
-                    const horaB = b.data.hora ? (typeof b.data.hora.toDate === 'function' ? b.data.hora.toDate().getTime() : 0) : 0;
-                    return horaB - horaA;
-                });
-
-                // Processar mensagens
-                allMessages.forEach((message) => {
-                    const data = message.data;
-                    const chatId = data.chat_id;
-
-                    if (!chatsMap.has(chatId)) {
-                        chatsMap.set(chatId, {
-                            chatId: chatId,
-                            nome: data.nome,
-                            ultimaMensagem: data.mensagem,
-                            ultimaHora: data.hora,
-                            mensagensNaoRespondidas: 0,
-                            totalMensagens: 0
-                        });
-                    }
-
-                    const chat = chatsMap.get(chatId);
-                    chat.totalMensagens++;
-
-                    if (!data.respondido) {
-                        chat.mensagensNaoRespondidas++;
-                    }
-
-                    if (!chat.ultimaHora || data.hora > chat.ultimaHora) {
-                        chat.ultimaMensagem = data.mensagem;
-                        chat.ultimaHora = data.hora;
-                    }
-                });
-
-                const chatsArray = Array.from(chatsMap.values());
-                console.log('Chats mapeados:', chatsArray);
-                callback(chatsArray);
-            }, (error) => {
-                console.error('Erro ao carregar chats:', error);
-            });
-
-            this.listeners.push(unsubscribe);
-            return unsubscribe;
-        } catch (error) {
-            console.error('Erro ao configurar listener de chats:', error);
-        }
+  async respondMessage(messageId, resposta) {
+    try {
+      await this.request("/api/admin-console?resource=reply", {
+        method: "POST",
+        body: { id: messageId, resposta }
+      });
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
     }
-
-    // Carregar mensagens de um chat específico
-    onChatMessagesLoad(chatId, callback) {
-        try {
-            const messagesRef = collection(db, 'mensagens');
-            const q = query(
-                messagesRef,
-                where('chat_id', '==', chatId)
-            );
-
-            const unsubscribe = onSnapshot(q, (snapshot) => {
-                const messages = [];
-                snapshot.forEach((doc) => {
-                    messages.push({ id: doc.id, ...doc.data() });
-                });
-
-                console.log('Mensagens carregadas para chat', chatId, ':', messages.length);
-
-                // Ordenar por hora
-                messages.sort((a, b) => {
-                    const horaA = a.hora ? (typeof a.hora.toDate === 'function' ? a.hora.toDate().getTime() : 0) : 0;
-                    const horaB = b.hora ? (typeof b.hora.toDate === 'function' ? b.hora.toDate().getTime() : 0) : 0;
-                    return horaA - horaB;
-                });
-
-                callback(messages);
-            }, (error) => {
-                console.error('Erro ao carregar mensagens:', error);
-            });
-
-            this.listeners.push(unsubscribe);
-            return unsubscribe;
-        } catch (error) {
-            console.error('Erro ao configurar listener de mensagens:', error);
-        }
-    }
-
-    // Responder mensagem (apenas admin)
-    async respondMessage(messageId, resposta) {
-        try {
-            console.log('Respondendo mensagem:', messageId);
-            const messageRef = doc(db, 'mensagens', messageId);
-            await updateDoc(messageRef, {
-                resposta: resposta,
-                respondido: true,
-                horaResposta: serverTimestamp()
-            });
-
-            console.log('Resposta enviada para mensagem:', messageId);
-            return { success: true };
-        } catch (error) {
-            console.error('Erro ao enviar resposta:', error);
-            return { success: false, error: error.message };
-        }
-    }
-
-    // Limpar listeners
-    cleanup() {
-        this.listeners.forEach(unsubscribe => unsubscribe());
-        this.listeners = [];
-    }
+  }
 }
 
 export default ChatManager;

@@ -1,13 +1,23 @@
-// Painel admin: autenticação, chats do Firestore e métricas em tempo real.
+// Painel admin: autenticação (Firebase), chats e métricas (Neon PostgreSQL via /api).
 import { checkAuth, doLogout } from "./auth.js";
-import ChatManager from "./chat.js";
-import { subscribeOnlineUsers, subscribeOverthinkerQuestions } from "./metrics.js";
+import { ChatManager } from "./chat.js";
+import { fetchAdminMetrics } from "./metrics.js";
 
-const chatManager = new ChatManager();
+const CHATS_REFRESH_MS = 30_000;
+const MESSAGES_REFRESH_MS = 15_000;
+const METRICS_REFRESH_MS = 20_000;
+
+let adminUser = null;
+const chatManager = new ChatManager(async () => {
+  if (!adminUser) return "";
+  return adminUser.getIdToken();
+});
+
 let currentChatId = null;
 let currentMessageId = null;
 let chatsData = {};
 let statusTimer = null;
+let messagesTimer = null;
 
 /* ============ HELPERS ============ */
 function setMetric(id, value) {
@@ -24,7 +34,7 @@ function markMetricUnavailable(cardId, noteId) {
   document.getElementById(cardId)?.classList.add("is-offline");
   const valueEl = document.getElementById(cardId)?.querySelector(".metric-value");
   if (valueEl) valueEl.textContent = "—";
-  setNote(noteId, "Sem acesso às métricas no Firestore");
+  setNote(noteId, "Sem acesso às métricas no banco de dados");
 }
 
 function formatRelativeTime(ms) {
@@ -36,6 +46,23 @@ function formatRelativeTime(ms) {
   if (diffHours < 24) return `${diffHours} h atrás`;
   const diffDays = Math.round(diffHours / 24);
   return `${diffDays} d atrás`;
+}
+
+function toDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatChatTime(value) {
+  const date = toDate(value);
+  if (!date) return "-";
+  return date.toLocaleString("pt-BR", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 }
 
 function setInputStatus(text, variant = "") {
@@ -62,58 +89,53 @@ function setModalStatus(text, variant = "") {
 /* ============ INIT ============ */
 window.addEventListener("load", async () => {
   try {
-    const user = await checkAuth();
-    document.getElementById("user-email").textContent = user.email;
+    adminUser = await checkAuth();
+    document.getElementById("user-email").textContent = adminUser.email || "administrador";
   } catch (error) {
     console.error("Erro na autenticação:", error);
+    return;
   }
 
-  window.loadChats();
-  initMetrics();
+  loadChats();
+  loadMetrics();
+
+  window.setInterval(loadChats, CHATS_REFRESH_MS);
+  window.setInterval(loadMetrics, METRICS_REFRESH_MS);
+  window.setInterval(() => {
+    if (currentChatId) loadMessages(currentChatId);
+  }, MESSAGES_REFRESH_MS);
 });
 
 /* ============ METRICS ============ */
-function initMetrics() {
-  subscribeOnlineUsers(
-    (count) => {
-      setMetric("metric-online", count);
-      setNote(
-        "metric-online-note",
-        count === 0 ? "nenhum visitante ativo agora" : "visitantes ativos agora (últimos 90s)"
-      );
-    },
-    (error) => {
-      console.warn("Presença indisponível:", error?.code || error?.message || error);
-      markMetricUnavailable("metric-online-card", "metric-online-note");
-    }
-  );
+async function loadMetrics() {
+  try {
+    const metrics = await fetchAdminMetrics(chatManager);
 
-  subscribeOverthinkerQuestions(
-    (questions) => {
-      renderQuestions(questions);
-      const last24h = Date.now() - 24 * 60 * 60 * 1000;
-      const recentCount = questions.filter(
-        (q) => q.criadoEmMs !== null && q.criadoEmMs >= last24h
-      ).length;
-      setMetric("metric-questions", recentCount);
-      setNote(
-        "metric-questions-note",
-        questions.length === 0 ? "nenhuma pergunta registrada ainda" : "perguntas nas últimas 24 h"
-      );
-    },
-    (error) => {
-      console.warn(
-        "Perguntas do Overthinker indisponíveis:",
-        error?.code || error?.message || error
-      );
-      markMetricUnavailable("metric-questions-card", "metric-questions-note");
-      const list = document.getElementById("questions-list");
-      if (list) {
-        list.innerHTML =
-          '<div class="empty-state"><p>Não foi possível ler as perguntas.<br />Verifique as regras do Firestore.</p></div>';
-      }
+    setMetric("metric-online", metrics.online ?? 0);
+    setNote(
+      "metric-online-note",
+      metrics.online === 0 ? "nenhum visitante ativo agora" : "visitantes ativos agora (últimos 90s)"
+    );
+
+    setMetric("metric-questions", metrics.questionsLast24h ?? 0);
+    setNote(
+      "metric-questions-note",
+      (metrics.questions || []).length === 0
+        ? "nenhuma pergunta registrada ainda"
+        : "perguntas nas últimas 24 h"
+    );
+
+    renderQuestions(metrics.questions || []);
+  } catch (error) {
+    console.warn("Métricas indisponíveis:", error?.message || error);
+    markMetricUnavailable("metric-online-card", "metric-online-note");
+    markMetricUnavailable("metric-questions-card", "metric-questions-note");
+    const list = document.getElementById("questions-list");
+    if (list) {
+      list.innerHTML =
+        '<div class="empty-state"><p>Não foi possível ler as perguntas.<br />Verifique a conexão com o banco.</p></div>';
     }
-  );
+  }
 }
 
 function renderQuestions(questions) {
@@ -158,13 +180,24 @@ function renderQuestions(questions) {
 }
 
 /* ============ CHATS ============ */
-window.loadChats = function loadChats() {
-  chatManager.onChatsLoad((chats) => {
-    window.displayChats(chats);
-  });
-};
+async function loadChats() {
+  try {
+    const chats = await chatManager.loadChats();
+    displayChats(chats);
+  } catch (error) {
+    console.warn("Chats indisponíveis:", error?.message || error);
+    const list = document.getElementById("chats-list");
+    if (list) {
+      list.innerHTML = "";
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = "<p>Não foi possível carregar os chats.</p>";
+      list.appendChild(empty);
+    }
+  }
+}
 
-window.displayChats = function displayChats(chats) {
+function displayChats(chats) {
   const list = document.getElementById("chats-list");
   if (!list) return;
 
@@ -202,19 +235,10 @@ window.displayChats = function displayChats(chats) {
   for (const chat of safeChats) {
     chatsData[chat.chatId] = chat;
 
-    const hora = chat.ultimaHora
-      ? new Date(chat.ultimaHora.toDate?.() || chat.ultimaHora).toLocaleString("pt-BR", {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-      : "-";
-
     const item = document.createElement("div");
     item.className = `chat-item${currentChatId === chat.chatId ? " active" : ""}`;
     item.dataset.chatId = chat.chatId;
-    item.addEventListener("click", () => window.selectChat(chat.chatId));
+    item.addEventListener("click", () => selectChat(chat.chatId));
 
     const top = document.createElement("div");
     top.className = "chat-item-top";
@@ -236,7 +260,7 @@ window.displayChats = function displayChats(chats) {
 
     const time = document.createElement("div");
     time.className = "chat-item-time";
-    time.textContent = hora;
+    time.textContent = formatChatTime(chat.ultimaHora);
 
     item.appendChild(top);
     item.appendChild(preview);
@@ -244,10 +268,10 @@ window.displayChats = function displayChats(chats) {
 
     list.appendChild(item);
   }
-};
+}
 
 /* ============ SELECT CHAT ============ */
-window.selectChat = function selectChat(chatId) {
+function selectChat(chatId) {
   currentChatId = chatId;
 
   document.querySelectorAll(".chat-item").forEach((item) => {
@@ -263,28 +287,38 @@ window.selectChat = function selectChat(chatId) {
   document.getElementById("chat-info").textContent =
     `${chat.totalMensagens} mensagens · ${chat.mensagensNaoRespondidas} não respondidas`;
 
-  window.loadMessages(chatId);
-};
+  loadMessages(chatId);
+}
 
 /* ============ MESSAGES ============ */
-window.loadMessages = function loadMessages(chatId) {
-  chatManager.onChatMessagesLoad(chatId, (messages) => {
-    window.displayMessages(messages);
-  });
-};
+async function loadMessages(chatId) {
+  try {
+    const messages = await chatManager.loadMessages(chatId);
+    if (currentChatId !== chatId) return;
+    displayMessages(messages);
+  } catch (error) {
+    console.warn("Mensagens indisponíveis:", error?.message || error);
+    const area = document.getElementById("messages-area");
+    if (area) {
+      area.innerHTML = "";
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = "<p>Não foi possível carregar as mensagens.</p>";
+      area.appendChild(empty);
+    }
+  }
+}
 
-window.displayMessages = function displayMessages(messages) {
+function displayMessages(messages) {
   const area = document.getElementById("messages-area");
   if (!area) return;
 
   area.innerHTML = "";
 
   for (const msg of Array.isArray(messages) ? messages : []) {
-    const hora = msg.hora
-      ? new Date(msg.hora.toDate?.() || msg.hora).toLocaleTimeString("pt-BR", {
-          hour: "2-digit",
-          minute: "2-digit"
-        })
+    const date = toDate(msg.hora);
+    const hora = date
+      ? date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       : "-";
 
     const group = document.createElement("div");
@@ -330,9 +364,7 @@ window.displayMessages = function displayMessages(messages) {
       button.innerHTML =
         '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
       button.appendChild(document.createTextNode("Responder"));
-      button.addEventListener("click", () =>
-        window.openResponseModal(msg.id, msg.mensagem ?? "")
-      );
+      button.addEventListener("click", () => openResponseModal(msg.id, msg.mensagem ?? ""));
 
       group.appendChild(button);
     }
@@ -341,24 +373,24 @@ window.displayMessages = function displayMessages(messages) {
   }
 
   area.scrollTop = area.scrollHeight;
-};
+}
 
 /* ============ RESPONSE ============ */
-window.openResponseModal = function openResponseModal(msgId, original) {
+function openResponseModal(msgId, original) {
   currentMessageId = msgId;
   document.getElementById("original-message").textContent = original;
   document.getElementById("modal-response").value = "";
   setModalStatus("");
   document.getElementById("response-modal").classList.add("active");
   document.getElementById("modal-response").focus({ preventScroll: true });
-};
+}
 
-window.closeResponseModal = function closeResponseModal() {
+function closeResponseModal() {
   document.getElementById("response-modal").classList.remove("active");
   currentMessageId = null;
-};
+}
 
-window.submitResponse = async function submitResponse() {
+async function submitResponse() {
   const resp = document.getElementById("modal-response").value.trim();
   if (!resp) {
     setModalStatus("Digite uma resposta antes de enviar.", "error");
@@ -381,20 +413,20 @@ window.submitResponse = async function submitResponse() {
   submitBtn.textContent = previousLabel;
 
   if (result.success) {
-    window.closeResponseModal();
-    window.loadChats();
-    if (currentChatId) window.loadMessages(currentChatId);
+    closeResponseModal();
+    loadChats();
+    if (currentChatId) loadMessages(currentChatId);
   } else {
     setModalStatus(`Erro: ${result.error}`, "error");
   }
-};
+}
 
 function findFirstPendingMessageId() {
   const group = document.querySelector('.message-group[data-pending="true"]');
   return group?.dataset.messageId || null;
 }
 
-window.sendResponse = async function sendResponse() {
+async function sendResponse() {
   if (!currentChatId) {
     setInputStatus("Selecione um chat antes de responder.", "error");
     return;
@@ -425,19 +457,22 @@ window.sendResponse = async function sendResponse() {
     inputEl.value = "";
     document.getElementById("char-count").textContent = "0";
     setInputStatus("Resposta enviada.", "success");
-    window.loadChats();
-    window.loadMessages(currentChatId);
+    loadChats();
+    loadMessages(currentChatId);
   } else {
     setInputStatus(`Erro: ${result.error}`, "error");
   }
-};
+}
 
 /* ============ CONTROLS ============ */
-document.getElementById("refresh-chats").addEventListener("click", () => window.loadChats());
-document.getElementById("send-btn").addEventListener("click", () => window.sendResponse());
-document.getElementById("modal-cancel").addEventListener("click", () => window.closeResponseModal());
-document.getElementById("modal-close").addEventListener("click", () => window.closeResponseModal());
-document.getElementById("modal-submit").addEventListener("click", () => window.submitResponse());
+document.getElementById("refresh-chats").addEventListener("click", () => {
+  loadChats();
+  loadMetrics();
+});
+document.getElementById("send-btn").addEventListener("click", () => sendResponse());
+document.getElementById("modal-cancel").addEventListener("click", () => closeResponseModal());
+document.getElementById("modal-close").addEventListener("click", () => closeResponseModal());
+document.getElementById("modal-submit").addEventListener("click", () => submitResponse());
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
   if (!confirm("Sair do painel administrativo?")) return;
@@ -457,16 +492,16 @@ document.addEventListener("keydown", (event) => {
   const modalOpen = document.getElementById("response-modal").classList.contains("active");
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
     if (modalOpen) {
-      window.submitResponse();
+      submitResponse();
     } else {
-      window.sendResponse();
+      sendResponse();
     }
   }
   if (event.key === "Escape" && modalOpen) {
-    window.closeResponseModal();
+    closeResponseModal();
   }
 });
 
 document.getElementById("response-modal").addEventListener("click", (event) => {
-  if (event.target.id === "response-modal") window.closeResponseModal();
+  if (event.target.id === "response-modal") closeResponseModal();
 });

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./world.css";
 import "./github-dashboard.css";
+import "./streaming.css";
 import App from "./App.jsx";
 
 function lockPageZoom() {

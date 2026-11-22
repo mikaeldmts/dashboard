@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Globe2, RefreshCw } from "lucide-react";
+import { Globe2, PlaySquare, RefreshCw } from "lucide-react";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 
 function GitHubMark() {
@@ -26,6 +26,7 @@ export function Topbar({
   onRefresh
 }) {
   const isWorld = activeView === "world";
+  const isStreaming = activeView === "streaming";
   const isHealthy = statusVariant === "online" || statusVariant === "cache";
   const isBusy = isLoading || statusVariant === "updating" || statusVariant === "connecting";
 
@@ -38,6 +39,7 @@ export function Topbar({
       : isWorld
         ? "Atualizar inteligência global em tempo real"
         : "Atualizar dados do GitHub";
+
 
   return (
     <motion.header
@@ -57,14 +59,20 @@ export function Topbar({
             whileHover={{ scale: 1.06, rotate: 4 }}
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
           >
-            {isWorld ? <Globe2 size={18} aria-hidden="true" /> : <GitHubMark />}
+            {isWorld ? (
+              <Globe2 size={18} aria-hidden="true" />
+            ) : isStreaming ? (
+              <PlaySquare size={18} aria-hidden="true" />
+            ) : (
+              <GitHubMark />
+            )}
           </motion.div>
           <div className="brand-meta">
             <span className="brand-kicker">
-              {isWorld ? "Planetary Observatory" : "Realtime Dashboard"}
+              {isWorld ? "Planetary Observatory" : isStreaming ? "Personal Library" : "Realtime Dashboard"}
             </span>
             <span className="brand-title">
-              {isWorld ? "Realtime World Analysis" : "GitHub Intelligence"}
+              {isWorld ? "Realtime World Analysis" : isStreaming ? "My Streaming" : "GitHub Intelligence"}
             </span>
           </div>
         </div>

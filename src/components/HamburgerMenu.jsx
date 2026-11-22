@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Compass, Globe2, Sparkles, Terminal, X } from "lucide-react";
+import { Check, Compass, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
 
 const MENU_ITEMS = [
   {
@@ -17,6 +17,13 @@ const MENU_ITEMS = [
     badge: "ENGENHARIA",
     subtitle: "Telemetria de perfil, distribuição de linguagens, idiomas e proficiência",
     Icon: Terminal
+  },
+  {
+    id: "streaming",
+    title: "My Streaming",
+    badge: "CONTEÚDO",
+    subtitle: "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
+    Icon: PlaySquare
   }
 ];
 
