@@ -361,7 +361,7 @@ const UPLOAD_MAX_BY_TYPE = {
   document: UPLOAD_LIMITS.document
 };
 
-async function handleUploadToken(req, res, admin) {
+async function handleUploadEvent(req, res, body, admin) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return sendError(
       res,
@@ -370,8 +370,6 @@ async function handleUploadToken(req, res, admin) {
       { code: "BLOB_NOT_CONFIGURED" }
     );
   }
-
-  const body = await readJsonBody(req);
 
   let uploadResponse;
   try {
@@ -391,11 +389,17 @@ async function handleUploadToken(req, res, admin) {
           allowedContentTypes: ALLOWED_UPLOAD_MIME_TYPES,
           maximumSizeInBytes: UPLOAD_MAX_BY_TYPE[kind],
           addRandomSuffix: true,
-          tokenPayload: JSON.stringify({ uid: admin.uid, kind })
+          tokenPayload: JSON.stringify({ uid: admin?.uid || null, kind })
         };
       },
       onUploadCompleted: async ({ blob }) => {
-        console.log("[streaming] upload concluído:", blob?.url);
+        // Sempre responder 2xx: o Vercel Blob aguarda este callback para
+        // concluir o upload do navegador.
+        try {
+          console.log("[streaming] upload concluído:", blob?.url);
+        } catch {
+          /* nunca falhar o callback por causa de log */
+        }
       }
     });
   } catch (error) {
@@ -408,18 +412,39 @@ async function handleUploadToken(req, res, admin) {
 }
 
 export default async function handler(req, res) {
-  const admin = await requireAdmin(req, res);
-  if (!admin) return res;
-
   const params = getSearchParams(req);
   const resource = params.get("resource") || "posts";
 
-  try {
-    if (resource === "upload") {
-      if (req.method !== "POST") return methodNotAllowed(res, ["POST"]);
-      return await handleUploadToken(req, res, admin);
-    }
+  if (resource === "upload") {
+    if (req.method !== "POST") return methodNotAllowed(res, ["POST"]);
 
+    try {
+      const body = await readJsonBody(req);
+
+      // O callback de upload concluído vem do Vercel Blob, sem header
+      // Authorization. A autenticidade é garantida pela assinatura verificada
+      // pelo próprio SDK (HMAC com BLOB_READ_WRITE_TOKEN), então ele não passa
+      // pelo requireAdmin. Bloquear aqui fazia o upload do navegador falhar,
+      // porque o Vercel Blob espera um 2xx deste webhook para concluir o PUT.
+      if (body?.type === "blob.upload-completed") {
+        return await handleUploadEvent(req, res, body, null);
+      }
+
+      const admin = await requireAdmin(req, res);
+      if (!admin) return res;
+
+      return await handleUploadEvent(req, res, body, admin);
+    } catch (error) {
+      const status = error.statusCode || 500;
+      console.error("[admin-streaming] falha no upload:", error);
+      return sendError(res, status, error.message || "Não foi possível concluir o upload.");
+    }
+  }
+
+  const admin = await requireAdmin(req, res);
+  if (!admin) return res;
+
+  try {
     if (resource === "categories") {
       if (req.method === "GET") {
         noStore(res);

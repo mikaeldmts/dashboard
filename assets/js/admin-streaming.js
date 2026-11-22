@@ -453,14 +453,18 @@ async function uploadToBlob(file, kind, onProgress) {
   }
 
   const token = await adminUser.getIdToken();
+  // Mantém a extensão: o Vercel Blob infere o content-type do pathname
+  // (importante no upload multipart de vídeos grandes).
+  const extension = (String(file.name || "").match(/\.[a-z0-9]{1,5}$/i) || [""])[0].toLowerCase();
   const pathname = `streaming/${kind === "video" ? "videos" : "images"}/${Date.now()}-${sanitizeFileName(
     file.name
-  )}`;
+  )}${extension}`;
 
   const { upload } = await import("@vercel/blob/client");
 
   return upload(pathname, file, {
     access: "public",
+    contentType: file.type,
     handleUploadUrl: "/api/admin-streaming?resource=upload",
     headers: { Authorization: `Bearer ${token}` },
     multipart: file.size > 90 * 1024 * 1024,
