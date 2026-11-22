@@ -17,7 +17,6 @@ import { searchCountries, STRATEGIC_COUNTRY_COORDS } from "../data/countryCatalo
 import { seedOf } from "../lib/telemetry.js";
 import { useAnalysisHistory } from "../hooks/useAnalysisHistory.js";
 import {
-  LiveMeter,
   StreamLine,
   useAcquisitionPulse,
   useTypewriter
@@ -165,13 +164,6 @@ function IntelBriefTerminal({ card, scopeLabel, history }) {
                         startDelayMs={180 + idx * 180}
                       />
                     </p>
-                    <LiveMeter
-                      seed={`${card?.id || "live"}|highlight|${idx}`}
-                      className="intel-term-meter"
-                      min={42}
-                      max={94}
-                      baseMs={1500}
-                    />
                   </div>
                 );
               })}
