@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Globe2, Plane, PlaySquare, RefreshCw } from "lucide-react";
+import { Globe2, PlaySquare, RefreshCw } from "lucide-react";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 
 function GitHubMark() {
@@ -26,7 +26,6 @@ export function Topbar({
   onRefresh
 }) {
   const isWorld = activeView === "world";
-  const isFlights = activeView === "flights";
   const isStreaming = activeView === "streaming";
   const isHealthy = statusVariant === "online" || statusVariant === "cache";
   const isBusy = isLoading || statusVariant === "updating" || statusVariant === "connecting";
@@ -36,14 +35,10 @@ export function Topbar({
     : isBusy
       ? isWorld
         ? "Sincronizando inteligência global..."
-        : isFlights
-          ? "Sincronizando posições de aeronaves..."
-          : "Sincronizando dados do GitHub..."
+        : "Sincronizando dados do GitHub..."
       : isWorld
         ? "Atualizar inteligência global em tempo real"
-        : isFlights
-          ? "Atualizar tráfego aéreo real (OpenSky)"
-          : "Atualizar dados do GitHub";
+        : "Atualizar dados do GitHub";
 
 
   return (
@@ -53,7 +48,7 @@ export function Topbar({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className={`topbar-inner ${isWorld || isFlights ? "topbar-inner-wide" : ""}`}>
+      <div className={`topbar-inner ${isWorld ? "topbar-inner-wide" : ""}`}>
         <div className="brand">
           {typeof onSelectView === "function" && (
             <HamburgerMenu activeView={activeView} onSelectView={onSelectView} />
@@ -66,8 +61,6 @@ export function Topbar({
           >
             {isWorld ? (
               <Globe2 size={18} aria-hidden="true" />
-            ) : isFlights ? (
-              <Plane size={18} aria-hidden="true" />
             ) : isStreaming ? (
               <PlaySquare size={18} aria-hidden="true" />
             ) : (
@@ -76,22 +69,10 @@ export function Topbar({
           </motion.div>
           <div className="brand-meta">
             <span className="brand-kicker">
-              {isWorld
-                ? "Planetary Observatory"
-                : isFlights
-                  ? "Airspace Intelligence"
-                  : isStreaming
-                    ? "Personal Library"
-                    : "Realtime Dashboard"}
+              {isWorld ? "Planetary Observatory" : isStreaming ? "Personal Library" : "Realtime Dashboard"}
             </span>
             <span className="brand-title">
-              {isWorld
-                ? "Realtime World Analysis"
-                : isFlights
-                  ? "Flight Radar Geopolítico"
-                  : isStreaming
-                    ? "My Streaming"
-                    : "GitHub Intelligence"}
+              {isWorld ? "Realtime World Analysis" : isStreaming ? "My Streaming" : "GitHub Intelligence"}
             </span>
           </div>
         </div>

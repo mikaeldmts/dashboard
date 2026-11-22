@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Compass, Cpu, Globe2, Plane, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
+import { ArrowRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
-import { FlightGlobePreview } from "./FlightGlobePreview.jsx";
-import { formatRelativeAge } from "../lib/flights.js";
 
 const GREETINGS = [
   { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
@@ -17,7 +15,7 @@ function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-export function WelcomePortal({ onEnterWorld, onEnterFlights, onEnterGithub, onEnterStreaming, flights = null }) {
+export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming }) {
   const canvasRef = useRef(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -378,58 +376,6 @@ export function WelcomePortal({ onEnterWorld, onEnterFlights, onEnterGithub, onE
                 <span>My Streaming</span>
               </button>
             </div>
-
-            <div className="welcome-flight-preview">
-              <div className="welcome-flight-globe">
-                <FlightGlobePreview aircraft={flights?.aircraft || []} height={206} maxPoints={340} />
-                <span className="welcome-flight-globe-tag">ads-b · live</span>
-              </div>
-
-              <div className="welcome-flight-body">
-                <div className="welcome-flight-head">
-                  <span>
-                    <Plane size={12} aria-hidden="true" />
-                    FLIGHT RADAR · OPEN DATA
-                  </span>
-                  <span className="welcome-flight-live">
-                    <i aria-hidden="true" />
-                    {flights?.fetchedAt ? "ao vivo" : "conectando"}
-                  </span>
-                </div>
-
-                <h2>Um planeta de voos, cruzado com o tabuleiro geopolítico</h2>
-                <p>
-                  Posições reais da rede OpenSky, SIGMETs do Aviation Weather Center e
-                  restrições publicadas pela FAA — cada ocorrência com fonte e link original.
-                </p>
-
-                <div className="welcome-flight-metrics">
-                  <div>
-                    <span>AERONAVES</span>
-                    <strong>{(flights?.aircraft.length || 0).toLocaleString("pt-BR")}</strong>
-                  </div>
-                  <div>
-                    <span>RESTRIÇÕES</span>
-                    <strong>{flights?.restrictions.length || 0}</strong>
-                  </div>
-                  <div>
-                    <span>ATUALIZADO</span>
-                    <strong>{flights?.fetchedAt ? formatRelativeAge(flights.fetchedAt) : "—"}</strong>
-                  </div>
-                </div>
-
-                <button
-                  id="enter-flightradar-btn"
-                  type="button"
-                  className="welcome-flight-cta"
-                  onClick={onEnterFlights}
-                >
-                  <Plane size={14} aria-hidden="true" />
-                  <span>Explorar Flight Radar</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
           </motion.div>
 
           <motion.aside
@@ -441,7 +387,7 @@ export function WelcomePortal({ onEnterWorld, onEnterFlights, onEnterGithub, onE
           >
             <div className="welcome-spec-header">
               <span>MÓDULOS DA SUITE</span>
-              <strong>03 AMBIENTES · 1 IA</strong>
+              <strong>02 AMBIENTES · 1 IA</strong>
             </div>
 
             <div className="welcome-spec-list">
@@ -455,20 +401,6 @@ export function WelcomePortal({ onEnterWorld, onEnterFlights, onEnterGithub, onE
                     Globo 3D com 177 países clicáveis, feeds de notícias ao vivo, sensores
                     sísmicos da USGS, dados da NASA EONET e séries macroeconômicas do Banco
                     Mundial em tempo real.
-                  </p>
-                </div>
-              </div>
-
-              <div className="welcome-spec-item">
-                <div className="welcome-spec-icon">
-                  <Plane size={17} aria-hidden="true" />
-                </div>
-                <div>
-                  <h2>Flight Radar Geopolítico</h2>
-                  <p>
-                    Mapa mundial com aeronaves reais da OpenSky, telemetria por voo, SIGMETs
-                    e restrições de espaço aéreo com fonte oficial — sempre acompanhado do
-                    Overthinker, sem precisar abrir nada.
                   </p>
                 </div>
               </div>

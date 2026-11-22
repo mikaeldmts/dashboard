@@ -21,7 +21,6 @@
     "firebase": "^13.4.0",
     "firebase-admin": "^12.7.0",
     "framer-motion": "^14.14.0",
-    "leaflet": "^1.9.4",
     "lucide-react": "^1.75.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

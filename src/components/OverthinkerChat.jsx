@@ -22,27 +22,6 @@ const INITIAL_WORLD_MSG = {
   usedGithubTool: false
 };
 
-const INITIAL_FLIGHTS_MSG = {
-  id: "overthinker-welcome",
-  role: "assistant",
-  content:
-    "Olá! Eu sou o **Overthinker**, analista de espaço aéreo desta suite.\n\nEstou lendo o retrato real do **OpenSky Network** e as restrições publicadas pelo **Aviation Weather Center** e pela **FAA**. Posso explicar o que os SIGMETs significam, por que um aeroporto está com ground stop e como ler a ausência de aeronaves em uma região — sem transformar hipótese em fato.",
-  usedGithubTool: false
-};
-
-const MODE_META = {
-  github: { host: "github", chip: "AI · GitHub Live", thinking: "processando portfólio & github" },
-  world: { host: "world", chip: "AI · World Intel", thinking: "processando inteligência global" },
-  flights: { host: "flightradar", chip: "AI · Airspace Intel", thinking: "cruzando tráfego aéreo & restrições" }
-};
-
-const QUICK_PROMPTS_FLIGHTS = [
-  "Quantas aeronaves estão sendo monitoradas agora?",
-  "O que significa um SIGMET de cinzas vulcânicas?",
-  "Por que um aeroporto entra em ground stop?",
-  "Ausência de aeronaves prova fechamento do espaço aéreo?"
-];
-
 const QUICK_PROMPTS_GITHUB = [
   "Quais são os principais projetos do Mikael no GitHub?",
   "Quais tecnologias ele domina mais?",
@@ -141,7 +120,7 @@ function TerminalMessage({ msg, mode, onProgress }) {
     >
       <span className="ot-msg-prompt" aria-hidden="true">
         <b>{isAssistant ? "overthinker" : "visitor"}</b>
-        {`@${MODE_META[mode]?.host || mode}:~$`}
+        {`@${mode === "github" ? "github" : "world"}:~$`}
       </span>
 
       <div className="ot-msg-body">
@@ -218,7 +197,7 @@ export function OverthinkerOrbIcon({ size = 34, isThinking = false }) {
 // ------------------------------------------------------------------ shared chat body
 function OverthinkerChatBody({
   mode = "github", // "github" | "world"
-  variant = "widget", // "widget" | "page" // mode: "github" | "world" | "flights"
+  variant = "widget", // "widget" | "page"
   initialMessage,
   quickPrompts,
   dashboardContext,
@@ -327,7 +306,7 @@ function OverthinkerChatBody({
           <i />
         </span>
         <span className="ot-term-path">
-          {`${MODE_META[mode]?.host || mode}-intel:~$`} overthinker --live
+          {`${mode === "github" ? "github" : "world"}-intel:~$`} overthinker --live
         </span>
         <span className="ot-term-tty">TTY·01</span>
       </div>
@@ -342,7 +321,7 @@ function OverthinkerChatBody({
               <h3>Overthinker</h3>
               <span className="overthinker-chip">
                 <Sparkles size={10} aria-hidden="true" />
-                {MODE_META[mode]?.chip || "AI · Intel"}
+                {mode === "github" ? "AI · GitHub Live" : "AI · World Intel"}
               </span>
             </div>
             <p>{statusSubtitle}</p>
@@ -369,7 +348,7 @@ function OverthinkerChatBody({
               <OverthinkerOrbIcon size={54} />
             </div>
             <span className="ot-hero-path" aria-hidden="true">
-              {`overthinker@${MODE_META[mode]?.host || mode}:~$`} session --start
+              {`overthinker@${mode === "github" ? "github" : "world"}:~$`} session --start
             </span>
             {heroTitle && <h2>{heroTitle}</h2>}
             {heroSubtitle && <p className="overthinker-hero-sub">{heroSubtitle}</p>}
@@ -410,14 +389,14 @@ function OverthinkerChatBody({
           <motion.div className="overthinker-thinking" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
             <span className="ot-msg-prompt" aria-hidden="true">
               <b>overthinker</b>
-              {`@${MODE_META[mode]?.host || mode}:~$`}
+              {`@${mode === "github" ? "github" : "world"}:~$`}
             </span>
             <span className="overthinker-thinking-line">
               <span className="overthinker-thinking-dots" aria-hidden="true">
                 <span /><span /><span />
               </span>
               <span>
-                {MODE_META[mode]?.thinking || "processando sinais"}
+                {mode === "github" ? "processando portfólio & github" : "processando inteligência global"}
               </span>
               <span className="ot-type-caret" aria-hidden="true" />
             </span>
@@ -431,7 +410,7 @@ function OverthinkerChatBody({
       <form className="overthinker-input-bar" onSubmit={(e) => { e.preventDefault(); sendQuestion(input); }}>
         <span className="ot-input-prompt" aria-hidden="true">
           <b>visitor</b>
-          {`@${MODE_META[mode]?.host || mode}:~$`}
+          {`@${mode === "github" ? "github" : "world"}:~$`}
         </span>
         <textarea
           ref={inputRef}
@@ -494,80 +473,6 @@ export function OverthinkerGitHubPanel({ profile, skills, languages, totalLangua
         statusSubtitle="Analista neural do portfólio & GitHub ao vivo"
         heroTitle="Como posso ajudar com o dashboard?"
         heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com dados ao vivo da API do GitHub."
-      />
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------ Flight Radar panel (sempre aberto)
-export function OverthinkerFlightsPanel({ snapshot = {}, statusText = "Online" }) {
-  const {
-    aircraft = [],
-    restrictions = [],
-    headlines = [],
-    status = "loading",
-    fetchedAt = null,
-    totalTracked = 0
-  } = snapshot;
-
-  const dashboardContext = useMemo(
-    () => ({
-      activeView: "flights",
-      statusText,
-      flightSnapshot: {
-        status,
-        fetchedAt: fetchedAt ? new Date(fetchedAt).toISOString() : null,
-        totalTracked,
-        displayedAircraft: aircraft.length,
-        topCountries: Object.entries(
-          aircraft.reduce((acc, item) => {
-            if (!item.country) return acc;
-            acc[item.country] = (acc[item.country] || 0) + 1;
-            return acc;
-          }, {})
-        )
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 8)
-          .map(([country, count]) => ({ country, count })),
-        sampleAircraft: aircraft.slice(0, 10).map((item) => ({
-          callsign: item.callsign || null,
-          icao24: item.icao24,
-          country: item.country,
-          altitudeMeters: item.altitude,
-          speedKmh: item.velocity == null ? null : Math.round(item.velocity * 3.6),
-          heading: item.heading,
-          onGround: item.onGround
-        })),
-        restrictions: restrictions.slice(0, 8).map((item) => ({
-          title: item.title,
-          region: item.region,
-          country: item.country,
-          hazard: item.hazard,
-          description: item.description,
-          validTo: item.validTo ? new Date(item.validTo).toISOString() : null,
-          source: item.source?.name || null
-        })),
-        headlines: headlines.slice(0, 8).map((item) => ({
-          title: item.title,
-          source: item.source
-        }))
-      }
-    }),
-    [statusText, aircraft, restrictions, headlines, status, fetchedAt, totalTracked]
-  );
-
-  return (
-    <div className="github-ot-panel flight-ot-panel is-page">
-      <OverthinkerChatBody
-        mode="flights"
-        variant="page"
-        initialMessage={INITIAL_FLIGHTS_MSG}
-        quickPrompts={QUICK_PROMPTS_FLIGHTS}
-        dashboardContext={dashboardContext}
-        inputPlaceholder="Pergunte sobre aeronaves, SIGMETs, restrições e tráfego aéreo..."
-        statusSubtitle="Analista de espaço aéreo · OpenSky, SIGMET e FAA ao vivo"
-        heroTitle="Como posso ajudar com o espaço aéreo?"
-        heroSubtitle="Pergunte sobre as aeronaves monitoradas, as restrições ativas e o que os dados confirmam (ou não) sobre uma região."
       />
     </div>
   );

@@ -2,21 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { ChatWidget } from "./components/ChatWidget.jsx";
-import { FlightRadarView } from "./components/FlightRadarView.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
 import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
 import { StreamingView } from "./components/StreamingView.jsx";
 import { Topbar } from "./components/Topbar.jsx";
 import { WelcomePortal } from "./components/WelcomePortal.jsx";
 import { WorldAnalysisView } from "./components/WorldAnalysisView.jsx";
-import { useFlights } from "./hooks/useFlights.js";
 import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 
-const KNOWN_VIEWS = ["welcome", "world", "flights", "github", "streaming"];
-const FLIGHT_VIEWS = ["welcome", "world", "flights"];
+const KNOWN_VIEWS = ["welcome", "world", "github", "streaming"];
 
 function resolveInitialView() {
   if (typeof window === "undefined") return "welcome";
@@ -89,8 +86,6 @@ export function App() {
     refreshActive: refreshWorld
   } = useWorldIntel({ enabled: true });
 
-  const flights = useFlights({ enabled: FLIGHT_VIEWS.includes(activeView) });
-
   const isColdSkillsLoading = ghIsLoading && !hasReposData;
 
   const worldStatusText = worldIsBusy
@@ -106,21 +101,6 @@ export function App() {
     : worldError
       ? "offline"
       : "online";
-
-  const flightsStatusText = flights.isLoading && !flights.fetchedAt
-    ? "Sincronizando voos..."
-    : flights.fetchedAt
-      ? `${flights.aircraft.length.toLocaleString("pt-BR")} aeronaves · ${
-          flights.status === "live" ? "ao vivo" : flights.status === "unavailable" ? "indisponível" : "adiado"
-        }`
-      : "Fonte de voos offline";
-
-  const flightsStatusVariant =
-    flights.status === "live" && !flights.isStale
-      ? "online"
-      : flights.fetchedAt
-        ? "updating"
-        : "offline";
 
   // Minimal world context snapshot passed to Overthinker (World view mode only)
   const worldSnapshot = useMemo(() => {
@@ -163,10 +143,8 @@ export function App() {
           >
             <WelcomePortal
               onEnterWorld={() => handleNavigate("world")}
-              onEnterFlights={() => handleNavigate("flights")}
               onEnterGithub={() => handleNavigate("github")}
               onEnterStreaming={() => handleNavigate("streaming")}
-              flights={flights}
             />
           </motion.div>
         ) : (
@@ -185,41 +163,15 @@ export function App() {
                   ? "Biblioteca · Online"
                   : activeView === "world"
                     ? worldStatusText
-                    : activeView === "flights"
-                      ? flightsStatusText
-                      : ghStatusText
+                    : ghStatusText
               }
               statusVariant={
-                activeView === "streaming"
-                  ? "online"
-                  : activeView === "world"
-                    ? worldStatusVariant
-                    : activeView === "flights"
-                      ? flightsStatusVariant
-                      : ghStatusVariant
+                activeView === "streaming" ? "online" : activeView === "world" ? worldStatusVariant : ghStatusVariant
               }
-              isLoading={
-                activeView === "streaming"
-                  ? false
-                  : activeView === "world"
-                    ? worldIsBusy
-                    : activeView === "flights"
-                      ? flights.isLoading
-                      : ghIsLoading
-              }
-              isRateLimited={
-                activeView === "world" || activeView === "streaming" || activeView === "flights"
-                  ? false
-                  : ghIsRateLimited
-              }
+              isLoading={activeView === "streaming" ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
+              isRateLimited={activeView === "world" || activeView === "streaming" ? false : ghIsRateLimited}
               onRefresh={
-                activeView === "streaming"
-                  ? undefined
-                  : activeView === "world"
-                    ? refreshWorld
-                    : activeView === "flights"
-                      ? flights.refresh
-                      : refreshGithub
+                activeView === "streaming" ? undefined : activeView === "world" ? refreshWorld : refreshGithub
               }
             />
 
@@ -234,11 +186,7 @@ export function App() {
                 error={worldError}
                 onSelectCountry={selectCountry}
                 onClearCountry={clearCountry}
-                flights={flights}
-                onOpenFlights={() => handleNavigate("flights")}
               />
-            ) : activeView === "flights" ? (
-              <FlightRadarView flights={flights} />
             ) : activeView === "streaming" ? (
               <StreamingView />
             ) : (
@@ -262,7 +210,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Overthinker: World mode = world analyst; GitHub mode = inline chat; Flight Radar = painel sempre aberto na própria página */}
+      {/* Overthinker: World mode = world analyst; GitHub mode = renders as inline chat in GitHubDashboardView */}
       {activeView === "world" && (
         <OverthinkerChat
           activeView="world"

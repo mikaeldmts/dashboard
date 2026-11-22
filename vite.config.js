@@ -10,7 +10,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const API_ROUTES = {
   "/api/overthinker": "./api/overthinker.js",
   "/api/world-intel": "./api/world-intel.js",
-  "/api/flights": "./api/flights.js",
   "/api/github": "./api/github.js",
   "/api/streaming": "./api/streaming.js",
   "/api/media": "./api/media.js",
@@ -61,10 +60,7 @@ const SERVER_ENV_KEYS = [
   "BLOB_STORE_ID",
   "BLOB_WEBHOOK_PUBLIC_KEY",
   "ADMIN_EMAILS",
-  "FIREBASE_PROJECT_ID",
-  "OPENSKY_CLIENT_ID",
-  "OPENSKY_CLIENT_SECRET",
-  "OPENSKY_CACHE_SECONDS"
+  "FIREBASE_PROJECT_ID"
 ];
 
 export default defineConfig(({ mode }) => {

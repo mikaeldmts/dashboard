@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Compass, Globe2, Plane, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+import { Check, Compass, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
 
 const MENU_ITEMS = [
   {
@@ -10,13 +10,6 @@ const MENU_ITEMS = [
     badge: "PRINCIPAL",
     subtitle: "Globo 3D interativo, acontecimentos globais ao vivo, gráficos e previsões IA",
     Icon: Globe2
-  },
-  {
-    id: "flights",
-    title: "Flight Radar Geopolítico",
-    badge: "AVIAÇÃO",
-    subtitle: "Aeronaves ao vivo no mapa, SIGMETs e restrições de espaço aéreo com fontes oficiais",
-    Icon: Plane
   },
   {
     id: "github",
