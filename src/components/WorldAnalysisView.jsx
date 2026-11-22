@@ -3,12 +3,14 @@ import { motion } from "framer-motion";
 import {
   Activity,
   ArrowLeft,
+  ArrowRight,
   Download,
   ExternalLink,
   Flame,
   Globe2,
   Loader2,
   Newspaper,
+  Plane,
   Search,
   Sparkles,
   X
@@ -25,12 +27,14 @@ import {
 import { AnalysisNav } from "./AnalysisNav.jsx";
 import { WorldReport } from "./WorldReport.jsx";
 import { InteractiveGlobe } from "./InteractiveGlobe.jsx";
+import { FlightGlobePreview } from "./FlightGlobePreview.jsx";
 import {
   IntelRadarChart,
   PredictionsDeck,
   TelemetryAnalyticsCard
 } from "./WorldCharts.jsx";
 import { LiveIngestRail, SignalAcquisitionSuite } from "./SignalAcquisitionSuite.jsx";
+import { formatRelativeAge } from "../lib/flights.js";
 
 const DOMAIN_FILTERS = [
   { id: "all", label: "Todos os Domínios" },
@@ -194,7 +198,9 @@ export function WorldAnalysisView({
   isLoadingCountry,
   error,
   onSelectCountry,
-  onClearCountry
+  onClearCountry,
+  flights = null,
+  onOpenFlights
 }) {
   const [domainFilter, setDomainFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -283,6 +289,16 @@ export function WorldAnalysisView({
                 >
                   <ArrowLeft size={14} aria-hidden="true" />
                   <span>Voltar ao Pulso Global</span>
+                </button>
+              )}
+              {typeof onOpenFlights === "function" && (
+                <button
+                  type="button"
+                  className="world-flight-link-btn"
+                  onClick={onOpenFlights}
+                >
+                  <Plane size={14} aria-hidden="true" />
+                  <span>Flight Radar</span>
                 </button>
               )}
               <button
@@ -411,6 +427,51 @@ export function WorldAnalysisView({
           <span>{error}</span>
         </div>
       )}
+
+      {/* Flight Radar preview: globo de voos acima do globo terrestre principal */}
+      <section className="world-flight-preview" aria-label="Prévia do Flight Radar Geopolítico">
+        <div className="world-flight-globe">
+          <FlightGlobePreview aircraft={flights?.aircraft || []} height={280} />
+          <span className="world-flight-globe-tag">
+            <span className="flight-live-dot" aria-hidden="true" />
+            OPEN DATA · OPEN SKY
+          </span>
+        </div>
+
+        <div className="world-flight-copy">
+          <span className="world-card-kicker">FLIGHT RADAR · TRÁFEGO AÉREO REAL</span>
+          <h2>O planeta visto pelos transponders</h2>
+          <p>
+            Cada ponto neste globo é uma aeronave reportada à rede OpenSky agora. Abra a página
+            do Flight Radar para ver o mapa interativo, a telemetria de cada voo, os SIGMETs do
+            Aviation Weather Center e as restrições publicadas pela FAA — com fonte e link
+            original em cada ocorrência.
+          </p>
+
+          <div className="world-flight-stats">
+            <div>
+              <span>AERONAVES</span>
+              <strong>{(flights?.aircraft.length || 0).toLocaleString("pt-BR")}</strong>
+            </div>
+            <div>
+              <span>RESTRIÇÕES</span>
+              <strong>{flights?.restrictions.length || 0}</strong>
+            </div>
+            <div>
+              <span>ATUALIZADO</span>
+              <strong>{flights?.fetchedAt ? formatRelativeAge(flights.fetchedAt) : "—"}</strong>
+            </div>
+          </div>
+
+          {typeof onOpenFlights === "function" && (
+            <button type="button" className="world-flight-cta" onClick={onOpenFlights}>
+              <Plane size={15} aria-hidden="true" />
+              <span>Abrir Flight Radar</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Primary Split Stage: 3D Interactive Globe + Live Situational Intelligence Feed */}
       <section className="world-stage-grid">

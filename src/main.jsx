@@ -4,6 +4,7 @@ import "./index.css";
 import "./world.css";
 import "./github-dashboard.css";
 import "./streaming.css";
+import "./flights.css";
 import "./print.css";
 import App from "./App.jsx";
 

@@ -607,6 +607,44 @@ function normalizeAiPayload(aiRaw, fallback) {
   };
 }
 
+let headlinesCache = { timestamp: 0, data: null };
+const HEADLINES_TTL_MS = 5 * 60 * 1000;
+
+/**
+ * Feed leve usado pelo Flight Radar: apenas manchetes reais (RSS) de
+ * geopolítica e aviação, sem chamada ao motor de IA — mantém o custo baixo.
+ */
+async function buildHeadlineFeed() {
+  const now = Date.now();
+  if (headlinesCache.data && now - headlinesCache.timestamp < HEADLINES_TTL_MS) {
+    return headlinesCache.data;
+  }
+
+  const [aviation, conflict] = await Promise.all([
+    fetchRssFeed(
+      "https://news.google.com/rss/search?q=(%22espaco+aereo%22+OR+NOTAM+OR+%22zona+de+exclusao%22+OR+%22airspace+closure%22+OR+%22flight+restrictions%22)+when:3d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+      "conflict",
+      10
+    ),
+    fetchRssFeed(
+      "https://news.google.com/rss/search?q=(geopolitica+OR+guerra+OR+conflito+OR+otan+OR+diplomacia)+when:1d&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+      "conflict",
+      10
+    )
+  ]);
+
+  const articles = dedupeAndSortArticles([...aviation, ...conflict], 16);
+  const data = {
+    mode: "headlines",
+    status: articles.length ? "live" : "unavailable",
+    articles,
+    breakdown: computeDomainBreakdown(articles),
+    updatedAt: new Date().toISOString()
+  };
+  headlinesCache = { timestamp: now, data };
+  return data;
+}
+
 async function buildGlobalIntelligence(apiKey, forceRefresh = false) {
   const now = Date.now();
   if (!forceRefresh && globalIntelCache.data && now - globalIntelCache.timestamp < GLOBAL_CACHE_TTL_MS) {
@@ -897,7 +935,9 @@ export default async function handler(req, res) {
     const apiKey = process.env.GROQ_API_KEY || "";
 
     let result;
-    if (mode === "country") {
+    if (mode === "headlines") {
+      result = await buildHeadlineFeed();
+    } else if (mode === "country") {
       result = await buildCountryIntelligence(
         {
           iso2: urlObj.searchParams.get("iso2"),
