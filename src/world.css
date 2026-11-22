@@ -869,6 +869,7 @@
 
 .globe-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1744,7 +1745,7 @@
   }
 
   .world-command-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .world-kpi-strip {
@@ -1752,7 +1753,12 @@
   }
 
   .world-stage-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .globe-card,
+  .world-intel-console {
+    min-width: 0;
   }
 
   .world-intel-console {
@@ -1764,11 +1770,11 @@
   }
 
   .world-analytics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .predictions-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1797,11 +1803,11 @@
   }
 
   .world-kpi-strip {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .radar-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .radar-svg-wrap {
@@ -2551,6 +2557,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 7px 10px;
   background: linear-gradient(180deg, rgba(31, 31, 31, 0.95), rgba(13, 13, 13, 0.96));
   border-bottom: 1px solid rgba(52, 211, 153, 0.16);
@@ -2585,6 +2592,7 @@
 }
 
 .intel-term-path {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -2622,8 +2630,10 @@
 
 .intel-term-stage {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   padding: 8px 10px 2px;
   font-size: 0.58rem;
   letter-spacing: 0.05em;
@@ -2664,7 +2674,10 @@
 }
 
 .intel-term-stage-read {
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2677,6 +2690,7 @@
   line-height: 1.64;
   color: #d6d6d6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   letter-spacing: -0.005em;
 }
 
@@ -2759,6 +2773,8 @@
 
 .intel-term-item p {
   display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 2px 0 0;
   font-family: var(--mono);
   font-size: 0.71rem;
