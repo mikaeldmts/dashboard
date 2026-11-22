@@ -212,7 +212,7 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming })
       <div className="welcome-shell">
         <header className="welcome-rail">
           <div className="welcome-rail-brand">
-            <span className="welcome-rail-code">MIKAEL F. DE MATOS // COMMAND SUITE</span>
+            <span className="welcome-rail-code">OBSERVATÓRIO // COMMAND SUITE</span>
             <span className="welcome-rail-sep" aria-hidden="true">/</span>
             <span className="welcome-rail-sub">WORLD INTEL &amp; SOFTWARE TELEMETRY</span>
           </div>
