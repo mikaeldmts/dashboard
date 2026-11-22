@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Activity, AlertTriangle, Sparkles, TrendingUp } from "lucide-react";
+import { seedOf } from "../lib/telemetry.js";
+import { StreamLine, useAcquisitionPulse } from "./TerminalStream.jsx";
 
 const RADAR_AXES = [
   { key: "conflict", short: "Geopolítica", full: "Conflitos & Geopolítica", color: "#f87171" },
@@ -450,6 +452,11 @@ function ProbabilityRing({ value = 50, impact = "Alto" }) {
 }
 
 export function PredictionsDeck({ predictions = [], scopeLabel = "Cenário Global", aiModel = "" }) {
+  const pulse = useAcquisitionPulse({
+    seed: seedOf(`predictions|${scopeLabel}`),
+    intervalMs: 1600
+  });
+
   return (
     <section className="predictions-section" aria-label="Previsões estratégicas com IA">
       <div className="predictions-header">
@@ -467,7 +474,16 @@ export function PredictionsDeck({ predictions = [], scopeLabel = "Cenário Globa
         {predictions.map((pred, idx) => {
           const domainInfo = DOMAIN_META[pred.domain] || DOMAIN_META.economy;
           return (
-            <article key={`${pred.title}-${idx}`} className="prediction-card">
+            <article key={`${pred.title}-${idx}`} className="prediction-card is-terminal">
+              <div className="prediction-term-bar" aria-hidden="true">
+                <span className="prediction-term-path">
+                  {`~/predictions$ scenario_${String(idx + 1).padStart(2, "0")}.md`}
+                </span>
+                <span className="prediction-term-meter">
+                  <i style={{ width: `${45 + ((pulse.signals + idx * 61) % 50)}%` }} />
+                </span>
+              </div>
+
               <div className="prediction-top">
                 <div className="prediction-meta">
                   <span className="prediction-horizon">{pred.horizon}</span>
@@ -491,11 +507,29 @@ export function PredictionsDeck({ predictions = [], scopeLabel = "Cenário Globa
               </div>
 
               <h3 className="prediction-title">{pred.title}</h3>
-              <p className="prediction-summary">{pred.summary}</p>
+              <p className="prediction-summary">
+                <span className="prediction-term-prompt" aria-hidden="true">{`>`}</span>
+                <StreamLine
+                  text={pred.summary}
+                  charsPerSecond={430}
+                  minDurationMs={320}
+                  maxDurationMs={2400}
+                  startDelayMs={100 + idx * 140}
+                />
+              </p>
 
               <div className="prediction-trigger">
                 <span>SINAL PARA MONITORAR</span>
-                <p>{pred.trigger}</p>
+                <p>
+                  <span className="prediction-term-prompt" aria-hidden="true">{`>`}</span>
+                  <StreamLine
+                    text={pred.trigger}
+                    charsPerSecond={520}
+                    minDurationMs={240}
+                    maxDurationMs={1600}
+                    startDelayMs={260 + idx * 160}
+                  />
+                </p>
               </div>
             </article>
           );

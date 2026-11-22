@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, GitBranch, Globe2, RotateCcw, Sparkles, X } from "lucide-react";
 import { SPOKEN_LANGUAGES } from "../lib/constants.js";
 import { logOverthinkerQuestion } from "../lib/firebase.js";
+import { useTypewriter } from "./TerminalStream.jsx";
 
 // ------------------------------------------------------------------ constants
 const INITIAL_GITHUB_MSG = {
@@ -95,6 +96,55 @@ function FormattedMessage({ content }) {
   return <div className="overthinker-md">{blocks}</div>;
 }
 
+// ------------------------------------------------------------------ terminal message
+function TerminalMessage({ msg, mode, onProgress }) {
+  const isAssistant = msg.role === "assistant";
+  const { text, done } = useTypewriter(msg.content, {
+    charsPerSecond: isAssistant ? 205 : 640,
+    startDelayMs: isAssistant ? 120 : 0,
+    minDurationMs: isAssistant ? 440 : 170,
+    maxDurationMs: isAssistant ? 4800 : 640
+  });
+
+  useEffect(() => {
+    if (done) return;
+    onProgress?.();
+  }, [text, done, onProgress]);
+
+  return (
+    <motion.div
+      className={`overthinker-msg ${msg.role}`}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <span className="ot-msg-prompt" aria-hidden="true">
+        <b>{isAssistant ? "overthinker" : "visitor"}</b>
+        {`@${mode === "github" ? "github" : "world"}:~$`}
+      </span>
+
+      <div className="ot-msg-body">
+        {isAssistant && done ? (
+          <FormattedMessage content={msg.content} />
+        ) : (
+          <p className="overthinker-md-p ot-type-line">
+            {text}
+            {!done && <span className="ot-type-caret" aria-hidden="true" />}
+          </p>
+        )}
+        {done && <span className="ot-msg-idle-caret" aria-hidden="true" />}
+      </div>
+
+      {msg.usedGithubTool && (
+        <span className="overthinker-tool-badge">
+          <GitBranch size={11} aria-hidden="true" />
+          Repositório consultado ao vivo na API do GitHub
+        </span>
+      )}
+    </motion.div>
+  );
+}
+
 // ------------------------------------------------------------------ orb icon (shared)
 export function OverthinkerOrbIcon({ size = 34, isThinking = false }) {
   const uid = Math.random().toString(36).slice(2, 8); // deterministic per mount
@@ -166,8 +216,18 @@ function OverthinkerChatBody({
 
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const listRef = useRef(null);
 
   const hasUserMessages = messages.some((m) => m.role === "user");
+
+  // Mantém o cursor final visível enquanto o terminal "digita" a resposta,
+  // sem sequestrar a rolagem de quem está lendo mais acima.
+  const handleTypingProgress = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
+    if (nearBottom) el.scrollTop = el.scrollHeight;
+  }, []);
 
   useEffect(() => {
     if (messagesEndRef.current && typeof messagesEndRef.current.scrollIntoView === "function") {
@@ -238,7 +298,19 @@ function OverthinkerChatBody({
   }
 
   return (
-    <div className="ot-body">
+    <div className="ot-body ot-terminal">
+      <div className="ot-term-bar" aria-hidden="true">
+        <span className="ot-term-lights">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="ot-term-path">
+          {`${mode === "github" ? "github" : "world"}-intel:~$`} overthinker --live
+        </span>
+        <span className="ot-term-tty">TTY·01</span>
+      </div>
+
       <header className="overthinker-header">
         <div className="overthinker-brand">
           <div className="overthinker-header-orb">
@@ -269,17 +341,21 @@ function OverthinkerChatBody({
         </div>
       </header>
 
-      <div className={`overthinker-messages${isPage ? " is-page" : ""}`} aria-live="polite">
+      <div className={`overthinker-messages${isPage ? " is-page" : ""}`} ref={listRef} aria-live="polite">
         {isPage && !hasUserMessages && !isThinking ? (
           <div className="overthinker-hero">
             <div className="overthinker-hero-orb">
               <OverthinkerOrbIcon size={54} />
             </div>
+            <span className="ot-hero-path" aria-hidden="true">
+              {`overthinker@${mode === "github" ? "github" : "world"}:~$`} session --start
+            </span>
             {heroTitle && <h2>{heroTitle}</h2>}
             {heroSubtitle && <p className="overthinker-hero-sub">{heroSubtitle}</p>}
             <div className="overthinker-suggestions">
-              {quickPrompts.map((prompt) => (
+              {quickPrompts.map((prompt, index) => (
                 <button key={prompt} type="button" className="overthinker-suggestion-chip" onClick={() => sendQuestion(prompt)}>
+                  <span className="ot-chip-key">{String(index + 1).padStart(2, "0")}</span>
                   {prompt}
                 </button>
               ))}
@@ -288,31 +364,19 @@ function OverthinkerChatBody({
         ) : (
           <>
             {messages.map((msg) => (
-              <motion.div
+              <TerminalMessage
                 key={msg.id}
-                className={`overthinker-msg ${msg.role}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                {msg.role === "assistant" ? (
-                  <FormattedMessage content={msg.content} />
-                ) : (
-                  <p className="overthinker-md-p">{msg.content}</p>
-                )}
-                {msg.usedGithubTool && (
-                  <span className="overthinker-tool-badge">
-                    <GitBranch size={11} aria-hidden="true" />
-                    Repositório consultado ao vivo na API do GitHub
-                  </span>
-                )}
-              </motion.div>
+                msg={msg}
+                mode={mode}
+                onProgress={handleTypingProgress}
+              />
             ))}
 
             {!hasUserMessages && !isThinking && (
               <div className="overthinker-suggestions">
-                {quickPrompts.map((prompt) => (
+                {quickPrompts.map((prompt, index) => (
                   <button key={prompt} type="button" className="overthinker-suggestion-chip" onClick={() => sendQuestion(prompt)}>
+                    <span className="ot-chip-key">{String(index + 1).padStart(2, "0")}</span>
                     {prompt}
                   </button>
                 ))}
@@ -323,11 +387,18 @@ function OverthinkerChatBody({
 
         {isThinking && (
           <motion.div className="overthinker-thinking" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
-            <span className="overthinker-thinking-dots" aria-hidden="true">
-              <span /><span /><span />
+            <span className="ot-msg-prompt" aria-hidden="true">
+              <b>overthinker</b>
+              {`@${mode === "github" ? "github" : "world"}:~$`}
             </span>
-            <span>
-              {mode === "github" ? "Overthinking o portfólio & GitHub..." : "Analisando inteligência global..."}
+            <span className="overthinker-thinking-line">
+              <span className="overthinker-thinking-dots" aria-hidden="true">
+                <span /><span /><span />
+              </span>
+              <span>
+                {mode === "github" ? "processando portfólio & github" : "processando inteligência global"}
+              </span>
+              <span className="ot-type-caret" aria-hidden="true" />
             </span>
           </motion.div>
         )}
@@ -337,6 +408,10 @@ function OverthinkerChatBody({
       </div>
 
       <form className="overthinker-input-bar" onSubmit={(e) => { e.preventDefault(); sendQuestion(input); }}>
+        <span className="ot-input-prompt" aria-hidden="true">
+          <b>visitor</b>
+          {`@${mode === "github" ? "github" : "world"}:~$`}
+        </span>
         <textarea
           ref={inputRef}
           rows={1}

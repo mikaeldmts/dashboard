@@ -2515,3 +2515,375 @@
     gap: 10px;
   }
 }
+
+/* ================================================================
+   AI analysis surfaces — terminal / acquisition skin
+   Os textos gerados pela IA passam a "chegar" junto com o fluxo de
+   sinais: digitados em fluxo, com cursor, estágios de captação e
+   leituras numéricas vivas.
+   ================================================================ */
+
+.intel-brief-box.intel-term {
+  position: relative;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(8, 8, 8, 0.88);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  font-family: var(--mono);
+}
+
+.intel-brief-box.intel-term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.07), transparent 38%);
+}
+
+.intel-brief-box.intel-term.is-streaming {
+  border-color: rgba(52, 211, 153, 0.42);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.1), 0 0 24px -12px rgba(52, 211, 153, 0.5);
+}
+
+.intel-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: linear-gradient(180deg, rgba(31, 31, 31, 0.95), rgba(13, 13, 13, 0.96));
+  border-bottom: 1px solid rgba(52, 211, 153, 0.16);
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  color: rgba(200, 200, 200, 0.68);
+}
+
+.intel-term-lights {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.intel-term-lights i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(240, 240, 240, 0.2);
+}
+
+.intel-term-lights i:nth-child(1) {
+  background: #f87171;
+}
+
+.intel-term-lights i:nth-child(2) {
+  background: #fbbf24;
+}
+
+.intel-term-lights i:nth-child(3) {
+  background: #34d399;
+}
+
+.intel-term-path {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.intel-term-state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.intel-term-state i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: intelTermBlink 1s steps(2, end) infinite;
+}
+
+.intel-term-state.is-synced {
+  color: #34d399;
+}
+
+.intel-term-state.is-synced i {
+  animation: signal-pulse 2.4s ease-out infinite;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+}
+
+.intel-term-stage {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px 2px;
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+}
+
+.intel-term-stage svg {
+  color: rgba(52, 211, 153, 0.8);
+  flex-shrink: 0;
+}
+
+.intel-term-arrow {
+  color: #34d399;
+}
+
+.intel-term-stage-name {
+  color: #cfcfcf;
+  text-transform: uppercase;
+}
+
+.intel-term-stage-track {
+  flex: 1 1 46px;
+  min-width: 30px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.intel-term-stage-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.35), #34d399);
+  transition: width 700ms ease;
+}
+
+.intel-term-stage-read {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.intel-brief-text.intel-term-text {
+  position: relative;
+  z-index: 1;
+  padding: 4px 10px 11px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.64;
+  color: #d6d6d6;
+  white-space: pre-wrap;
+  letter-spacing: -0.005em;
+}
+
+.intel-term-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 7px 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  background: rgba(4, 4, 4, 0.66);
+  font-size: 0.56rem;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+}
+
+.intel-term-footer strong {
+  color: #cfcfcf;
+  font-weight: 600;
+}
+
+.intel-term-stamp {
+  margin-left: auto;
+  color: rgba(52, 211, 153, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.intel-highlights-grid.intel-term-grid {
+  gap: 7px;
+  padding: 9px 10px 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 1;
+}
+
+.intel-term-item {
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.026);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  animation: intelTermIn 420ms ease both;
+}
+
+.intel-term-item-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.intel-term-item-head em {
+  margin-left: auto;
+  font-style: normal;
+  color: rgba(240, 240, 240, 0.26);
+}
+
+.intel-term-tick {
+  width: 5px;
+  height: 5px;
+  display: inline-block;
+  background: currentColor;
+  animation: intelTermBlink 1.3s steps(2, end) infinite;
+}
+
+.intel-term-item strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--sans);
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.intel-term-item p {
+  display: block;
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  line-height: 1.52;
+  color: var(--muted);
+}
+
+.intel-term-inline-prompt {
+  color: rgba(52, 211, 153, 0.7);
+  margin-right: 5px;
+}
+
+.intel-term-meter {
+  display: block;
+  margin-top: 6px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.intel-term-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.6);
+  transition: width 800ms ease;
+}
+
+/* Cartões de previsão ------------------------------------------- */
+
+.prediction-card.is-terminal {
+  position: relative;
+  padding-left: 22px;
+}
+
+.prediction-card.is-terminal::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.5), rgba(52, 211, 153, 0));
+}
+
+.prediction-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.03em;
+  color: rgba(200, 200, 200, 0.66);
+}
+
+.prediction-term-path {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.prediction-term-meter {
+  margin-left: auto;
+  flex: 0 0 54px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.prediction-term-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.3), #34d399);
+  transition: width 900ms ease;
+}
+
+.prediction-summary .prediction-term-prompt,
+.prediction-trigger .prediction-term-prompt {
+  color: rgba(52, 211, 153, 0.75);
+  margin-right: 5px;
+  font-family: var(--mono);
+}
+
+.prediction-summary {
+  white-space: pre-wrap;
+}
+
+@keyframes intelTermBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes intelTermIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-type-caret,
+  .ot-msg-idle-caret,
+  .intel-term-state i,
+  .intel-term-tick {
+    animation: none;
+  }
+
+  .intel-term-item {
+    animation: none;
+  }
+}

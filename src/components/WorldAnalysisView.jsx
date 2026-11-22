@@ -13,6 +13,8 @@ import {
   X
 } from "lucide-react";
 import { searchCountries, STRATEGIC_COUNTRY_COORDS } from "../data/countryCatalog.js";
+import { seedOf } from "../lib/telemetry.js";
+import { StreamLine, useAcquisitionPulse, useTypewriter } from "./TerminalStream.jsx";
 import { InteractiveGlobe } from "./InteractiveGlobe.jsx";
 import {
   IntelRadarChart,
@@ -47,6 +49,115 @@ function formatRelativeTime(isoDate) {
   if (hours < 24) return `há ${hours}h`;
   const days = Math.floor(hours / 24);
   return `há ${days}d`;
+}
+
+const BRIEF_FALLBACK = "Aguardando consolidação dos sinais em tempo real.";
+
+/**
+ * Bloco da síntese executiva em formato de terminal: o texto da IA é
+ * "recebido" em fluxo, junto com os estágios de captação que aparecem na
+ * malha de sensores — assim a análise parece nascer dos sinais ao vivo.
+ */
+function IntelBriefTerminal({
+  brief,
+  highlights,
+  scopeLabel,
+  updatedAt,
+  articleCount,
+  tensionIndex
+}) {
+  const seed = useMemo(() => seedOf(`${scopeLabel}|${updatedAt || "live"}`), [scopeLabel, updatedAt]);
+  const pulse = useAcquisitionPulse({ seed });
+  const body = brief || BRIEF_FALLBACK;
+  const { text, done } = useTypewriter(body, {
+    charsPerSecond: 300,
+    minDurationMs: 700,
+    maxDurationMs: 5400
+  });
+
+  return (
+    <div className={`intel-brief-box intel-term${done ? " is-synced" : " is-streaming"}`}>
+      <div className="intel-term-bar">
+        <span className="intel-term-lights" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="intel-term-path">
+          {`world-intel:~$ brief --scope="${scopeLabel.toLowerCase()}" --live`}
+        </span>
+        <span className={`intel-term-state${done ? " is-synced" : ""}`}>
+          <i aria-hidden="true" />
+          {done ? "sincronizado" : "recebendo sinais"}
+        </span>
+      </div>
+
+      <div className="intel-term-stage" aria-hidden="true">
+        <span className="intel-term-arrow">{`>`}</span>
+        <Sparkles size={11} />
+        <span className="intel-term-stage-name">{pulse.stage}</span>
+        <span className="intel-term-stage-track">
+          <i style={{ width: `${34 + pulse.stageIndex * 15}%` }} />
+        </span>
+        <span className="intel-term-stage-read">
+          {pulse.signals} sinais · {pulse.sources} fontes · {pulse.latency}ms
+        </span>
+      </div>
+
+      <p className="intel-brief-text intel-term-text">
+        {text}
+        {!done && <span className="ot-type-caret" aria-hidden="true" />}
+      </p>
+
+      <div className="intel-term-footer" aria-hidden="true">
+        <span>
+          CONFIANÇA <strong>{pulse.confidence}%</strong>
+        </span>
+        <span>
+          SINAIS <strong>{articleCount}</strong>
+        </span>
+        <span>
+          ÍNDICE <strong>{tensionIndex}</strong>
+        </span>
+        <span className="intel-term-stamp">sync {pulse.stamp}</span>
+      </div>
+
+      {Array.isArray(highlights) && highlights.length > 0 && (
+        <div className="intel-highlights-grid intel-term-grid">
+          {highlights.slice(0, 3).map((hl, idx) => {
+            const dMeta = DOMAIN_BADGE[hl.domain] || DOMAIN_BADGE.society;
+            return (
+              <div
+                key={`${hl.title}-${idx}`}
+                className="intel-highlight-item intel-term-item"
+                style={{ animationDelay: `${idx * 120}ms` }}
+              >
+                <span className="intel-term-item-head" style={{ color: dMeta.color }}>
+                  <i className="intel-term-tick" aria-hidden="true" />
+                  {dMeta.label}
+                  <em>{String(idx + 1).padStart(2, "0")}</em>
+                </span>
+                <strong>{hl.title}</strong>
+                <p>
+                  <span className="intel-term-inline-prompt" aria-hidden="true">{`>`}</span>
+                  <StreamLine
+                    text={hl.detail}
+                    charsPerSecond={520}
+                    minDurationMs={260}
+                    maxDurationMs={1500}
+                    startDelayMs={180 + idx * 180}
+                  />
+                </p>
+                <span className="intel-term-meter" aria-hidden="true">
+                  <i style={{ width: `${42 + ((pulse.signals + idx * 53) % 52)}%` }} />
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function WorldAnalysisView({
@@ -285,31 +396,14 @@ export function WorldAnalysisView({
             </div>
           ) : (
             <>
-              <div className="intel-brief-box">
-                <div className="intel-brief-tag">
-                  <Sparkles size={13} aria-hidden="true" />
-                  <span>Síntese Executiva IA</span>
-                </div>
-                <p className="intel-brief-text">
-                  {intel?.executiveBrief ||
-                    "Aguardando consolidação dos sinais em tempo real."}
-                </p>
-
-                {Array.isArray(intel?.keyHighlights) && intel.keyHighlights.length > 0 && (
-                  <div className="intel-highlights-grid">
-                    {intel.keyHighlights.slice(0, 3).map((hl, idx) => {
-                      const dMeta = DOMAIN_BADGE[hl.domain] || DOMAIN_BADGE.society;
-                      return (
-                        <div key={idx} className="intel-highlight-item">
-                          <span style={{ color: dMeta.color }}>{dMeta.label}</span>
-                          <strong>{hl.title}</strong>
-                          <p>{hl.detail}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <IntelBriefTerminal
+                brief={intel?.executiveBrief}
+                highlights={intel?.keyHighlights}
+                scopeLabel={scopeLabel}
+                updatedAt={intel?.updatedAt || globalData?.updatedAt}
+                articleCount={filteredArticles.length}
+                tensionIndex={tensionValue}
+              />
 
               {/* Nearby seismic/natural alert banner for country */}
               {selectedCountry &&

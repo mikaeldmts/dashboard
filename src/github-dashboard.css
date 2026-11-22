@@ -44,7 +44,12 @@
 }
 
 .github-ot-panel.is-page {
-  border-radius: 24px;
+  border-radius: 12px;
+  background: rgba(8, 8, 8, 0.9);
+  border-color: rgba(52, 211, 153, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 24px 60px -28px rgba(0, 0, 0, 0.85);
 }
 
 .ot-body {
@@ -74,11 +79,11 @@
 }
 
 .github-ot-panel.is-page .overthinker-msg {
-  max-width: min(86%, 720px);
-  padding: 13px 18px;
-  font-size: 0.92rem;
-  line-height: 1.6;
-  border-radius: 16px;
+  max-width: 100%;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  border-radius: 4px;
 }
 
 .github-ot-panel.is-page .overthinker-input-bar {
@@ -88,13 +93,17 @@
 .github-ot-panel.is-page .overthinker-input-bar textarea {
   min-height: 46px;
   padding: 11px 14px;
-  border-radius: 14px;
+  border-radius: 4px;
 }
 
 .github-ot-panel.is-page .overthinker-send-btn {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: 4px;
+}
+
+.github-ot-panel.is-page .overthinker-hero-orb {
+  border-radius: 8px;
 }
 
 /* Empty state: centered greeting + suggestion chips */
