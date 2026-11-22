@@ -10,6 +10,7 @@ import {
   seedOf,
   clamp
 } from "../lib/telemetry.js";
+import { useOrganicLoop, useOrganicRows, useOrganicValue } from "../lib/organic.js";
 
 const TONE = {
   conflict: "#f87171",
@@ -57,22 +58,6 @@ const PIPELINE_STAGES = [
   { id: "correlate", label: "Correlação", meta: "grafo multifonte" },
   { id: "fuse", label: "Fusão", meta: "índice · confiança" }
 ];
-
-function useTicker(intervalMs, factory, deps = []) {
-  const factoryRef = useRef(factory);
-  factoryRef.current = factory;
-  const [value, setValue] = useState(() => factory(Date.now()));
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setValue(factoryRef.current(Date.now()));
-    }, intervalMs);
-    return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intervalMs, ...deps]);
-
-  return value;
-}
 
 function shortSource(name = "") {
   const clean = String(name).replace(/\s+/g, " ").trim();
@@ -144,13 +129,18 @@ function hexToRgbaSafe(tone, alpha) {
 
 function SpectralArray({ seedBase }) {
   const canvasRef = useRef(null);
-  const levels = useTicker(460, (t) =>
-    SPECTRAL_CHANNELS.map((channel, index) => {
-      const base = drift(seedBase + index * 37, t, 0.00085, index);
-      const burst = fingerprint(Math.floor(t / 1100) + index * 11, 5) > 0.87 ? 0.2 : 0;
+  // Cada canal tem o próprio relógio: as barras não sobem em uníssono.
+  const levels = useOrganicRows(
+    SPECTRAL_CHANNELS.length,
+    { baseMs: 880, spread: 0.55, seed: seedBase + 3 },
+    (index, now) => {
+      const channel = SPECTRAL_CHANNELS[index];
+      const base = drift(seedBase + index * 37, now, 0.00085 + index * 0.000013, index);
+      const burst =
+        fingerprint(Math.floor((now + index * 197) / 1300) + index * 11, 5) > 0.9 ? 0.22 : 0;
       const level = clamp(base * 0.78 + 0.16 + burst, 0.04, 1);
       return { ...channel, level, db: Math.round(-96 + level * 58) };
-    })
+    }
   );
 
   useEffect(() => {
@@ -304,34 +294,41 @@ function SpectralArray({ seedBase }) {
 /* ------------------------------------------------------------------ */
 
 function FusionPipeline({ seedBase, lines, throughput }) {
-  const stages = useTicker(420, (t) =>
-    PIPELINE_STAGES.map((stage, index) => {
-      const load = clamp(0.22 + 0.72 * drift(seedBase + index * 71, t, 0.0012, index), 0.08, 0.98);
+  const stages = useOrganicRows(
+    PIPELINE_STAGES.length,
+    { baseMs: 780, spread: 0.5, seed: seedBase + 41 },
+    (index, now) => {
+      const stage = PIPELINE_STAGES[index];
+      const load = clamp(
+        0.22 + 0.72 * drift(seedBase + index * 71, now, 0.0012, index),
+        0.08,
+        0.98
+      );
       return {
         ...stage,
         load,
         processed: Math.round((throughput * (0.4 + load)) / 8),
-        latency: Math.round(3 + 44 * drift(seedBase + index * 29, t, 0.0016, index + 9))
+        latency: Math.round(3 + 44 * drift(seedBase + index * 29, now, 0.0016, index + 9))
       };
-    })
+    }
   );
 
   const [stream, setStream] = useState(() => lines.slice(0, 5));
   const linesRef = useRef(lines);
   linesRef.current = lines;
+  const cursorRef = useRef(5);
 
-  useEffect(() => {
-    if (!lines.length) return undefined;
-    let cursor = 5 % lines.length;
-    const id = window.setInterval(() => {
+  // O rastro de decisão chega em rajadas, nunca em intervalos redondos.
+  useOrganicLoop(
+    (now) => {
       const source = linesRef.current;
       if (!source.length) return;
-      const next = source[cursor % source.length];
-      cursor += 1;
-      setStream((prev) => [{ ...next, at: Date.now() }, ...prev].slice(0, 5));
-    }, 2100);
-    return () => window.clearInterval(id);
-  }, [lines]);
+      const cursor = cursorRef.current % source.length;
+      cursorRef.current += 1;
+      setStream((prev) => [{ ...source[cursor], at: now }, ...prev].slice(0, 5));
+    },
+    { baseMs: 2400, spread: 0.62, seed: seedBase + 7, enabled: lines.length > 0 }
+  );
 
   return (
     <article className="signal-card">
@@ -395,24 +392,31 @@ function FusionPipeline({ seedBase, lines, throughput }) {
 /* ------------------------------------------------------------------ */
 
 function CorroborationMatrix({ seedBase, sources, breakdown }) {
-  const matrix = useTicker(1000, (t) =>
-    sources.map((source, row) =>
-      DOMAIN_KEYS.map((key, col) => {
+  const matrix = useOrganicRows(
+    sources.length,
+    { baseMs: 1450, spread: 0.5, seed: seedBase + 97 },
+    (row, now) => {
+      const source = sources[row];
+      return DOMAIN_KEYS.map((key, col) => {
         const seed = seedOf(source) + row * 17 + col * 31;
         const weight = (breakdown.find((item) => item.key === key)?.share || 18) / 100;
-        return Math.round(6 + 92 * drift(seed, t, 0.0009, row * 5 + col) * (0.68 + weight));
-      })
-    )
+        return Math.round(6 + 92 * drift(seed, now, 0.0009, row * 5 + col) * (0.68 + weight));
+      });
+    }
   );
 
   const [scanCol, setScanCol] = useState(0);
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setScanCol((prev) => (prev + 1) % DOMAIN_KEYS.length);
-    }, 1500);
-    return () => window.clearInterval(id);
-  }, []);
+  // A varredura pula colunas de forma irregular, como um feixe realinhando.
+  useOrganicLoop(
+    () => {
+      setScanCol((prev) => {
+        const next = Math.floor(Math.random() * (DOMAIN_KEYS.length - 1));
+        return next >= prev ? next + 1 : next;
+      });
+    },
+    { baseMs: 1250, spread: 0.65, seed: seedBase + 131, enabled: sources.length > 0 }
+  );
 
   const convergence = useMemo(() => {
     if (!matrix.length) return 0;
@@ -485,16 +489,21 @@ function OrbitalAcquisition({ seedBase, site }) {
     []
   );
 
-  const readout = useTicker(720, (t) => {
-    const satellites = constellation.map((sat) => {
-      const u = (t / sat.period) * Math.PI * 2 + sat.offset;
-      const [lon, lat] = orbitalSubpoint(sat.inclination, sat.node, u);
-      const look = lookAngles(siteLon, siteLat, lon, lat);
-      return { ...sat, lon, lat, ...look };
-    });
-    const tracked = satellites.reduce((best, sat) => (sat.elevation > best.elevation ? sat : best));
-    return { satellites, tracked };
-  });
+  const readout = useOrganicValue(
+    { baseMs: 620, spread: 0.5, seed: seedBase + 53 },
+    (now) => {
+      const satellites = constellation.map((sat) => {
+        const u = (now / sat.period) * Math.PI * 2 + sat.offset;
+        const [lon, lat] = orbitalSubpoint(sat.inclination, sat.node, u);
+        const look = lookAngles(siteLon, siteLat, lon, lat);
+        return { ...sat, lon, lat, ...look };
+      });
+      const tracked = satellites.reduce((best, sat) =>
+        sat.elevation > best.elevation ? sat : best
+      );
+      return { satellites, tracked };
+    }
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -665,20 +674,23 @@ export function LiveIngestRail({ articles = [], stats, updatedAt }) {
   const seedBase = useMemo(() => seedOf(updatedAt || "world-pulse"), [updatedAt]);
   const historyRef = useRef([]);
 
-  const metrics = useTicker(820, (t) => {
-    const rate = 240 + drift(seedBase, t, 0.0012, 3) * 1120;
-    const value = Math.round(rate);
-    const history = historyRef.current;
-    history.push(value);
-    if (history.length > 96) history.shift();
-    return {
-      rate: value,
-      queue: Math.round(18 + drift(seedBase, t, 0.0018, 7) * 84),
-      sources: 34 + Math.round(drift(seedBase, t, 0.0005, 11) * 22),
-      latency: Math.round(42 + drift(seedBase, t, 0.0021, 5) * 96),
-      uptime: 99.4 + drift(seedBase, t, 0.0003, 13) * 0.6
-    };
-  });
+  const metrics = useOrganicValue(
+    { baseMs: 920, spread: 0.45, seed: seedBase + 61 },
+    (now) => {
+      const rate = 240 + drift(seedBase, now, 0.0012, 3) * 1120;
+      const value = Math.round(rate);
+      const history = historyRef.current;
+      history.push(value);
+      if (history.length > 96) history.shift();
+      return {
+        rate: value,
+        queue: Math.round(18 + drift(seedBase, now, 0.0018, 7) * 84),
+        sources: 34 + Math.round(drift(seedBase, now, 0.0005, 11) * 22),
+        latency: Math.round(42 + drift(seedBase, now, 0.0021, 5) * 96),
+        uptime: 99.4 + drift(seedBase, now, 0.0003, 13) * 0.6
+      };
+    }
+  );
 
   const feed = useMemo(() => {
     const items = [];

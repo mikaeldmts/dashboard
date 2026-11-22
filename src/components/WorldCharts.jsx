@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Activity, AlertTriangle, Sparkles, TrendingUp } from "lucide-react";
-import { seedOf } from "../lib/telemetry.js";
-import { StreamLine, useAcquisitionPulse } from "./TerminalStream.jsx";
+import { LiveMeter, StreamLine } from "./TerminalStream.jsx";
+import { AnalysisNav } from "./AnalysisNav.jsx";
 
 const RADAR_AXES = [
   { key: "conflict", short: "Geopolítica", full: "Conflitos & Geopolítica", color: "#f87171" },
@@ -451,12 +451,12 @@ function ProbabilityRing({ value = 50, impact = "Alto" }) {
   );
 }
 
-export function PredictionsDeck({ predictions = [], scopeLabel = "Cenário Global", aiModel = "" }) {
-  const pulse = useAcquisitionPulse({
-    seed: seedOf(`predictions|${scopeLabel}`),
-    intervalMs: 1600
-  });
-
+export function PredictionsDeck({
+  predictions = [],
+  scopeLabel = "Cenário Global",
+  aiModel = "",
+  history = null
+}) {
   return (
     <section className="predictions-section" aria-label="Previsões estratégicas com IA">
       <div className="predictions-header">
@@ -464,9 +464,12 @@ export function PredictionsDeck({ predictions = [], scopeLabel = "Cenário Globa
           <span className="world-card-kicker">MOTOR PREDITIVO GROQ AI</span>
           <h2>Previsões &amp; Cenários Prováveis · {scopeLabel}</h2>
         </div>
-        <div className="predictions-model-tag">
-          <Sparkles size={13} aria-hidden="true" />
-          <span>{aiModel && aiModel !== "telemetry-heuristic" ? `IA: ${aiModel}` : "Análise Preditiva"}</span>
+        <div className="predictions-header-actions">
+          <div className="predictions-model-tag">
+            <Sparkles size={13} aria-hidden="true" />
+            <span>{aiModel && aiModel !== "telemetry-heuristic" ? `IA: ${aiModel}` : "Análise Preditiva"}</span>
+          </div>
+          {history && <AnalysisNav history={history} compact />}
         </div>
       </div>
 
@@ -479,9 +482,13 @@ export function PredictionsDeck({ predictions = [], scopeLabel = "Cenário Globa
                 <span className="prediction-term-path">
                   {`~/predictions$ scenario_${String(idx + 1).padStart(2, "0")}.md`}
                 </span>
-                <span className="prediction-term-meter">
-                  <i style={{ width: `${45 + ((pulse.signals + idx * 61) % 50)}%` }} />
-                </span>
+                <LiveMeter
+                  seed={`${scopeLabel}|scenario|${idx}`}
+                  className="prediction-term-meter"
+                  min={40}
+                  max={94}
+                  baseMs={1350}
+                />
               </div>
 
               <div className="prediction-top">

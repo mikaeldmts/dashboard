@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import {
   Activity,
   ArrowLeft,
+  Download,
   ExternalLink,
   Flame,
   Globe2,
@@ -14,7 +15,15 @@ import {
 } from "lucide-react";
 import { searchCountries, STRATEGIC_COUNTRY_COORDS } from "../data/countryCatalog.js";
 import { seedOf } from "../lib/telemetry.js";
-import { StreamLine, useAcquisitionPulse, useTypewriter } from "./TerminalStream.jsx";
+import { useAnalysisHistory } from "../hooks/useAnalysisHistory.js";
+import {
+  LiveMeter,
+  StreamLine,
+  useAcquisitionPulse,
+  useTypewriter
+} from "./TerminalStream.jsx";
+import { AnalysisNav } from "./AnalysisNav.jsx";
+import { WorldReport } from "./WorldReport.jsx";
 import { InteractiveGlobe } from "./InteractiveGlobe.jsx";
 import {
   IntelRadarChart,
@@ -54,108 +63,124 @@ function formatRelativeTime(isoDate) {
 const BRIEF_FALLBACK = "Aguardando consolidação dos sinais em tempo real.";
 
 /**
- * Bloco da síntese executiva em formato de terminal: o texto da IA é
- * "recebido" em fluxo, junto com os estágios de captação que aparecem na
- * malha de sensores — assim a análise parece nascer dos sinais ao vivo.
+ * Bloco da síntese executiva em formato de terminal. O texto chega em fluxo,
+ * junto com os estágios de captação, e cada card do carrossel carrega sua
+ * própria barra de histórico — o visitante pode voltar sem perder a leitura.
  */
-function IntelBriefTerminal({
-  brief,
-  highlights,
-  scopeLabel,
-  updatedAt,
-  articleCount,
-  tensionIndex
-}) {
-  const seed = useMemo(() => seedOf(`${scopeLabel}|${updatedAt || "live"}`), [scopeLabel, updatedAt]);
+function IntelBriefTerminal({ card, scopeLabel, history }) {
+  const seed = useMemo(
+    () => seedOf(`${scopeLabel}|${card?.id || "live"}`),
+    [scopeLabel, card?.id]
+  );
   const pulse = useAcquisitionPulse({ seed });
-  const body = brief || BRIEF_FALLBACK;
+  const body = card?.brief || BRIEF_FALLBACK;
   const { text, done } = useTypewriter(body, {
     charsPerSecond: 300,
     minDurationMs: 700,
     maxDurationMs: 5400
   });
+  const cycleLabel = String(card?.version || 1).padStart(2, "0");
+  const highlights = card?.highlights || [];
 
   return (
-    <div className={`intel-brief-box intel-term${done ? " is-synced" : " is-streaming"}`}>
-      <div className="intel-term-bar">
-        <span className="intel-term-lights" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="intel-term-path">
-          {`world-intel:~$ brief --scope="${scopeLabel.toLowerCase()}" --live`}
-        </span>
-        <span className={`intel-term-state${done ? " is-synced" : ""}`}>
-          <i aria-hidden="true" />
-          {done ? "sincronizado" : "recebendo sinais"}
-        </span>
-      </div>
+    <div className="intel-brief-stack">
+      <motion.div
+        key={card?.id || "pending"}
+        className="intel-term-frame"
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className={`intel-brief-box intel-term ${done ? "is-synced" : "is-streaming"}`}>
+          <div className="intel-term-bar">
+            <span className="intel-term-lights" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="intel-term-path">
+              {`world-intel:~$ brief --cycle=${cycleLabel} --scope="${scopeLabel.toLowerCase()}" --live`}
+            </span>
+            <span className={`intel-term-state${done ? " is-synced" : ""}`}>
+              <i aria-hidden="true" />
+              {done ? "sincronizado" : "recebendo sinais"}
+            </span>
+          </div>
 
-      <div className="intel-term-stage" aria-hidden="true">
-        <span className="intel-term-arrow">{`>`}</span>
-        <Sparkles size={11} />
-        <span className="intel-term-stage-name">{pulse.stage}</span>
-        <span className="intel-term-stage-track">
-          <i style={{ width: `${34 + pulse.stageIndex * 15}%` }} />
-        </span>
-        <span className="intel-term-stage-read">
-          {pulse.signals} sinais · {pulse.sources} fontes · {pulse.latency}ms
-        </span>
-      </div>
+          <div className="intel-term-stage" aria-hidden="true">
+            <span className="intel-term-arrow">{`>`}</span>
+            <Sparkles size={11} />
+            <span className="intel-term-stage-name">{pulse.stage}</span>
+            <span className="intel-term-stage-track">
+              <i style={{ width: `${34 + pulse.stageIndex * 15}%` }} />
+            </span>
+            <span className="intel-term-stage-read">
+              {pulse.signals} sinais · {pulse.sources} fontes · {pulse.latency}ms
+            </span>
+          </div>
 
-      <p className="intel-brief-text intel-term-text">
-        {text}
-        {!done && <span className="ot-type-caret" aria-hidden="true" />}
-      </p>
+          <p className="intel-brief-text intel-term-text">
+            {text}
+            {!done && <span className="ot-type-caret" aria-hidden="true" />}
+          </p>
 
-      <div className="intel-term-footer" aria-hidden="true">
-        <span>
-          CONFIANÇA <strong>{pulse.confidence}%</strong>
-        </span>
-        <span>
-          SINAIS <strong>{articleCount}</strong>
-        </span>
-        <span>
-          ÍNDICE <strong>{tensionIndex}</strong>
-        </span>
-        <span className="intel-term-stamp">sync {pulse.stamp}</span>
-      </div>
+          <div className="intel-term-footer" aria-hidden="true">
+            <span>
+              CONFIANÇA <strong>{pulse.confidence}%</strong>
+            </span>
+            <span>
+              SINAIS <strong>{card?.articleCount ?? "--"}</strong>
+            </span>
+            <span>
+              ÍNDICE <strong>{card?.tension ?? "--"}</strong>
+            </span>
+            <span className="intel-term-stamp">sync {pulse.stamp}</span>
+          </div>
 
-      {Array.isArray(highlights) && highlights.length > 0 && (
-        <div className="intel-highlights-grid intel-term-grid">
-          {highlights.slice(0, 3).map((hl, idx) => {
-            const dMeta = DOMAIN_BADGE[hl.domain] || DOMAIN_BADGE.society;
-            return (
-              <div
-                key={`${hl.title}-${idx}`}
-                className="intel-highlight-item intel-term-item"
-                style={{ animationDelay: `${idx * 120}ms` }}
-              >
-                <span className="intel-term-item-head" style={{ color: dMeta.color }}>
-                  <i className="intel-term-tick" aria-hidden="true" />
-                  {dMeta.label}
-                  <em>{String(idx + 1).padStart(2, "0")}</em>
-                </span>
-                <strong>{hl.title}</strong>
-                <p>
-                  <span className="intel-term-inline-prompt" aria-hidden="true">{`>`}</span>
-                  <StreamLine
-                    text={hl.detail}
-                    charsPerSecond={520}
-                    minDurationMs={260}
-                    maxDurationMs={1500}
-                    startDelayMs={180 + idx * 180}
-                  />
-                </p>
-                <span className="intel-term-meter" aria-hidden="true">
-                  <i style={{ width: `${42 + ((pulse.signals + idx * 53) % 52)}%` }} />
-                </span>
-              </div>
-            );
-          })}
+          {highlights.length > 0 && (
+            <div className="intel-highlights-grid intel-term-grid">
+              {highlights.slice(0, 3).map((hl, idx) => {
+                const dMeta = DOMAIN_BADGE[hl.domain] || DOMAIN_BADGE.society;
+                return (
+                  <div
+                    key={`${hl.title}-${idx}`}
+                    className="intel-highlight-item intel-term-item"
+                    style={{ animationDelay: `${idx * 120}ms` }}
+                  >
+                    <span className="intel-term-item-head" style={{ color: dMeta.color }}>
+                      <i className="intel-term-tick" aria-hidden="true" />
+                      {dMeta.label}
+                      <em>{String(idx + 1).padStart(2, "0")}</em>
+                    </span>
+                    <strong>{hl.title}</strong>
+                    <p>
+                      <span className="intel-term-inline-prompt" aria-hidden="true">
+                        {`>`}
+                      </span>
+                      <StreamLine
+                        text={hl.detail}
+                        charsPerSecond={520}
+                        minDurationMs={260}
+                        maxDurationMs={1500}
+                        startDelayMs={180 + idx * 180}
+                      />
+                    </p>
+                    <LiveMeter
+                      seed={`${card?.id || "live"}|highlight|${idx}`}
+                      className="intel-term-meter"
+                      min={42}
+                      max={94}
+                      baseMs={1500}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </motion.div>
+
+      <AnalysisNav history={history} />
     </div>
   );
 }
@@ -174,6 +199,7 @@ export function WorldAnalysisView({
   const [domainFilter, setDomainFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const searchResults = useMemo(() => searchCountries(searchQuery, 7), [searchQuery]);
 
@@ -194,6 +220,37 @@ export function WorldAnalysisView({
   const maxQuakeMag = globalData?.stats?.maxQuakeMag ?? 0;
   const activeNaturalCount =
     globalData?.stats?.activeNaturalEvents ?? globalData?.eonet?.length ?? 0;
+
+  // Histórico em memória: uma análise nova a cada 40s enquanto a página estiver aberta.
+  const analysis = useAnalysisHistory({
+    intel,
+    globalData,
+    scopeLabel,
+    scopeKey: selectedCountry?.iso2 || "global"
+  });
+
+  function handleExportReport() {
+    if (!analysis.cards.length || isExporting) return;
+    setIsExporting(true);
+
+    let cleared = false;
+    const reset = () => {
+      if (cleared) return;
+      cleared = true;
+      setIsExporting(false);
+    };
+
+    window.addEventListener("afterprint", reset, { once: true });
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        try {
+          window.print();
+        } finally {
+          window.setTimeout(reset, 30000);
+        }
+      });
+    });
+  }
 
   function handlePickSearchCountry(country) {
     const coords = STRATEGIC_COUNTRY_COORDS[country.iso2] || null;
@@ -217,16 +274,28 @@ export function WorldAnalysisView({
         <div className="world-command-heading">
           <div className="world-heading-row">
             <h1>Realtime World Analysis</h1>
-            {selectedCountry && (
+            <div className="world-heading-actions">
+              {selectedCountry && (
+                <button
+                  type="button"
+                  className="world-back-global-btn"
+                  onClick={onClearCountry}
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>Voltar ao Pulso Global</span>
+                </button>
+              )}
               <button
                 type="button"
-                className="world-back-global-btn"
-                onClick={onClearCountry}
+                className="world-save-report-btn"
+                onClick={handleExportReport}
+                disabled={!analysis.cards.length}
+                title="Abre a caixa de impressão — escolha 'Salvar como PDF' para guardar as análises do carrossel"
               >
-                <ArrowLeft size={14} aria-hidden="true" />
-                <span>Voltar ao Pulso Global</span>
+                <Download size={14} aria-hidden="true" />
+                <span>Salvar análises</span>
               </button>
-            )}
+            </div>
           </div>
           <p>
             Monitoramento planetário ao vivo de geopolítica, conflitos, mercados, tecnologia,
@@ -397,12 +466,9 @@ export function WorldAnalysisView({
           ) : (
             <>
               <IntelBriefTerminal
-                brief={intel?.executiveBrief}
-                highlights={intel?.keyHighlights}
+                card={analysis.card}
                 scopeLabel={scopeLabel}
-                updatedAt={intel?.updatedAt || globalData?.updatedAt}
-                articleCount={filteredArticles.length}
-                tensionIndex={tensionValue}
+                history={analysis}
               />
 
               {/* Nearby seismic/natural alert banner for country */}
@@ -489,7 +555,7 @@ export function WorldAnalysisView({
       {/* Charts & Strategic Predictions Deck */}
       <section className="world-analytics-grid" aria-label="Gráficos analíticos">
         <IntelRadarChart
-          dimensions={intel?.dimensions}
+          dimensions={analysis.card?.dimensions || intel?.dimensions}
           scopeLabel={scopeLabel}
         />
 
@@ -503,10 +569,20 @@ export function WorldAnalysisView({
       </section>
 
       <PredictionsDeck
-        predictions={intel?.predictions || []}
+        predictions={analysis.card?.predictions || intel?.predictions || []}
         scopeLabel={scopeLabel}
-        aiModel={intel?.aiModel}
+        aiModel={analysis.card?.aiModel || intel?.aiModel}
+        history={analysis}
       />
+
+      {isExporting && (
+        <WorldReport
+          cards={analysis.cards}
+          scopeLabel={scopeLabel}
+          generatedAt={Date.now()}
+          stats={globalData?.stats}
+        />
+      )}
     </motion.main>
   );
 }

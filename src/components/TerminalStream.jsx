@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { clockStamp, drift } from "../lib/telemetry.js";
+import { clockStamp, drift, fingerprint, seedOf } from "../lib/telemetry.js";
+import { createRandom, organicDelay, useOrganicLoop } from "../lib/organic.js";
 
 /**
  * Vocabulário de estágios da malha de captação. Usado para dar a impressão
@@ -79,48 +80,98 @@ export function useTypewriter(
   };
 }
 
+function samplePulse(now, seed, stageIndex) {
+  const wobble = (salt, span) =>
+    (fingerprint(seed, salt + Math.floor(now / 640)) * 2 - 1) * span;
+
+  return {
+    beat: Math.floor(now / 1000),
+    stageIndex,
+    stage: ACQUISITION_STAGES[stageIndex],
+    signals: Math.round(640 + drift(seed, now, 0.0021, 5) * 1720 + wobble(41, 26)),
+    sources: 28 + Math.round(drift(seed, now, 0.0011, 17) * 26),
+    latency: Math.round(38 + drift(seed, now, 0.0026, 23) * 74 + wobble(53, 7)),
+    confidence: Math.round(80 + drift(seed, now, 0.0008, 31) * 17),
+    stamp: clockStamp(new Date(now))
+  };
+}
+
 /**
  * Leitura contínua da malha de aquisição: estágio atual, volume de sinais,
  * fontes, latência e confiança. Serve para amarrar textos da IA ao fluxo
  * que já aparece nas animações de captação.
+ *
+ * Cada instância agenda a própria próxima leitura, com intervalo variável e
+ * estágios que às vezes se sustentam ou saltam — nada avança em uníssono.
  */
 export function useAcquisitionPulse({ seed = 0, intervalMs = 1300, active = true } = {}) {
-  const [pulse, setPulse] = useState(() => ({
-    beat: 0,
-    stageIndex: 0,
-    stage: ACQUISITION_STAGES[0],
-    signals: 1284,
-    sources: 41,
-    latency: 62,
-    confidence: 88,
-    stamp: clockStamp()
-  }));
+  const [pulse, setPulse] = useState(() =>
+    samplePulse(
+      Date.now(),
+      seed,
+      Math.floor(fingerprint(seedOf(`pulse|${seed}`), 3) * ACQUISITION_STAGES.length) %
+        ACQUISITION_STAGES.length
+    )
+  );
 
   useEffect(() => {
     if (!active) return undefined;
 
-    const sample = () => {
-      const now = Date.now();
-      const beat = Math.floor(now / intervalMs);
-      const stageIndex = beat % ACQUISITION_STAGES.length;
-      return {
-        beat,
-        stageIndex,
-        stage: ACQUISITION_STAGES[stageIndex],
-        signals: Math.round(640 + drift(seed, now, 0.0021, 5) * 1720),
-        sources: 28 + Math.round(drift(seed, now, 0.0011, 17) * 26),
-        latency: Math.round(38 + drift(seed, now, 0.0026, 23) * 74),
-        confidence: Math.round(80 + drift(seed, now, 0.0008, 31) * 17),
-        stamp: clockStamp(new Date(now))
-      };
+    const rand = createRandom(seedOf(`pulse|${seed}|${intervalMs}`));
+    let stage = Math.floor(rand() * ACQUISITION_STAGES.length);
+    let timer = null;
+    let stopped = false;
+
+    const emit = () => {
+      if (stopped) return;
+      const move = rand();
+      const step = move < 0.18 ? 0 : move < 0.34 ? 2 : 1;
+      stage = (stage + step) % ACQUISITION_STAGES.length;
+      setPulse(samplePulse(Date.now(), seed, stage));
+      timer = window.setTimeout(emit, organicDelay(intervalMs, 0.55, rand));
     };
 
-    setPulse(sample());
-    const id = window.setInterval(() => setPulse(sample()), intervalMs);
-    return () => window.clearInterval(id);
+    setPulse(samplePulse(Date.now(), seed, stage));
+    timer = window.setTimeout(emit, organicDelay(intervalMs, 0.55, rand));
+
+    return () => {
+      stopped = true;
+      if (timer) window.clearTimeout(timer);
+    };
   }, [seed, intervalMs, active]);
 
   return pulse;
+}
+
+/**
+ * Barra de nível viva e independente — cada medidor tem seu próprio ritmo,
+ * para que uma grade de métricas não pulse toda no mesmo instante.
+ */
+export function LiveMeter({
+  seed = 0,
+  className = "",
+  min = 32,
+  max = 96,
+  baseMs = 1250,
+  spread = 0.6
+}) {
+  const [value, setValue] = useState(() =>
+    Math.round(min + fingerprint(seedOf(`meter|${seed}`), 1) * (max - min))
+  );
+
+  useOrganicLoop(
+    () => {
+      const bucket = Math.floor(Date.now() / 900);
+      setValue(Math.round(min + fingerprint(seedOf(`meter|${seed}`), bucket) * (max - min)));
+    },
+    { baseMs, spread, seed: `meter|${seed}` }
+  );
+
+  return (
+    <span className={className} aria-hidden="true">
+      <i style={{ width: `${value}%` }} />
+    </span>
+  );
 }
 
 /**

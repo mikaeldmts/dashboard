@@ -1,0 +1,334 @@
+/* ================================================================
+   Relatório de análises — versão de impressão / PDF
+   O portal só existe durante a exportação e aparece apenas em @media
+   print, com tipografia de relatório e quebras de página controladas.
+   ================================================================ */
+
+.world-report-portal {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 14mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body > *:not(.world-report-portal) {
+    display: none !important;
+  }
+
+  .world-report-portal {
+    display: block !important;
+  }
+
+  .world-report {
+    display: block;
+    background: #ffffff;
+    color: #111827;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .world-report *,
+  .world-report *::before,
+  .world-report *::after {
+    box-sizing: border-box;
+  }
+
+  .wr-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12mm;
+    padding-bottom: 4mm;
+    border-bottom: 1.6pt solid #111827;
+  }
+
+  .wr-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+  }
+
+  .wr-logo {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .wr-sub {
+    font-size: 8.5pt;
+    letter-spacing: 0.04em;
+    color: #4b5563;
+  }
+
+  .wr-head-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1mm;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8pt;
+    letter-spacing: 0.03em;
+    color: #4b5563;
+  }
+
+  .wr-title-block {
+    padding: 7mm 0 5mm;
+    border-bottom: 0.5pt solid #d1d5db;
+  }
+
+  .wr-kicker {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7.5pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #0f766e;
+  }
+
+  .wr-title-block h1 {
+    margin: 2mm 0 1.5mm;
+    font-size: 24pt;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .wr-title-block p {
+    margin: 0;
+    max-width: 150mm;
+    font-size: 10pt;
+    color: #374151;
+  }
+
+  .wr-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    padding: 5mm 0 6mm;
+  }
+
+  .wr-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+    padding: 3mm 3.5mm;
+    border: 0.5pt solid #d1d5db;
+    border-top: 2pt solid #0f766e;
+    background: #f9fafb;
+  }
+
+  .wr-stat span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6.8pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+
+  .wr-stat strong {
+    font-size: 14pt;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .wr-stat small {
+    font-size: 7.6pt;
+    color: #4b5563;
+  }
+
+  .wr-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 6mm;
+  }
+
+  .wr-card {
+    padding: 5mm 5.5mm 4mm;
+    border: 0.5pt solid #d1d5db;
+    border-left: 2.4pt solid #9ca3af;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .wr-card.is-latest {
+    border-left-color: #0f766e;
+    background: #f6fbfa;
+  }
+
+  .wr-card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 3mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 0.5pt solid #e5e7eb;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7.6pt;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+
+  .wr-card-id {
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .wr-card-angle {
+    color: #0f766e;
+  }
+
+  .wr-card-stamp {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wr-card-badge {
+    padding: 0.6mm 2mm;
+    border: 0.5pt solid #0f766e;
+    color: #0f766e;
+    font-size: 6.6pt;
+  }
+
+  .wr-brief {
+    padding: 3mm 0 1mm;
+  }
+
+  .wr-brief p {
+    margin: 0 0 2mm;
+    font-size: 10pt;
+    color: #1f2937;
+  }
+
+  .wr-brief p:first-child::first-letter {
+    font-size: 1.05em;
+  }
+
+  .wr-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    padding: 2mm 0 3mm;
+  }
+
+  .wr-highlight {
+    padding: 2.5mm 3mm;
+    background: #f3f4f6;
+    border-top: 1pt solid #0f766e;
+  }
+
+  .wr-highlight span {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6.6pt;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #0f766e;
+    margin-bottom: 1mm;
+  }
+
+  .wr-highlight strong {
+    display: block;
+    font-size: 9.2pt;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .wr-highlight p {
+    margin: 1mm 0 0;
+    font-size: 8pt;
+    color: #4b5563;
+  }
+
+  .wr-predictions {
+    padding: 2mm 0 1mm;
+    border-top: 0.5pt dashed #d1d5db;
+  }
+
+  .wr-predictions-title {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6.8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin: 2mm 0 1.5mm;
+  }
+
+  .wr-prediction {
+    margin-bottom: 2.5mm;
+  }
+
+  .wr-prediction-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4mm;
+    font-size: 9.2pt;
+  }
+
+  .wr-prediction-top span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8pt;
+    color: #0f766e;
+  }
+
+  .wr-prediction-track {
+    height: 1.4mm;
+    margin: 1mm 0;
+    background: #e5e7eb;
+  }
+
+  .wr-prediction-track i {
+    display: block;
+    height: 100%;
+    background: #0f766e;
+  }
+
+  .wr-prediction small {
+    font-size: 7.8pt;
+    color: #4b5563;
+  }
+
+  .wr-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4mm;
+    margin-top: 2mm;
+    padding-top: 2mm;
+    border-top: 0.5pt solid #e5e7eb;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6.8pt;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+
+  .wr-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 6mm;
+    margin-top: 7mm;
+    padding-top: 3mm;
+    border-top: 1.2pt solid #111827;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4b5563;
+  }
+}
