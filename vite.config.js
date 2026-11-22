@@ -12,6 +12,7 @@ const API_ROUTES = {
   "/api/world-intel": "./api/world-intel.js",
   "/api/github": "./api/github.js",
   "/api/streaming": "./api/streaming.js",
+  "/api/media": "./api/media.js",
   "/api/chat": "./api/chat.js",
   "/api/admin-streaming": "./api/admin-streaming.js",
   "/api/admin-console": "./api/admin-console.js"

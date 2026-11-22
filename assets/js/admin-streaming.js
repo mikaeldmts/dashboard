@@ -443,6 +443,12 @@ function sanitizeFileName(name) {
   return slugify(String(name || "arquivo").replace(/\.[^.]+$/, ""), "arquivo").slice(0, 60);
 }
 
+// O Blob store é privado: a URL do blob não abre no navegador. Guardamos o
+// caminho e servimos pela rota /api/media, que busca o arquivo no servidor.
+function mediaUrlFromPathname(pathname) {
+  return `/api/media?path=${encodeURIComponent(pathname)}`;
+}
+
 async function uploadToBlob(file, kind, onProgress) {
   if (!ALLOWED_UPLOAD_MIME_TYPES.includes(file.type)) {
     throw new Error("Formato de arquivo não suportado.");
@@ -463,7 +469,7 @@ async function uploadToBlob(file, kind, onProgress) {
   const { upload } = await import("@vercel/blob/client");
 
   return upload(pathname, file, {
-    access: "public",
+    access: "private",
     contentType: file.type,
     handleUploadUrl: "/api/admin-streaming?resource=upload",
     headers: { Authorization: `Bearer ${token}` },
@@ -496,7 +502,7 @@ async function handleVideoFile(file) {
     });
 
     showUploadedVideo({
-      url: blob.url,
+      url: mediaUrlFromPathname(blob.pathname),
       pathname: blob.pathname,
       bytes: file.size
     });
@@ -530,8 +536,9 @@ async function handleCoverFile(file) {
 
   try {
     const blob = await uploadToBlob(file, "image");
-    els["post-cover-url"].value = blob.url;
-    showCoverPreview(blob.url);
+    const coverUrl = mediaUrlFromPathname(blob.pathname);
+    els["post-cover-url"].value = coverUrl;
+    showCoverPreview(coverUrl);
     els["cover-upload-status"].textContent = "Imagem enviada.";
     els["cover-upload-status"].className = "stream-hint stream-success";
   } catch (error) {
