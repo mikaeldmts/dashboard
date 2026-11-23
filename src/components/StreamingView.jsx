@@ -9,6 +9,7 @@ import {
   Layers,
   Play,
   Search,
+  ShieldCheck,
   Upload,
   Video
 } from "lucide-react";
@@ -279,7 +280,7 @@ function PostDetail({ slug, onBack }) {
   );
 }
 
-export function StreamingView() {
+export function StreamingView({ account }) {
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -483,6 +484,12 @@ export function StreamingView() {
 
         <footer className="streaming-foot">
           <span>News · boletins e biblioteca de conteúdos</span>
+          {account?.isAdmin && (
+            <a className="streaming-admin-link" href="admin-chat.html">
+              <ShieldCheck size={12} aria-hidden="true" />
+              Painel administrativo
+            </a>
+          )}
         </footer>
       </div>
     </main>

@@ -15,8 +15,11 @@ import {
   Loader2,
   Lock,
   Menu,
+  Network,
   Plus,
+  RotateCcw,
   Search,
+  Send,
   Sparkles,
   StickyNote,
   Tag,
@@ -286,6 +289,311 @@ function ObtrelloGate({ authStatus, account, onNavigate, reason }) {
 }
 
 /* ---------------------------------------------------------------------------
+   Grafo de conexões (estilo Obsidian)
+--------------------------------------------------------------------------- */
+function buildGraphLayout(workspace) {
+  const nodes = [];
+  for (const board of workspace?.boards || []) {
+    for (const column of board.columns) {
+      for (const card of column.cards) {
+        nodes.push({
+          id: card.id,
+          title: card.title,
+          boardTitle: board.title,
+          columnTitle: column.title,
+          done: Boolean(card.done),
+          degree: 0,
+          x: 0,
+          y: 0
+        });
+      }
+    }
+  }
+
+  const byId = new Map(nodes.map((node, index) => [node.id, index]));
+  const edges = [];
+  for (const link of workspace?.links || []) {
+    if (!byId.has(link.sourceId) || !byId.has(link.targetId)) continue;
+    const source = byId.get(link.sourceId);
+    const target = byId.get(link.targetId);
+    edges.push({ source, target });
+    nodes[source].degree += 1;
+    nodes[target].degree += 1;
+  }
+
+  const width = 960;
+  const height = 600;
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(width, height) * 0.36;
+
+  nodes.forEach((node, index) => {
+    const angle = (index / Math.max(1, nodes.length)) * Math.PI * 2 - Math.PI / 2;
+    node.x = cx + Math.cos(angle) * radius;
+    node.y = cy + Math.sin(angle) * radius;
+  });
+
+  // Simulação curta: nós ligados se aproximam, os demais se repelem.
+  for (let iteration = 0; iteration < 110; iteration += 1) {
+    for (let i = 0; i < nodes.length; i += 1) {
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        const a = nodes[i];
+        const b = nodes[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        const distance = Math.hypot(dx, dy) || 0.01;
+        if (distance > 240) continue;
+        const force = Math.min(6, 700 / (distance * distance));
+        dx /= distance;
+        dy /= distance;
+        a.x -= dx * force;
+        a.y -= dy * force;
+        b.x += dx * force;
+        b.y += dy * force;
+      }
+    }
+
+    for (const edge of edges) {
+      const a = nodes[edge.source];
+      const b = nodes[edge.target];
+      let dx = b.x - a.x;
+      let dy = b.y - a.y;
+      const distance = Math.hypot(dx, dy) || 0.01;
+      const pull = (distance - 140) * 0.018;
+      dx /= distance;
+      dy /= distance;
+      a.x += dx * pull;
+      a.y += dy * pull;
+      b.x -= dx * pull;
+      b.y -= dy * pull;
+    }
+
+    for (const node of nodes) {
+      node.x += (cx - node.x) * 0.005;
+      node.y += (cy - node.y) * 0.005;
+      node.x = Math.max(70, Math.min(width - 70, node.x));
+      node.y = Math.max(34, Math.min(height - 46, node.y));
+    }
+  }
+
+  return { nodes, edges, width, height };
+}
+
+function ConnectionGraph({ workspace, onOpenCard }) {
+  const [activeId, setActiveId] = useState(null);
+  const { nodes, edges, width, height } = useMemo(() => buildGraphLayout(workspace), [workspace]);
+
+  const neighbors = useMemo(() => {
+    const map = new Map();
+    const add = (from, to) => {
+      const set = map.get(from) || new Set([from]);
+      set.add(to);
+      map.set(from, set);
+    };
+    for (const edge of edges) {
+      add(nodes[edge.source].id, nodes[edge.target].id);
+      add(nodes[edge.target].id, nodes[edge.source].id);
+    }
+    return map;
+  }, [edges, nodes]);
+
+  if (!nodes.length) {
+    return (
+      <div className="obtrello-empty">
+        <Network size={22} aria-hidden="true" />
+        <h2>Nenhum nó ainda</h2>
+        <p>Crie cartões e conecte-os com <code>[[Título do cartão]]</code> para ver o grafo crescer.</p>
+      </div>
+    );
+  }
+
+  const isolated = nodes.filter((node) => node.degree === 0).length;
+  const activeNeighbors = activeId ? neighbors.get(activeId) : null;
+
+  return (
+    <div className="obtrello-graph">
+      <header className="obtrello-graph-head">
+        <span>
+          <Network size={13} aria-hidden="true" />
+          <strong>{nodes.length}</strong> cartões · <strong>{edges.length}</strong> conexões ·{" "}
+          <strong>{isolated}</strong> isolados
+        </span>
+        <small>Passe o mouse para destacar vizinhos · clique para abrir a nota</small>
+      </header>
+
+      <div className="obtrello-graph-canvas">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label="Grafo de conexões entre os cartões do Obtrello"
+        >
+          {edges.map((edge, index) => {
+            const a = nodes[edge.source];
+            const b = nodes[edge.target];
+            const highlighted = activeId && (a.id === activeId || b.id === activeId);
+            return (
+              <line
+                key={`${a.id}-${b.id}-${index}`}
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                className={`ob-graph-edge${highlighted ? " active" : ""}${activeId && !highlighted ? " dim" : ""}`}
+              />
+            );
+          })}
+
+          {nodes.map((node) => {
+            const dimmed = Boolean(activeId && activeNeighbors && !activeNeighbors.has(node.id));
+            const size = 7 + Math.min(9, node.degree * 2);
+            return (
+              <g
+                key={node.id}
+                className={`ob-graph-node${node.done ? " done" : ""}${activeId === node.id ? " active" : ""}${dimmed ? " dim" : ""}`}
+                transform={`translate(${node.x} ${node.y})`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Abrir cartão ${node.title}`}
+                onMouseEnter={() => setActiveId(node.id)}
+                onMouseLeave={() => setActiveId(null)}
+                onFocus={() => setActiveId(node.id)}
+                onBlur={() => setActiveId(null)}
+                onClick={() => onOpenCard(node.id, node.columnTitle)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onOpenCard(node.id, node.columnTitle);
+                  }
+                }}
+              >
+                <circle r={size} />
+                {node.degree > 0 && <circle className="ob-graph-halo" r={size + 5} />}
+                <text y={size + 15} textAnchor="middle">
+                  {node.title.length > 24 ? `${node.title.slice(0, 24)}…` : node.title}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   IA do Obtrello (Overthinker)
+--------------------------------------------------------------------------- */
+const AI_INTRO = {
+  id: "ai-welcome",
+  role: "assistant",
+  content:
+    "Olá! Sou o **Overthinker do Obtrello**.\n\nEu leio o seu quadro e posso **criar cartões** e **conectar notas** por você. Experimente:\n- *Crie um cartão com as ideias principais do meu quadro.*\n- *Conecte os cartões que falam do mesmo tema.*\n- *Transforme esta conversa em um cartão de projeto.*"
+};
+
+function ObtrelloAiPanel({ messages, input, onInput, onSend, onClose, onReset, isThinking, error, notice }) {
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    if (endRef.current && typeof endRef.current.scrollIntoView === "function") {
+      endRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [messages, isThinking]);
+
+  return (
+    <aside className="ob-ai-panel" role="dialog" aria-modal="false" aria-label="IA do Obtrello">
+      <header className="ob-ai-head">
+        <div>
+          <span className="account-kicker">OVERTHINKER · OBTRELLO</span>
+          <strong>Converse, crie cartões e conexões</strong>
+        </div>
+        <div className="ob-ai-head-actions">
+          <button type="button" className="ob-icon-btn" onClick={onReset} aria-label="Reiniciar conversa" title="Reiniciar conversa">
+            <RotateCcw size={14} aria-hidden="true" />
+          </button>
+          <button type="button" className="ob-icon-btn" onClick={onClose} aria-label="Fechar IA">
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div className="ob-ai-messages" aria-live="polite">
+        {messages.map((message) => (
+          <div key={message.id} className={`ob-ai-msg ${message.role}`}>
+            <span className="ob-ai-who">{message.role === "assistant" ? "overthinker" : "você"}</span>
+            {message.role === "assistant" ? (
+              <div
+                className="ob-markdown"
+                dangerouslySetInnerHTML={{ __html: renderObtrelloMarkdown(message.content) }}
+              />
+            ) : (
+              <p>{message.content}</p>
+            )}
+          </div>
+        ))}
+
+        {isThinking && (
+          <div className="ob-ai-thinking">
+            <Loader2 size={13} className="spin-icon" aria-hidden="true" />
+            pensando e lendo o seu quadro...
+          </div>
+        )}
+        {notice && (
+          <div className="ob-ai-notice">
+            <Link2 size={12} aria-hidden="true" />
+            {notice}
+          </div>
+        )}
+        {error && (
+          <div className="ob-ai-error" role="alert">
+            <X size={12} aria-hidden="true" />
+            {error}
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <div className="ob-ai-hints">
+        <button type="button" onClick={() => onSend("Crie um cartão com as ideias principais do meu quadro.")}>
+          Criar cartões
+        </button>
+        <button type="button" onClick={() => onSend("Conecte os cartões que falam do mesmo tema.")}>
+          Conectar temas
+        </button>
+      </div>
+
+      <form
+        className="ob-ai-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSend(input);
+        }}
+      >
+        <textarea
+          value={input}
+          onChange={(event) => onInput(event.target.value)}
+          placeholder="Peça um cartão, uma conexão ou uma análise do quadro..."
+          rows={2}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              onSend(input);
+            }
+          }}
+        />
+        <button
+          type="submit"
+          className="account-primary-btn small"
+          disabled={isThinking || !String(input || "").trim()}
+        >
+          <Send size={13} aria-hidden="true" />
+          Enviar
+        </button>
+      </form>
+    </aside>
+  );
+}
+
+/* ---------------------------------------------------------------------------
    Editor de cartão (Obsidian-like)
 --------------------------------------------------------------------------- */
 function CardEditor({ editor, saveState, onPatch, onClose, onDelete, onSaveNow, onOpenCard }) {
@@ -440,7 +748,17 @@ function CardEditor({ editor, saveState, onPatch, onClose, onDelete, onSaveNow, 
 /* ---------------------------------------------------------------------------
    Workspace
 --------------------------------------------------------------------------- */
-function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onLinkError }) {
+function ObtrelloWorkspace({
+  token,
+  mode,
+  ownerName,
+  onExitLink,
+  onNavigate,
+  onLinkError,
+  trial = false,
+  onUpgrade,
+  upgradeBusy = false
+}) {
   const api = useObtrelloApi(token);
 
   const [workspace, setWorkspace] = useState(null);
@@ -463,6 +781,13 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
   const [dropTarget, setDropTarget] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [stage, setStage] = useState("board");
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiMessages, setAiMessages] = useState([AI_INTRO]);
+  const [aiInput, setAiInput] = useState("");
+  const [aiThinking, setAiThinking] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [aiNotice, setAiNotice] = useState("");
 
   const editorRef = useRef(null);
   const saveTimer = useRef(null);
@@ -509,6 +834,26 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
     if (!workspace) return { cards: 0, done: 0 };
     return workspace.stats;
   }, [workspace]);
+
+  const linkIndex = useMemo(() => {
+    const map = new Map();
+    for (const link of workspace?.links || []) {
+      map.set(link.sourceId, (map.get(link.sourceId) || 0) + 1);
+      map.set(link.targetId, (map.get(link.targetId) || 0) + 1);
+    }
+    return map;
+  }, [workspace]);
+
+  useEffect(() => {
+    if (!sidebarOpen && !aiOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setSidebarOpen(false);
+      setAiOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarOpen, aiOpen]);
 
   /* ----------------------------- Card saving ----------------------------- */
   const saveEditor = useCallback(async () => {
@@ -757,6 +1102,47 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
     []
   );
 
+  async function sendAi(text) {
+    const trimmed = String(text || "").trim();
+    if (!trimmed || aiThinking) return;
+
+    const userMessage = { id: `ai-user-${Date.now()}`, role: "user", content: trimmed };
+    const nextMessages = [...aiMessages, userMessage];
+    setAiMessages(nextMessages);
+    setAiInput("");
+    setAiError("");
+    setAiNotice("");
+    setAiThinking(true);
+
+    try {
+      const history = nextMessages
+        .filter((message) => message.id !== AI_INTRO.id)
+        .map((message) => ({ role: message.role, content: message.content }));
+      const data = await api("ai.chat", { messages: history, boardId: activeBoard?.id || null });
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-assistant-${Date.now()}`,
+          role: "assistant",
+          content: data.reply || "Não consegui responder agora."
+        }
+      ]);
+
+      const createdCards = data.createdCards?.length || 0;
+      const createdLinks = data.createdLinks?.length || 0;
+      if (createdCards || createdLinks) {
+        setAiNotice(
+          `${createdCards} cartão(es) criado(s) · ${createdLinks} conexão(ões) nova(s) no grafo`
+        );
+        await load({ silent: true });
+      }
+    } catch (err) {
+      setAiError(err?.message || "Não foi possível falar com a IA do Obtrello agora.");
+    } finally {
+      setAiThinking(false);
+    }
+  }
+
   async function handleCopyLink() {
     if (typeof window === "undefined") return;
     try {
@@ -810,10 +1196,36 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
         </div>
 
         <div className="obtrello-topbar-right">
-          <span className="obtrello-counter" title="Cartões no workspace">
+          <span className="obtrello-counter" title="Cartões e conexões no workspace">
             <Layers size={13} aria-hidden="true" />
-            {stats.cards} cartões · {stats.done} concluídos
+            {stats.cards} cartões · {stats.done || 0} concluídos · {stats.links || 0} conexões
           </span>
+
+          {trial && mode === "account" && onUpgrade && (
+            <button
+              type="button"
+              className="obtrello-upgrade-btn"
+              onClick={onUpgrade}
+              disabled={upgradeBusy}
+              title="Sair do teste grátis e manter o acesso"
+            >
+              {upgradeBusy ? (
+                <Loader2 size={12} className="spin-icon" aria-hidden="true" />
+              ) : (
+                <Sparkles size={12} aria-hidden="true" />
+              )}
+              Fazer upgrade
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="account-ghost-btn obtrello-ai-trigger"
+            onClick={() => setAiOpen(true)}
+          >
+            <Sparkles size={13} aria-hidden="true" />
+            IA
+          </button>
 
           {mode === "link" ? (
             <>
@@ -843,8 +1255,27 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
         </div>
       )}
 
+      <button
+        type="button"
+        className="obtrello-sidebar-backdrop"
+        aria-label="Fechar quadros"
+        onClick={() => setSidebarOpen(false)}
+      />
+
       <div className="obtrello-body">
         <aside className="obtrello-sidebar">
+          <div className="obtrello-sidebar-top">
+            <span>SEU WORKSPACE</span>
+            <button
+              type="button"
+              className="ob-icon-btn obtrello-sidebar-close"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Fechar menu de quadros"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+
           <div className="obtrello-search">
             <Search size={14} aria-hidden="true" />
             <input
@@ -920,6 +1351,7 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
                 className={`obtrello-board${board.id === activeBoard?.id ? " active" : ""}`}
                 onClick={() => {
                   setActiveBoardId(board.id);
+                  setStage("board");
                   setSidebarOpen(false);
                 }}
               >
@@ -982,8 +1414,32 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
                     ? `Link pessoal de ${workspace.owner?.displayName || ownerName || "assinante"} · qualquer pessoa com este link edita este workspace`
                     : "Arraste cartões entre colunas · clique para editar"}
                 </span>
+
+                <div className="obtrello-view-toggle" role="group" aria-label="Visualização do Obtrello">
+                  <button
+                    type="button"
+                    className={stage === "board" ? "active" : ""}
+                    aria-pressed={stage === "board"}
+                    onClick={() => setStage("board")}
+                  >
+                    <Layers size={12} aria-hidden="true" />
+                    Quadro
+                  </button>
+                  <button
+                    type="button"
+                    className={stage === "graph" ? "active" : ""}
+                    aria-pressed={stage === "graph"}
+                    onClick={() => setStage("graph")}
+                  >
+                    <Network size={12} aria-hidden="true" />
+                    Grafo
+                  </button>
+                </div>
               </div>
 
+              {stage === "graph" ? (
+                <ConnectionGraph workspace={workspace} onOpenCard={openCard} />
+              ) : (
               <div className="obtrello-columns">
                 {activeBoard.columns.map((column) => {
                   const doneInColumn = column.cards.filter((card) => card.done).length;
@@ -1082,8 +1538,14 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
                                 </p>
                               )}
 
-                              {(card.labels?.length > 0 || due) && (
+                              {(card.labels?.length > 0 || due || linkIndex.get(card.id) > 0) && (
                                 <div className="obtrello-card-meta">
+                                  {linkIndex.get(card.id) > 0 && (
+                                    <span className="ob-card-links" title="Conexões neurais">
+                                      <Link2 size={10} aria-hidden="true" />
+                                      {linkIndex.get(card.id)}
+                                    </span>
+                                  )}
                                   {card.labels?.map((label) => (
                                     <span key={label} className="ob-card-label">
                                       <Hash size={10} aria-hidden="true" />
@@ -1192,6 +1654,7 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
                   )}
                 </div>
               </div>
+              )}
             </>
           ) : (
             <div className="obtrello-empty">
@@ -1202,6 +1665,24 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
           )}
         </section>
       </div>
+
+      {aiOpen && (
+        <ObtrelloAiPanel
+          messages={aiMessages}
+          input={aiInput}
+          onInput={setAiInput}
+          onSend={sendAi}
+          onClose={() => setAiOpen(false)}
+          onReset={() => {
+            setAiMessages([AI_INTRO]);
+            setAiError("");
+            setAiNotice("");
+          }}
+          isThinking={aiThinking}
+          error={aiError}
+          notice={aiNotice}
+        />
+      )}
 
       {editor && (
         <CardEditor
@@ -1223,6 +1704,7 @@ function ObtrelloWorkspace({ token, mode, ownerName, onExitLink, onNavigate, onL
 --------------------------------------------------------------------------- */
 export function ObtrelloView({ token, account, authStatus, onNavigate, onRefresh }) {
   const [linkError, setLinkError] = useState("");
+  const [upgradeBusy, setUpgradeBusy] = useState(false);
 
   function exitLinkMode() {
     if (typeof window === "undefined") return;
@@ -1282,12 +1764,25 @@ export function ObtrelloView({ token, account, authStatus, onNavigate, onRefresh
     );
   }
 
+  async function handleUpgrade() {
+    setUpgradeBusy(true);
+    try {
+      await startCheckout();
+    } catch {
+      setUpgradeBusy(false);
+      onNavigate?.("account");
+    }
+  }
+
   return (
     <ObtrelloWorkspace
       mode="account"
       onNavigate={onNavigate}
       onRefresh={onRefresh}
       ownerName={account?.user?.displayName}
+      trial={entitlement?.source === "trial"}
+      onUpgrade={handleUpgrade}
+      upgradeBusy={upgradeBusy}
     />
   );
 }

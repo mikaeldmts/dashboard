@@ -1977,3 +1977,473 @@
     transform: none;
   }
 }
+
+/* ---------- Obtrello: grafo neural, IA e ajustes de menu ---------- */
+.obtrello-sidebar-backdrop {
+  display: none;
+}
+
+.obtrello-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.obtrello-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.71rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.obtrello-view-toggle button:hover {
+  color: var(--text);
+}
+
+.obtrello-view-toggle button.active {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.obtrello-upgrade-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  background: rgba(52, 211, 153, 0.12);
+  color: #a7f3d0;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.obtrello-upgrade-btn:hover {
+  background: rgba(52, 211, 153, 0.2);
+}
+
+.obtrello-upgrade-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.obtrello-graph {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+.obtrello-graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.obtrello-graph-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.obtrello-graph-head strong {
+  color: var(--text);
+}
+
+.obtrello-graph-head svg {
+  color: var(--emerald);
+}
+
+.obtrello-graph-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(52, 211, 153, 0.07), transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(167, 139, 250, 0.06), transparent 55%),
+    rgba(8, 8, 8, 0.72);
+}
+
+.obtrello-graph-canvas svg {
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  display: block;
+}
+
+.ob-graph-edge {
+  stroke: rgba(240, 240, 240, 0.18);
+  stroke-width: 1;
+  transition: stroke 160ms ease, opacity 160ms ease;
+}
+
+.ob-graph-edge.active {
+  stroke: rgba(52, 211, 153, 0.75);
+  stroke-width: 1.6;
+}
+
+.ob-graph-edge.dim {
+  opacity: 0.25;
+}
+
+.ob-graph-node {
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.ob-graph-node circle {
+  fill: rgba(52, 211, 153, 0.16);
+  stroke: rgba(52, 211, 153, 0.62);
+  stroke-width: 1.2;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.ob-graph-node .ob-graph-halo {
+  fill: none;
+  stroke: rgba(52, 211, 153, 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.ob-graph-node text {
+  fill: #a3a3a3;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.ob-graph-node:hover circle,
+.ob-graph-node.active circle {
+  fill: rgba(52, 211, 153, 0.36);
+  stroke: #6ee7b7;
+}
+
+.ob-graph-node:hover text,
+.ob-graph-node.active text {
+  fill: #f0f0f0;
+}
+
+.ob-graph-node.done circle {
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+.ob-graph-node.dim {
+  opacity: 0.28;
+}
+
+.ob-graph-node:focus-visible {
+  outline: none;
+}
+
+.ob-graph-node:focus-visible circle {
+  stroke: #f0f0f0;
+  stroke-width: 2;
+}
+
+.ob-card-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.08);
+  color: #a7f3d0;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+}
+
+/* ---------- IA do Obtrello ---------- */
+.ob-ai-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  width: min(430px, 100vw);
+  border-left: 1px solid var(--line);
+  background: #0a0a0a;
+  box-shadow: -30px 0 80px rgba(0, 0, 0, 0.7);
+}
+
+.ob-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ob-ai-head strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+}
+
+.ob-ai-head-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.ob-ai-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.ob-ai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.ob-ai-msg.user {
+  align-items: flex-end;
+}
+
+.ob-ai-who {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ob-ai-msg.user p {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 11px 11px 3px 11px;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.1);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.ob-ai-msg.assistant .ob-markdown {
+  padding: 10px 12px;
+  border-radius: 3px 11px 11px 11px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.82rem;
+}
+
+.ob-ai-msg.assistant .ob-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.ob-ai-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+
+.ob-ai-notice,
+.ob-ai-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  line-height: 1.4;
+}
+
+.ob-ai-notice {
+  align-self: flex-start;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.08);
+  color: #a7f3d0;
+}
+
+.ob-ai-error {
+  align-self: flex-start;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+}
+
+.ob-ai-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 8px;
+}
+
+.ob-ai-hints button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.ob-ai-hints button:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.ob-ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.ob-ai-form textarea {
+  width: 100%;
+  resize: none;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ob-ai-form textarea:focus {
+  outline: none;
+  border-color: rgba(240, 240, 240, 0.3);
+}
+
+.ob-ai-form .account-primary-btn {
+  align-self: flex-end;
+}
+
+/* ---------- News: acesso discreto ao painel admin ---------- */
+.streaming-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.streaming-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0.7;
+  transition: var(--transition);
+}
+
+.streaming-admin-link:hover {
+  color: var(--text);
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Welcome: criador discreto ---------- */
+.welcome-creator-btn {
+  opacity: 0.82;
+}
+
+.welcome-creator-btn:hover {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .obtrello-view.sidebar-open .obtrello-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 88;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    cursor: default;
+  }
+
+  .obtrello-graph-head small {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .ob-ai-panel {
+    width: 100vw;
+  }
+
+  .obtrello-view-toggle button span {
+    display: none;
+  }
+}
+
+.obtrello-sidebar-top {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .obtrello-sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px 6px;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .obtrello-sidebar-close {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+  }
+}

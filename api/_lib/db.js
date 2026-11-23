@@ -170,8 +170,10 @@ export const SCHEMA_STATEMENTS = [
      source_id uuid NOT NULL REFERENCES obtrello_cards (id) ON DELETE CASCADE,
      target_id uuid NOT NULL REFERENCES obtrello_cards (id) ON DELETE CASCADE,
      user_id text NOT NULL,
+     origin text NOT NULL DEFAULT 'wiki',
      PRIMARY KEY (source_id, target_id)
    )`,
+  `ALTER TABLE obtrello_card_links ADD COLUMN IF NOT EXISTS origin text NOT NULL DEFAULT 'wiki'`,
   `CREATE INDEX IF NOT EXISTS obtrello_links_target_idx ON obtrello_card_links (target_id)`
 ];
 

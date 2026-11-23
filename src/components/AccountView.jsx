@@ -422,6 +422,21 @@ export function AccountView({ account, authStatus, accountError, onRefresh, onNa
 
             {isPremium ? (
               <div className="account-plan-actions">
+                {entitlement.source === "trial" && (
+                  <button
+                    type="button"
+                    className="account-primary-btn"
+                    onClick={handleSubscribe}
+                    disabled={busy === "subscribe" || account.paymentsConfigured === false}
+                  >
+                    {busy === "subscribe" ? (
+                      <Loader2 size={15} className="spin-icon" aria-hidden="true" />
+                    ) : (
+                      <Sparkles size={15} aria-hidden="true" />
+                    )}
+                    Fazer upgrade agora · {price}/mês
+                  </button>
+                )}
                 <button
                   type="button"
                   className="account-secondary-btn"

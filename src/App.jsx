@@ -149,7 +149,6 @@ export function App() {
   if (directToken) {
     return (
       <MotionConfig reducedMotion="user">
-        <Background />
         <ObtrelloView
           token={directToken}
           account={account}
@@ -183,7 +182,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Background />
+      {activeView !== "obtrello" && <Background />}
 
       <AnimatePresence mode="wait">
         {activeView === "welcome" ? (
@@ -259,7 +258,7 @@ export function App() {
                 onSubscribe={handleUpgrade}
               />
             ) : activeView === "streaming" ? (
-              <StreamingView />
+              <StreamingView account={account} />
             ) : activeView === "obtrello" ? (
               <ObtrelloView
                 account={account}

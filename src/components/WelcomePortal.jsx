@@ -425,16 +425,6 @@ export function WelcomePortal({
               </button>
 
               <button
-                id="enter-github-secondary-btn"
-                type="button"
-                className="welcome-secondary-btn"
-                onClick={onEnterGithub}
-              >
-                <UserRound size={14} aria-hidden="true" />
-                <span>Informações do criador</span>
-              </button>
-
-              <button
                 id="enter-account-btn"
                 type="button"
                 className="welcome-secondary-btn"
@@ -442,6 +432,16 @@ export function WelcomePortal({
               >
                 <Sparkles size={14} aria-hidden="true" />
                 <span>{account?.user ? "Minha conta" : "Entrar / criar conta"}</span>
+              </button>
+
+              <button
+                id="enter-github-secondary-btn"
+                type="button"
+                className="welcome-secondary-btn welcome-creator-btn"
+                onClick={onEnterGithub}
+              >
+                <UserRound size={14} aria-hidden="true" />
+                <span>Informações do criador</span>
               </button>
             </div>
           </motion.div>
