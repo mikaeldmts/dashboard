@@ -1,23 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import { AccountView } from "./components/AccountView.jsx";
 import { Background } from "./components/Background.jsx";
 import { ChatWidget } from "./components/ChatWidget.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
-import { ObtrelloView } from "./components/ObtrelloView.jsx";
 import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
 import { StreamingView } from "./components/StreamingView.jsx";
 import { Topbar } from "./components/Topbar.jsx";
 import { WelcomePortal } from "./components/WelcomePortal.jsx";
 import { WorldAnalysisView } from "./components/WorldAnalysisView.jsx";
-import { useAccount } from "./hooks/useAccount.js";
 import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
-import { startCheckout } from "./lib/billing.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 
-const KNOWN_VIEWS = ["welcome", "world", "github", "streaming", "obtrello", "account"];
+const KNOWN_VIEWS = ["welcome", "world", "github", "streaming"];
 
 function resolveInitialView() {
   if (typeof window === "undefined") return "welcome";
@@ -41,12 +37,6 @@ function syncLocation(view) {
 
 export function App() {
   const [activeView, setActiveView] = useState(resolveInitialView);
-  const [directToken] = useState(() => {
-    if (typeof window === "undefined") return null;
-    return new URLSearchParams(window.location.search).get("obtrello");
-  });
-
-  const { account, authStatus, accountError, isPremium, refresh: refreshAccount } = useAccount();
 
   useEffect(() => {
     const onPopState = () => setActiveView(resolveInitialView());
@@ -106,7 +96,11 @@ export function App() {
         ? `${selectedCountry.iso2 || "PAÍS"} · Ao vivo`
         : "Planeta · Online";
 
-  const worldStatusVariant = worldIsBusy ? "updating" : worldError ? "offline" : "online";
+  const worldStatusVariant = worldIsBusy
+    ? "updating"
+    : worldError
+      ? "offline"
+      : "online";
 
   // Minimal world context snapshot passed to Overthinker (World view mode only)
   const worldSnapshot = useMemo(() => {
@@ -134,55 +128,9 @@ export function App() {
     }
   }
 
-  async function handleUpgrade() {
-    if (!account) {
-      handleNavigate("account");
-      return;
-    }
-    try {
-      await startCheckout();
-    } catch {
-      handleNavigate("account");
-    }
-  }
-
-  if (directToken) {
-    return (
-      <MotionConfig reducedMotion="user">
-        <ObtrelloView
-          token={directToken}
-          account={account}
-          authStatus={authStatus}
-          onNavigate={handleNavigate}
-          onRefresh={refreshAccount}
-        />
-      </MotionConfig>
-    );
-  }
-
-  const viewStatusText =
-    activeView === "streaming"
-      ? "News · Online"
-      : activeView === "world"
-        ? worldStatusText
-        : activeView === "obtrello"
-          ? "Obtrello · Sincronizado"
-          : activeView === "account"
-            ? isPremium
-              ? "Plano Premium · Ativo"
-              : "Conta · Conectada"
-            : ghStatusText;
-
-  const viewStatusVariant =
-    activeView === "streaming" || activeView === "obtrello" || activeView === "account"
-      ? "online"
-      : activeView === "world"
-        ? worldStatusVariant
-        : ghStatusVariant;
-
   return (
     <MotionConfig reducedMotion="user">
-      {activeView !== "obtrello" && <Background />}
+      <Background />
 
       <AnimatePresence mode="wait">
         {activeView === "welcome" ? (
@@ -194,13 +142,9 @@ export function App() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             <WelcomePortal
-              account={account}
-              authStatus={authStatus}
               onEnterWorld={() => handleNavigate("world")}
               onEnterGithub={() => handleNavigate("github")}
               onEnterStreaming={() => handleNavigate("streaming")}
-              onEnterObtrello={() => handleNavigate("obtrello")}
-              onEnterAccount={() => handleNavigate("account")}
             />
           </motion.div>
         ) : (
@@ -214,32 +158,20 @@ export function App() {
             <Topbar
               activeView={activeView}
               onSelectView={handleNavigate}
-              account={account}
-              authStatus={authStatus}
-              onAccount={() => handleNavigate("account")}
-              statusText={viewStatusText}
-              statusVariant={viewStatusVariant}
-              isLoading={
-                activeView === "streaming" || activeView === "obtrello" || activeView === "account"
-                  ? false
+              statusText={
+                activeView === "streaming"
+                  ? "Biblioteca · Online"
                   : activeView === "world"
-                    ? worldIsBusy
-                    : ghIsLoading
+                    ? worldStatusText
+                    : ghStatusText
               }
-              isRateLimited={
-                activeView === "world" ||
-                activeView === "streaming" ||
-                activeView === "obtrello" ||
-                activeView === "account"
-                  ? false
-                  : ghIsRateLimited
+              statusVariant={
+                activeView === "streaming" ? "online" : activeView === "world" ? worldStatusVariant : ghStatusVariant
               }
+              isLoading={activeView === "streaming" ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
+              isRateLimited={activeView === "world" || activeView === "streaming" ? false : ghIsRateLimited}
               onRefresh={
-                activeView === "streaming" || activeView === "obtrello" || activeView === "account"
-                  ? undefined
-                  : activeView === "world"
-                    ? refreshWorld
-                    : refreshGithub
+                activeView === "streaming" ? undefined : activeView === "world" ? refreshWorld : refreshGithub
               }
             />
 
@@ -254,26 +186,9 @@ export function App() {
                 error={worldError}
                 onSelectCountry={selectCountry}
                 onClearCountry={clearCountry}
-                isPremium={isPremium}
-                onSubscribe={handleUpgrade}
               />
             ) : activeView === "streaming" ? (
-              <StreamingView account={account} />
-            ) : activeView === "obtrello" ? (
-              <ObtrelloView
-                account={account}
-                authStatus={authStatus}
-                onNavigate={handleNavigate}
-                onRefresh={refreshAccount}
-              />
-            ) : activeView === "account" ? (
-              <AccountView
-                account={account}
-                authStatus={authStatus}
-                accountError={accountError}
-                onRefresh={refreshAccount}
-                onNavigate={handleNavigate}
-              />
+              <StreamingView />
             ) : (
               <GitHubDashboardView
                 profile={profile}
@@ -309,7 +224,7 @@ export function App() {
         />
       )}
 
-      {activeView !== "account" && <ChatWidget />}
+      <ChatWidget />
     </MotionConfig>
   );
 }

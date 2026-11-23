@@ -1,6 +1,6 @@
 import { handleUpload } from "@vercel/blob/client";
-import { requireAdmin } from "../_lib/auth.js";
-import { dbQuery, newId, toIso } from "../_lib/db.js";
+import { requireAdmin } from "./_lib/auth.js";
+import { dbQuery, newId, toIso } from "./_lib/db.js";
 import {
   cleanText,
   getSearchParams,
@@ -9,7 +9,7 @@ import {
   readJsonBody,
   sendError,
   sendJson
-} from "../_lib/http.js";
+} from "./_lib/http.js";
 import {
   ALLOWED_UPLOAD_MIME_TYPES,
   IMAGE_MIME_TYPES,
@@ -19,7 +19,7 @@ import {
   slugify,
   stripHtml,
   UPLOAD_LIMITS
-} from "../../src/lib/streaming.js";
+} from "../src/lib/streaming.js";
 
 const POST_COLUMNS =
   "id, slug, titulo, subtitulo, tipo, categoria_id, descricao, capa_url, video_url, embed_url, provider, media_url, media_pathname, media_bytes, conteudo_html, status, publicado_em, criado_em, atualizado_em";

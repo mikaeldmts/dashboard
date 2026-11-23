@@ -9,7 +9,6 @@ import {
   Layers,
   Play,
   Search,
-  ShieldCheck,
   Upload,
   Video
 } from "lucide-react";
@@ -205,7 +204,7 @@ function PostDetail({ slug, onBack }) {
     <div className="streaming-detail">
       <button type="button" className="streaming-back" onClick={onBack}>
         <ArrowLeft size={15} aria-hidden="true" />
-        Voltar para News
+        Voltar para My Streaming
       </button>
 
       {isLoading && <div className="streaming-detail-skeleton" aria-hidden="true" />}
@@ -272,7 +271,7 @@ function PostDetail({ slug, onBack }) {
           )}
 
           <p className="streaming-detail-foot">
-            Publicado em {formatDate(post.publishedAt)} · News
+            Publicado em {formatDate(post.publishedAt)} · My Streaming
           </p>
         </article>
       )}
@@ -280,7 +279,7 @@ function PostDetail({ slug, onBack }) {
   );
 }
 
-export function StreamingView({ account }) {
+export function StreamingView() {
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -370,11 +369,11 @@ export function StreamingView({ account }) {
     <main className="streaming-view">
       <div className="streaming-shell">
         <header className="streaming-hero">
-          <span className="streaming-kicker">NEWS // BOLETINS E BIBLIOTECA</span>
-          <h1>Notícias, análises e materiais em um só lugar</h1>
+          <span className="streaming-kicker">MY STREAMING // BIBLIOTECA PESSOAL</span>
+          <h1>Conteúdos, aulas e materiais em um só lugar</h1>
           <p>
-            Boletins, vídeos, aulas e textos que publico ou seleciono — curadoria própria sobre
-            tecnologia, dados, geopolítica e engenharia, aberta para todos os visitantes.
+            Vídeos, aulas e textos que publico ou seleciono. Curadoria própria sobre tecnologia,
+            dados, geopolítica e engenharia — organizada por categoria e sempre atualizada.
           </p>
           <div className="streaming-hero-stats" aria-hidden={isLoading}>
             <span>
@@ -483,13 +482,8 @@ export function StreamingView({ account }) {
         )}
 
         <footer className="streaming-foot">
-          <span>News · boletins e biblioteca de conteúdos</span>
-          {account?.isAdmin && (
-            <a className="streaming-admin-link" href="admin-chat.html">
-              <ShieldCheck size={12} aria-hidden="true" />
-              Painel administrativo
-            </a>
-          )}
+          <span>My Streaming · biblioteca pessoal de conteúdos</span>
+          <a href="login.html">Área administrativa</a>
         </footer>
       </div>
     </main>

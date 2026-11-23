@@ -9,7 +9,7 @@ export function Footer() {
       transition={{ duration: 0.45, delay: 0.35 }}
     >
       <div className="site-footer-inner">
-        <span>Datazeromi · perfil público do criador · sincronizado via GitHub REST API</span>
+        <span>GitHub Realtime Dashboard · Sincronizado via GitHub REST API</span>
       </div>
     </motion.footer>
   );

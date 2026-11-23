@@ -20,7 +20,7 @@ export function HeroCard({ profile, variants }) {
         <div>
           <p className="kicker">
             <Radio size={13} aria-hidden="true" />
-            Creator Intelligence Panel
+            GitHub Intelligence Panel
           </p>
           <h1 id="title">{titleText}</h1>
           <p className="hero-text">

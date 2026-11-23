@@ -1,4 +1,4 @@
-import { dbQuery, newId, toIso } from "../_lib/db.js";
+import { dbQuery, newId, toIso } from "./_lib/db.js";
 import {
   cleanText,
   getClientIp,
@@ -9,7 +9,7 @@ import {
   readJsonBody,
   sendError,
   sendJson
-} from "../_lib/http.js";
+} from "./_lib/http.js";
 
 function buildChatId(name, nowMs = Date.now()) {
   const cleanName = String(name || "")

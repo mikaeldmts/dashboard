@@ -1,49 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowRight,
-  Compass,
-  Cpu,
-  Globe2,
-  LayoutGrid,
-  Newspaper,
-  Play,
-  PlaySquare,
-  Radio,
-  ShieldAlert,
-  Sparkles,
-  UserRound,
-  Users
-} from "lucide-react";
+import { ArrowRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
-import { useSiteStats } from "../hooks/useSiteStats.js";
 
 const GREETINGS = [
-  { lang: "PT-BR", word: "Bem-vindo ao Datazeromi", note: "Dados, notícias e geopolítica em tempo real" },
-  { lang: "EN", word: "Welcome to Datazeromi", note: "Real-time planetary intelligence" },
-  { lang: "FR", word: "Bienvenue sur Datazeromi", note: "Analyse mondiale en temps réel" },
-  { lang: "ZH", word: "欢迎来到 Datazeromi", note: "实时地缘与科技态势感知" },
-  { lang: "HE", word: "ברוכים הבאים ל-Datazeromi", note: "ניתוח עולמי בזמן אמת" }
+  { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
+  { lang: "EN", word: "Welcome to the Observatory", note: "Real-time planetary intelligence" },
+  { lang: "FR", word: "Bienvenue à l'Observatoire", note: "Analyse mondiale en temps réel" },
+  { lang: "ZH", word: "欢迎来到全球实时观测站", note: "实时地缘与科技态势感知" },
+  { lang: "HE", word: "ברוכים הבאים למצפה העולמי", note: "ניתוח עולמי בזמן אמת" }
 ];
 
 function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-export function WelcomePortal({
-  onEnterWorld,
-  onEnterGithub,
-  onEnterStreaming,
-  onEnterObtrello,
-  onEnterAccount,
-  account
-}) {
+export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming }) {
   const canvasRef = useRef(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [featured, setFeatured] = useState(null);
   const [isPlayingFeatured, setIsPlayingFeatured] = useState(false);
-  const stats = useSiteStats();
 
   // Prévia do último vídeo publicado no My Streaming.
   useEffect(() => {
@@ -235,9 +212,9 @@ export function WelcomePortal({
       <div className="welcome-shell">
         <header className="welcome-rail">
           <div className="welcome-rail-brand">
-            <span className="welcome-rail-code">DATAZEROMI // DATA OPERATIONS SUITE</span>
+            <span className="welcome-rail-code">OBSERVATÓRIO // COMMAND SUITE</span>
             <span className="welcome-rail-sep" aria-hidden="true">/</span>
-            <span className="welcome-rail-sub">WORLD INTEL · NEWS · OBTRELLO</span>
+            <span className="welcome-rail-sub">WORLD INTEL &amp; SOFTWARE TELEMETRY</span>
           </div>
           <div className="welcome-rail-clock" aria-live="off">
             <Radio size={13} aria-hidden="true" />
@@ -285,40 +262,16 @@ export function WelcomePortal({
             </div>
 
             <h1 className="welcome-headline">
-              O conjunto de ferramentas para administrar seus dados e o mundo
+              Bem vindo ao meu observatório
             </h1>
 
             <span className="welcome-user-handle">datazeromi</span>
-
-            <p className="welcome-saas-note">
-              World Analysis para tendências e conflitos globais, News liberado para todos,
-              Obtrello para organizar ideias com notas conectadas e kanban — e o Overthinker de IA
-              em cada análise. Assine e desbloqueie as ferramentas completas.
-            </p>
-
-            <div className="welcome-live-stats" aria-live="polite">
-              <span className="welcome-live-stat">
-                <Users size={12} aria-hidden="true" />
-                <strong>{stats ? stats.users.toLocaleString("pt-BR") : "—"}</strong>
-                usuários cadastrados
-              </span>
-              <span className="welcome-live-stat online">
-                <Radio size={12} aria-hidden="true" />
-                <strong>{stats ? stats.online : "—"}</strong>
-                online agora
-              </span>
-              <span className="welcome-live-stat">
-                <Sparkles size={12} aria-hidden="true" />
-                <strong>{stats ? stats.subscribers : "—"}</strong>
-                assinantes
-              </span>
-            </div>
 
             {featured && (
               <div className="welcome-featured">
                 <div className="welcome-featured-head">
                   <span>Último vídeo publicado</span>
-                  <span>{featured.category?.name || "News"}</span>
+                  <span>{featured.category?.name || "My Streaming"}</span>
                 </div>
 
                 <div className="welcome-featured-media">
@@ -373,7 +326,7 @@ export function WelcomePortal({
                   className="welcome-featured-link"
                   onClick={onEnterStreaming}
                 >
-                  Abrir News
+                  Explorar My Streaming
                   <ArrowRight size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -400,18 +353,17 @@ export function WelcomePortal({
                 whileTap={{ scale: 0.98 }}
               >
                 <Globe2 size={18} aria-hidden="true" />
-                <span>Abrir World Analysis</span>
+                <span>Entrar no Dashboard</span>
                 <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
               </motion.button>
 
               <button
-                id="enter-obtrello-btn"
+                id="enter-github-secondary-btn"
                 type="button"
                 className="welcome-secondary-btn"
-                onClick={onEnterObtrello}
+                onClick={onEnterGithub}
               >
-                <LayoutGrid size={14} aria-hidden="true" />
-                <span>Obtrello</span>
+                <span>Ver GitHub Dashboard</span>
               </button>
 
               <button
@@ -420,28 +372,8 @@ export function WelcomePortal({
                 className="welcome-secondary-btn"
                 onClick={onEnterStreaming}
               >
-                <Newspaper size={14} aria-hidden="true" />
-                <span>News</span>
-              </button>
-
-              <button
-                id="enter-account-btn"
-                type="button"
-                className="welcome-secondary-btn"
-                onClick={onEnterAccount}
-              >
-                <Sparkles size={14} aria-hidden="true" />
-                <span>{account?.user ? "Minha conta" : "Entrar / criar conta"}</span>
-              </button>
-
-              <button
-                id="enter-github-secondary-btn"
-                type="button"
-                className="welcome-secondary-btn welcome-creator-btn"
-                onClick={onEnterGithub}
-              >
-                <UserRound size={14} aria-hidden="true" />
-                <span>Informações do criador</span>
+                <PlaySquare size={14} aria-hidden="true" />
+                <span>My Streaming</span>
               </button>
             </div>
           </motion.div>
@@ -455,7 +387,7 @@ export function WelcomePortal({
           >
             <div className="welcome-spec-header">
               <span>MÓDULOS DA SUITE</span>
-              <strong>04 AMBIENTES · 1 IA</strong>
+              <strong>02 AMBIENTES · 1 IA</strong>
             </div>
 
             <div className="welcome-spec-list">
@@ -464,60 +396,40 @@ export function WelcomePortal({
                   <Compass size={17} aria-hidden="true" />
                 </div>
                 <div>
-                  <h2>World Analysis</h2>
+                  <h2>Realtime World Analysis</h2>
                   <p>
-                    Globo 3D com 177 países, conflitos e notícias ao vivo, sensores sísmicos,
-                    NASA EONET e macroeconomia. Em breve, uma atualização focada em previsão de
-                    tendências futuras.
+                    Globo 3D com 177 países clicáveis, feeds de notícias ao vivo, sensores
+                    sísmicos da USGS, dados da NASA EONET e séries macroeconômicas do Banco
+                    Mundial em tempo real.
                   </p>
                 </div>
               </div>
 
               <div className="welcome-spec-item">
                 <div className="welcome-spec-icon">
-                  <LayoutGrid size={17} aria-hidden="true" />
+                  <Cpu size={17} aria-hidden="true" />
                 </div>
                 <div>
-                  <h2>Obtrello</h2>
+                  <h2>GitHub Dashboard + Overthinker</h2>
                   <p>
-                    Notas conectadas em Markdown no estilo Obsidian + quadros kanban no estilo
-                    Trello. Inclui link pessoal para abrir seu workspace em um toque, sem login.
+                    Perfil profissional completo com métricas de código, linguagens, idiomas e
+                    assistente de IA dedicado a responder tudo sobre a minha trajetória técnica.
                   </p>
                 </div>
               </div>
 
               <div className="welcome-spec-item">
                 <div className="welcome-spec-icon">
-                  <Newspaper size={17} aria-hidden="true" />
+                  <ShieldAlert size={17} aria-hidden="true" />
                 </div>
                 <div>
-                  <h2>News</h2>
+                  <h2>Previsões Estratégicas com IA</h2>
                   <p>
-                    Boletins, vídeos e textos sobre tecnologia, dados e geopolítica — abertos para
-                    todos os visitantes, sempre atualizados.
+                    Motor Groq AI gerando sínteses executivas, probabilidades e gatilhos de
+                    risco para curto e médio prazo com base em dados ao vivo.
                   </p>
                 </div>
               </div>
-
-              <div className="welcome-spec-item">
-                <div className="welcome-spec-icon">
-                  <UserRound size={17} aria-hidden="true" />
-                </div>
-                <div>
-                  <h2>Informações do criador + Overthinker</h2>
-                  <p>
-                    Perfil profissional completo com métricas de código, linguagens e um
-                    assistente de IA para responder sobre a trajetória por trás do Datazeromi.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="welcome-spec-note">
-              <ShieldAlert size={13} aria-hidden="true" />
-              <span>
-                World Analysis 2.0 em desenvolvimento: previsão de tendências e cenários futuros.
-              </span>
             </div>
           </motion.aside>
         </div>
