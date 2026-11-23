@@ -1,5 +1,5 @@
-import { requireUser } from "./_lib/auth.js";
-import { dbQuery, newId, toIso } from "./_lib/db.js";
+import { requireUser } from "../_lib/auth.js";
+import { dbQuery, newId, toIso } from "../_lib/db.js";
 import {
   cleanText,
   getClientIp,
@@ -10,14 +10,14 @@ import {
   readJsonBody,
   sendError,
   sendJson
-} from "./_lib/http.js";
+} from "../_lib/http.js";
 import {
   computeEntitlement,
   ensureStarterBoard,
   ensureUserRecord,
   hashToken,
   loadSubscription
-} from "./_lib/users.js";
+} from "../_lib/users.js";
 
 const WIKI_LINK_RE = /\[\[([^[\]\n]{1,120})\]\]/g;
 const COLUMN_COLORS = new Set(["slate", "emerald", "amber", "sky", "rose", "violet"]);

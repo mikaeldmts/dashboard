@@ -1,8 +1,8 @@
-import { requireUser } from "./_lib/auth.js";
-import { dbQuery } from "./_lib/db.js";
-import { appOrigin, cancelPreapproval, fetchPreapproval, hasMpConfig, mapPreapprovalStatus } from "./_lib/mp.js";
-import { getSearchParams, methodNotAllowed, noStore, publicCache, readJsonBody, sendError, sendJson } from "./_lib/http.js";
-import { getSettings } from "./_lib/settings.js";
+import { requireUser } from "../_lib/auth.js";
+import { dbQuery } from "../_lib/db.js";
+import { appOrigin, cancelPreapproval, fetchPreapproval, hasMpConfig, mapPreapprovalStatus } from "../_lib/mp.js";
+import { getSearchParams, methodNotAllowed, noStore, publicCache, readJsonBody, sendError, sendJson } from "../_lib/http.js";
+import { getSettings } from "../_lib/settings.js";
 import {
   computeEntitlement,
   ensureUserRecord,
@@ -11,7 +11,7 @@ import {
   loadSubscription,
   serializeSubscription,
   serializeUser
-} from "./_lib/users.js";
+} from "../_lib/users.js";
 
 const ONLINE_WINDOW_SECONDS = 90;
 

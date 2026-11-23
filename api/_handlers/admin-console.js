@@ -1,5 +1,5 @@
-import { requireAdmin } from "./_lib/auth.js";
-import { dbQuery, toIso } from "./_lib/db.js";
+import { requireAdmin } from "../_lib/auth.js";
+import { dbQuery, toIso } from "../_lib/db.js";
 import {
   cleanText,
   getSearchParams,
@@ -8,7 +8,7 @@ import {
   readJsonBody,
   sendError,
   sendJson
-} from "./_lib/http.js";
+} from "../_lib/http.js";
 
 const ONLINE_WINDOW_SECONDS = 90;
 

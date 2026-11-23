@@ -5,44 +5,27 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-// Rotas de API servidas pelo Vite em desenvolvimento (mesma assinatura das
-// funções serverless da Vercel em /api).
-const API_ROUTES = {
-  "/api/mp/webhook": "./api/mp/webhook.js",
-  "/api/mp": "./api/mp.js",
-  "/api/account": "./api/account.js",
-  "/api/obtrello": "./api/obtrello.js",
-  "/api/admin-users": "./api/admin-users.js",
-  "/api/overthinker": "./api/overthinker.js",
-  "/api/world-intel": "./api/world-intel.js",
-  "/api/github": "./api/github.js",
-  "/api/streaming": "./api/streaming.js",
-  "/api/media": "./api/media.js",
-  "/api/chat": "./api/chat.js",
-  "/api/admin-streaming": "./api/admin-streaming.js",
-  "/api/admin-console": "./api/admin-console.js"
-};
-
+// Todas as rotas /api são servidas, em produção e no dev local, por uma única
+// função serverless (api/[...route].js) — o plano Hobby da Vercel limita o
+// deployment a 12 funções.
 function localVercelApiPlugin() {
   return {
     name: "local-vercel-api",
     configureServer(server) {
-      for (const [route, modulePath] of Object.entries(API_ROUTES)) {
-        server.middlewares.use(route, async (req, res) => {
-          try {
-            const handlerUrl = pathToFileURL(resolve(__dirname, modulePath)).href;
-            const { default: handler } = await import(handlerUrl);
-            await handler(req, res);
-          } catch (error) {
-            console.error(`[api] falha em ${route}:`, error);
-            if (!res.headersSent) {
-              res.statusCode = 500;
-              res.setHeader("Content-Type", "application/json; charset=utf-8");
-            }
-            res.end(JSON.stringify({ error: "Erro interno na API local." }));
+      server.middlewares.use("/api", async (req, res) => {
+        try {
+          const handlerUrl = pathToFileURL(resolve(__dirname, "./api/[...route].js")).href;
+          const { default: handler } = await import(handlerUrl);
+          await handler(req, res);
+        } catch (error) {
+          console.error(`[api] falha em ${req.url}:`, error);
+          if (!res.headersSent) {
+            res.statusCode = 500;
+            res.setHeader("Content-Type", "application/json; charset=utf-8");
           }
-        });
-      }
+          res.end(JSON.stringify({ error: "Erro interno na API local." }));
+        }
+      });
     }
   };
 }

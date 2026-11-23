@@ -1,19 +1,19 @@
-import { requireUser } from "./_lib/auth.js";
-import { dbQuery, toIso } from "./_lib/db.js";
+import { requireUser } from "../_lib/auth.js";
+import { dbQuery, toIso } from "../_lib/db.js";
 import {
   appOrigin,
   createPreapproval,
   hasMpConfig,
   mapPreapprovalStatus
-} from "./_lib/mp.js";
-import { getSearchParams, methodNotAllowed, noStore, readJsonBody, sendError, sendJson } from "./_lib/http.js";
-import { getSettings } from "./_lib/settings.js";
+} from "../_lib/mp.js";
+import { getSearchParams, methodNotAllowed, noStore, readJsonBody, sendError, sendJson } from "../_lib/http.js";
+import { getSettings } from "../_lib/settings.js";
 import {
   computeEntitlement,
   ensureUserRecord,
   loadSubscription,
   serializeSubscription
-} from "./_lib/users.js";
+} from "../_lib/users.js";
 
 async function getConfig(res) {
   const settings = await getSettings();

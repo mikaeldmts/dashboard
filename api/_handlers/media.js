@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { getSearchParams, methodNotAllowed, sendError } from "./_lib/http.js";
+import { getSearchParams, methodNotAllowed, sendError } from "../_lib/http.js";
 
 // Entrega arquivos do Blob store privado (vídeos e capas do My Streaming).
 // O store é privado: a URL do blob não abre no navegador. Esta rota lê o

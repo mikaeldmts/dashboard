@@ -1,6 +1,6 @@
-import { dbQuery, toIso } from "./_lib/db.js";
-import { getSearchParams, methodNotAllowed, publicCache, sendError, sendJson } from "./_lib/http.js";
-import { POST_TYPE_IDS, toPublicPost } from "../src/lib/streaming.js";
+import { dbQuery, toIso } from "../_lib/db.js";
+import { getSearchParams, methodNotAllowed, publicCache, sendError, sendJson } from "../_lib/http.js";
+import { POST_TYPE_IDS, toPublicPost } from "../../src/lib/streaming.js";
 
 const BASE_SELECT = `
   SELECT p.*, c.nome AS categoria_nome, c.slug AS categoria_slug
