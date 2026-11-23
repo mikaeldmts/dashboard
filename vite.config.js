@@ -8,6 +8,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Rotas de API servidas pelo Vite em desenvolvimento (mesma assinatura das
 // funções serverless da Vercel em /api).
 const API_ROUTES = {
+  "/api/mp/webhook": "./api/mp/webhook.js",
+  "/api/mp": "./api/mp.js",
+  "/api/account": "./api/account.js",
+  "/api/obtrello": "./api/obtrello.js",
+  "/api/admin-users": "./api/admin-users.js",
   "/api/overthinker": "./api/overthinker.js",
   "/api/world-intel": "./api/world-intel.js",
   "/api/github": "./api/github.js",
@@ -60,7 +65,11 @@ const SERVER_ENV_KEYS = [
   "BLOB_STORE_ID",
   "BLOB_WEBHOOK_PUBLIC_KEY",
   "ADMIN_EMAILS",
-  "FIREBASE_PROJECT_ID"
+  "FIREBASE_PROJECT_ID",
+  "MERCADOPAGO_ACCESS_TOKEN",
+  "MERCADOPAGO_WEBHOOK_SECRET",
+  "MERCADOPAGO_PUBLIC_KEY",
+  "APP_URL"
 ];
 
 export default defineConfig(({ mode }) => {
@@ -81,6 +90,7 @@ export default defineConfig(({ mode }) => {
           main: resolve(__dirname, "index.html"),
           login: resolve(__dirname, "login.html"),
           adminChat: resolve(__dirname, "admin-chat.html"),
+          adminUsers: resolve(__dirname, "admin-users.html"),
           adminStreaming: resolve(__dirname, "admin-streaming.html")
         },
         output: {

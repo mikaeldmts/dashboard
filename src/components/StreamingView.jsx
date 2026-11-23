@@ -204,7 +204,7 @@ function PostDetail({ slug, onBack }) {
     <div className="streaming-detail">
       <button type="button" className="streaming-back" onClick={onBack}>
         <ArrowLeft size={15} aria-hidden="true" />
-        Voltar para My Streaming
+        Voltar para News
       </button>
 
       {isLoading && <div className="streaming-detail-skeleton" aria-hidden="true" />}
@@ -271,7 +271,7 @@ function PostDetail({ slug, onBack }) {
           )}
 
           <p className="streaming-detail-foot">
-            Publicado em {formatDate(post.publishedAt)} · My Streaming
+            Publicado em {formatDate(post.publishedAt)} · News
           </p>
         </article>
       )}
@@ -369,11 +369,11 @@ export function StreamingView() {
     <main className="streaming-view">
       <div className="streaming-shell">
         <header className="streaming-hero">
-          <span className="streaming-kicker">MY STREAMING // BIBLIOTECA PESSOAL</span>
-          <h1>Conteúdos, aulas e materiais em um só lugar</h1>
+          <span className="streaming-kicker">NEWS // BOLETINS E BIBLIOTECA</span>
+          <h1>Notícias, análises e materiais em um só lugar</h1>
           <p>
-            Vídeos, aulas e textos que publico ou seleciono. Curadoria própria sobre tecnologia,
-            dados, geopolítica e engenharia — organizada por categoria e sempre atualizada.
+            Boletins, vídeos, aulas e textos que publico ou seleciono — curadoria própria sobre
+            tecnologia, dados, geopolítica e engenharia, aberta para todos os visitantes.
           </p>
           <div className="streaming-hero-stats" aria-hidden={isLoading}>
             <span>
@@ -482,7 +482,7 @@ export function StreamingView() {
         )}
 
         <footer className="streaming-foot">
-          <span>My Streaming · biblioteca pessoal de conteúdos</span>
+          <span>News · boletins e biblioteca de conteúdos</span>
           <a href="login.html">Área administrativa</a>
         </footer>
       </div>

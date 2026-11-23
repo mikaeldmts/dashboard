@@ -22,6 +22,7 @@ import {
   useTypewriter
 } from "./TerminalStream.jsx";
 import { AnalysisNav } from "./AnalysisNav.jsx";
+import { PremiumGate } from "./PremiumGate.jsx";
 import { WorldReport } from "./WorldReport.jsx";
 import { InteractiveGlobe } from "./InteractiveGlobe.jsx";
 import {
@@ -186,7 +187,9 @@ export function WorldAnalysisView({
   isLoadingCountry,
   error,
   onSelectCountry,
-  onClearCountry
+  onClearCountry,
+  isPremium = false,
+  onSubscribe
 }) {
   const [domainFilter, setDomainFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -293,6 +296,10 @@ export function WorldAnalysisView({
             Monitoramento planetário ao vivo de geopolítica, conflitos, mercados, tecnologia,
             sensores sísmicos e previsões por IA.
           </p>
+          <div className="world-future-note">
+            <Sparkles size={12} aria-hidden="true" />
+            <span>World Analysis 2.0 em breve: previsão de tendências e cenários futuros</span>
+          </div>
         </div>
 
         <div className="world-kpi-strip">
@@ -501,7 +508,7 @@ export function WorldAnalysisView({
                     Nenhuma notícia recente nesta categoria específica. Tente alternar o filtro acima.
                   </div>
                 ) : (
-                  filteredArticles.slice(0, 12).map((item, idx) => {
+                  filteredArticles.slice(0, isPremium ? 12 : 5).map((item, idx) => {
                     const badge = DOMAIN_BADGE[item.domain] || DOMAIN_BADGE.society;
                     return (
                       <a
@@ -529,6 +536,19 @@ export function WorldAnalysisView({
                   })
                 )}
               </div>
+
+              {!isPremium && filteredArticles.length > 5 && (
+                <div className="world-premium-strip">
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>
+                    {filteredArticles.length - 5} acontecimentos verificados e o feed completo
+                    estão no plano Premium.
+                  </span>
+                  <button type="button" onClick={onSubscribe}>
+                    Assine para liberar
+                  </button>
+                </div>
+              )}
             </>
           )}
         </aside>
@@ -545,27 +565,39 @@ export function WorldAnalysisView({
       />
 
       {/* Charts & Strategic Predictions Deck */}
-      <section className="world-analytics-grid" aria-label="Gráficos analíticos">
-        <IntelRadarChart
-          dimensions={analysis.card?.dimensions || intel?.dimensions}
+      <PremiumGate
+        isPremium={isPremium}
+        onSubscribe={onSubscribe}
+        label="Assine para liberar as análises avançadas"
+      >
+        <section className="world-analytics-grid" aria-label="Gráficos analíticos">
+          <IntelRadarChart
+            dimensions={analysis.card?.dimensions || intel?.dimensions}
+            scopeLabel={scopeLabel}
+          />
+
+          <TelemetryAnalyticsCard
+            mode={selectedCountry ? "country" : "global"}
+            breakdown={intel?.breakdown || []}
+            quakes={globalData?.quakes || []}
+            macro={countryData?.macro || null}
+            countryName={selectedCountry?.namePt || ""}
+          />
+        </section>
+      </PremiumGate>
+
+      <PremiumGate
+        isPremium={isPremium}
+        onSubscribe={onSubscribe}
+        label="Assine para liberar as previsões estratégicas"
+      >
+        <PredictionsDeck
+          predictions={analysis.card?.predictions || intel?.predictions || []}
           scopeLabel={scopeLabel}
+          aiModel={analysis.card?.aiModel || intel?.aiModel}
+          history={analysis}
         />
-
-        <TelemetryAnalyticsCard
-          mode={selectedCountry ? "country" : "global"}
-          breakdown={intel?.breakdown || []}
-          quakes={globalData?.quakes || []}
-          macro={countryData?.macro || null}
-          countryName={selectedCountry?.namePt || ""}
-        />
-      </section>
-
-      <PredictionsDeck
-        predictions={analysis.card?.predictions || intel?.predictions || []}
-        scopeLabel={scopeLabel}
-        aiModel={analysis.card?.aiModel || intel?.aiModel}
-        history={analysis}
-      />
+      </PremiumGate>
 
       {isExporting && (
         <WorldReport

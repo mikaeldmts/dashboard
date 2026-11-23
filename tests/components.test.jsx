@@ -34,7 +34,7 @@ describe("Dashboard React components", () => {
       />
     );
 
-    expect(screen.getByText("GitHub Intelligence")).toBeInTheDocument();
+    expect(screen.getByText("Informações do criador")).toBeInTheDocument();
     expect(screen.getByText("Online")).toBeInTheDocument();
     const refreshButton = screen.getByRole("button", { name: /Atualizar dados do GitHub/i });
     fireEvent.click(refreshButton);
@@ -106,7 +106,7 @@ describe("Dashboard React components", () => {
     expect(screen.getByText("Mandarim")).toBeInTheDocument();
     expect(screen.getByText("Hebraico")).toBeInTheDocument();
     expect(
-      screen.getByText("GitHub Realtime Dashboard · Sincronizado via GitHub REST API")
+      screen.getByText("Datazeromi · perfil público do criador · sincronizado via GitHub REST API")
     ).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });

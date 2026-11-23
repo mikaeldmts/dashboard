@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin · Usuários e assinaturas</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e5e5e5' stroke-opacity='0.35' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23e5e5e5' stroke-width='6' stroke-dasharray='64 36' transform='rotate(-90 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2334d399'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <link rel="stylesheet" href="assets/css/admin-users.css" />
+  </head>
+  <body>
+    <header class="admin-topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-kicker">Admin Console</span>
+          <span class="brand-title">Usuários &amp; Assinaturas</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav" aria-label="Seções do painel">
+        <a href="admin-chat.html">Chats</a>
+        <a href="admin-users.html" class="active" aria-current="page">Usuários</a>
+        <a href="admin-streaming.html">News</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="user-chip">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="user-email">Carregando...</span>
+        </div>
+        <button class="btn-ghost" id="logout-btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <div id="global-alert" class="admin-alert hidden" role="alert"></div>
+
+    <section class="metrics-grid" aria-label="Métricas de assinatura">
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Usuários</span>
+        </div>
+        <p class="metric-value" id="metric-users">—</p>
+        <p class="metric-note" id="metric-users-note">contas criadas</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Assinantes ativos</span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <p class="metric-value" id="metric-premium">—</p>
+        <p class="metric-note" id="metric-premium-note">planos ativos agora</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Receita mensal</span>
+        </div>
+        <p class="metric-value" id="metric-mrr">—</p>
+        <p class="metric-note">soma das assinaturas ativas</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Online agora</span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <p class="metric-value" id="metric-online">—</p>
+        <p class="metric-note">últimos 90 segundos</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Em teste grátis</span>
+        </div>
+        <p class="metric-value" id="metric-trials">—</p>
+        <p class="metric-note">trial ativo</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Novos (7 dias)</span>
+        </div>
+        <p class="metric-value" id="metric-new">—</p>
+        <p class="metric-note">cadastros recentes</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Quadros Obtrello</span>
+        </div>
+        <p class="metric-value" id="metric-boards">—</p>
+        <p class="metric-note" id="metric-boards-note">—</p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Suspensos</span>
+        </div>
+        <p class="metric-value" id="metric-suspended">—</p>
+        <p class="metric-note">contas bloqueadas</p>
+      </article>
+    </section>
+
+    <div class="admin-users-layout">
+      <section class="panel settings-panel" aria-labelledby="settings-title">
+        <div class="panel-head">
+          <h2 id="settings-title">Configurações comerciais</h2>
+        </div>
+
+        <form id="settings-form" class="settings-form">
+          <label class="settings-field">
+            <span>Valor mensal (R$)</span>
+            <input id="price-input" type="number" min="1" max="1000" step="0.01" required />
+            <small>Usado nas próximas assinaturas criadas no Mercado Pago.</small>
+          </label>
+
+          <label class="settings-toggle">
+            <input id="trial-enabled" type="checkbox" />
+            <span>
+              <strong>Liberar teste grátis no cadastro</strong>
+              <small>Desative para novas contas entrarem sem acesso.</small>
+            </span>
+          </label>
+
+          <label class="settings-field">
+            <span>Dias de teste grátis</span>
+            <input id="trial-days" type="number" min="0" max="365" step="1" />
+          </label>
+
+          <div class="settings-hint">
+            <strong>Webhook do Mercado Pago</strong>
+            <code id="webhook-url">https://datazeromi.vercel.app/api/mp/webhook</code>
+            <button type="button" id="copy-webhook" class="btn-ghost">Copiar URL</button>
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn-primary" id="save-settings">Salvar configurações</button>
+            <span id="settings-status" class="settings-status" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel users-panel" aria-labelledby="users-title">
+        <div class="panel-head">
+          <h2 id="users-title">Contas cadastradas</h2>
+          <div class="users-tools">
+            <input
+              id="users-search"
+              type="search"
+              placeholder="Buscar por e-mail ou nome"
+              aria-label="Buscar usuários"
+            />
+            <button class="icon-btn" id="refresh-users" type="button" title="Atualizar" aria-label="Atualizar usuários">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-3-6.7" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Conta</th>
+                <th>Plano</th>
+                <th>Criado</th>
+                <th>Último acesso</th>
+                <th class="col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="users-body">
+              <tr>
+                <td colspan="5" class="users-empty">Carregando usuários...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="assets/js/admin-users.js"></script>
+  </body>
+</html>

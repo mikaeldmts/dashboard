@@ -1,34 +1,54 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Compass, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+import {
+  Check,
+  Compass,
+  Globe2,
+  LayoutGrid,
+  Lock,
+  Newspaper,
+  Sparkles,
+  Terminal,
+  UserRound,
+  X
+} from "lucide-react";
 
 const MENU_ITEMS = [
   {
     id: "world",
-    title: "Realtime World Analysis",
-    badge: "PRINCIPAL",
-    subtitle: "Globo 3D interativo, acontecimentos globais ao vivo, gráficos e previsões IA",
+    title: "World Analysis",
+    badge: "ANÁLISE",
+    subtitle: "Globo 3D, conflitos ao vivo, indicadores e previsões com IA",
     Icon: Globe2
   },
   {
-    id: "github",
-    title: "GitHub Dashboard",
-    badge: "ENGENHARIA",
-    subtitle: "Telemetria de perfil, distribuição de linguagens, idiomas e proficiência",
-    Icon: Terminal
+    id: "obtrello",
+    title: "Obtrello",
+    badge: "ASSINANTES",
+    subtitle: "Notas conectadas em Markdown + kanban, com link pessoal de acesso",
+    Icon: LayoutGrid,
+    premium: true
   },
   {
     id: "streaming",
-    title: "My Streaming",
+    title: "News",
     badge: "CONTEÚDO",
-    subtitle: "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
-    Icon: PlaySquare
+    subtitle: "Boletins, vídeos, aulas e textos publicados e curados por mim",
+    Icon: Newspaper
+  },
+  {
+    id: "github",
+    title: "Informações do criador",
+    badge: "PERFIL",
+    subtitle: "Trajetória, telemetria de código, linguagens e Overthinker",
+    Icon: Terminal
   }
 ];
 
-export function HamburgerMenu({ activeView, onSelectView }) {
+export function HamburgerMenu({ activeView, onSelectView, account }) {
   const [isOpen, setIsOpen] = useState(false);
+  const isPremium = Boolean(account?.entitlement?.active);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -88,8 +108,8 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                 >
                   <div className="nav-drawer-header">
                     <div>
-                      <span className="nav-drawer-kicker">NAVEGAÇÃO DO SISTEMA</span>
-                      <strong className="nav-drawer-title">Mikael · Intelligence Suite</strong>
+                      <span className="nav-drawer-kicker">DATAZEROMI · SUITE</span>
+                      <strong className="nav-drawer-title">Datazeromi</strong>
                     </div>
                     <button
                       type="button"
@@ -101,8 +121,8 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                     </button>
                   </div>
 
-                  <nav className="nav-drawer-list" aria-label="Ambientes do dashboard">
-                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon }) => {
+                  <nav className="nav-drawer-list" aria-label="Ambientes da plataforma">
+                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon, premium }) => {
                       const isActive = activeView === id;
                       return (
                         <button
@@ -119,7 +139,10 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                           <div className="nav-drawer-item-body">
                             <div className="nav-drawer-item-top">
                               <strong>{title}</strong>
-                              <span className="nav-drawer-badge">{badge}</span>
+                              <span className={`nav-drawer-badge${premium ? " premium" : ""}`}>
+                                {premium && !isPremium && <Lock size={10} aria-hidden="true" />}
+                                {badge}
+                              </span>
                             </div>
                             <p>{subtitle}</p>
                           </div>
@@ -131,6 +154,31 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                         </button>
                       );
                     })}
+
+                    <button
+                      id="nav-option-account"
+                      type="button"
+                      className={`nav-drawer-item ${activeView === "account" ? "active" : ""}`}
+                      onClick={() => handlePick("account")}
+                      aria-current={activeView === "account" ? "page" : undefined}
+                    >
+                      <div className="nav-drawer-item-icon">
+                        {account?.user ? <UserRound size={19} aria-hidden="true" /> : <Sparkles size={19} aria-hidden="true" />}
+                      </div>
+                      <div className="nav-drawer-item-body">
+                        <div className="nav-drawer-item-top">
+                          <strong>{account?.user ? "Minha conta" : "Entrar / criar conta"}</strong>
+                          <span className="nav-drawer-badge">
+                            {isPremium ? "PREMIUM" : "CONTA"}
+                          </span>
+                        </div>
+                        <p>
+                          {isPremium
+                            ? "Assinatura ativa, link do Obtrello e dados do plano"
+                            : "Assine para liberar o Obtrello e as análises avançadas"}
+                        </p>
+                      </div>
+                    </button>
                   </nav>
 
                   <div className="nav-drawer-footer">
@@ -145,7 +193,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                     </button>
                     <div className="nav-drawer-footnote">
                       <Sparkles size={12} aria-hidden="true" />
-                      <span>Dados globais &amp; IA sincronizados em tempo real</span>
+                      <span>Dados globais, notícias e IA sincronizados em tempo real</span>
                     </div>
                   </div>
                 </motion.aside>

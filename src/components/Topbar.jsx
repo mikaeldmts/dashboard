@@ -1,19 +1,46 @@
 import { motion } from "framer-motion";
-import { Globe2, PlaySquare, RefreshCw } from "lucide-react";
+import {
+  Globe2,
+  LayoutGrid,
+  LogIn,
+  Newspaper,
+  RefreshCw,
+  UserRound
+} from "lucide-react";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 
-function GitHubMark() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
-    </svg>
-  );
+const VIEW_META = {
+  world: {
+    kicker: "Planetary Observatory",
+    title: "World Analysis",
+    Icon: Globe2
+  },
+  github: {
+    kicker: "Creator Profile",
+    title: "Informações do criador",
+    Icon: UserRound
+  },
+  streaming: {
+    kicker: "Newsroom",
+    title: "News",
+    Icon: Newspaper
+  },
+  obtrello: {
+    kicker: "Second Brain",
+    title: "Obtrello",
+    Icon: LayoutGrid
+  },
+  account: {
+    kicker: "Subscription",
+    title: "Minha conta",
+    Icon: UserRound
+  }
+};
+
+function accountLabel(account) {
+  if (!account) return "Entrar";
+  const name = account.user?.displayName || account.user?.email || "Minha conta";
+  return name.split("@")[0].split(" ")[0].slice(0, 18);
 }
 
 export function Topbar({
@@ -23,12 +50,18 @@ export function Topbar({
   statusVariant = "connecting",
   isLoading = false,
   isRateLimited = false,
-  onRefresh
+  onRefresh,
+  account = null,
+  authStatus = "loading",
+  onAccount
 }) {
   const isWorld = activeView === "world";
   const isStreaming = activeView === "streaming";
   const isHealthy = statusVariant === "online" || statusVariant === "cache";
   const isBusy = isLoading || statusVariant === "updating" || statusVariant === "connecting";
+  const meta = VIEW_META[activeView] || VIEW_META.github;
+  const ViewIcon = meta.Icon;
+  const isPremium = Boolean(account?.entitlement?.active);
 
   const refreshLabel = isRateLimited
     ? "Atualização bloqueada temporariamente por rate limit da API"
@@ -40,7 +73,6 @@ export function Topbar({
         ? "Atualizar inteligência global em tempo real"
         : "Atualizar dados do GitHub";
 
-
   return (
     <motion.header
       className="topbar"
@@ -51,7 +83,7 @@ export function Topbar({
       <div className={`topbar-inner ${isWorld ? "topbar-inner-wide" : ""}`}>
         <div className="brand">
           {typeof onSelectView === "function" && (
-            <HamburgerMenu activeView={activeView} onSelectView={onSelectView} />
+            <HamburgerMenu activeView={activeView} onSelectView={onSelectView} account={account} />
           )}
 
           <motion.div
@@ -59,21 +91,11 @@ export function Topbar({
             whileHover={{ scale: 1.06, rotate: 4 }}
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
           >
-            {isWorld ? (
-              <Globe2 size={18} aria-hidden="true" />
-            ) : isStreaming ? (
-              <PlaySquare size={18} aria-hidden="true" />
-            ) : (
-              <GitHubMark />
-            )}
+            <ViewIcon size={18} aria-hidden="true" />
           </motion.div>
           <div className="brand-meta">
-            <span className="brand-kicker">
-              {isWorld ? "Planetary Observatory" : isStreaming ? "Personal Library" : "Realtime Dashboard"}
-            </span>
-            <span className="brand-title">
-              {isWorld ? "Realtime World Analysis" : isStreaming ? "My Streaming" : "GitHub Intelligence"}
-            </span>
+            <span className="brand-kicker">{meta.kicker}</span>
+            <span className="brand-title">{meta.title}</span>
           </div>
         </div>
 
@@ -122,6 +144,28 @@ export function Topbar({
               </motion.span>
             </motion.button>
           )}
+
+          <button
+            type="button"
+            className={`account-chip${isPremium ? " is-premium" : ""}`}
+            onClick={onAccount}
+            title={account?.user?.email || "Entrar na sua conta"}
+          >
+            {authStatus === "signedOut" || !account ? (
+              <>
+                <LogIn size={13} aria-hidden="true" />
+                <span>Entrar</span>
+              </>
+            ) : (
+              <>
+                <span className="account-chip-avatar" aria-hidden="true">
+                  {accountLabel(account).slice(0, 1).toUpperCase()}
+                </span>
+                <span>{accountLabel(account)}</span>
+                {isPremium && <i className="account-chip-dot" aria-label="Premium ativo" />}
+              </>
+            )}
+          </button>
         </div>
       </div>
     </motion.header>
