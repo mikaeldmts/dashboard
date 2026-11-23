@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { dbQuery, toIso } from "./db.js";
+import { dbQuery, newId, toIso } from "./db.js";
 import { getSettings } from "./settings.js";
 
 const ACTIVE_SUB_STATUSES = ["authorized", "active", "manual"];
@@ -135,10 +135,10 @@ export async function ensureStarterBoard(userId) {
   if (existing.length) return;
 
   const boardRows = await dbQuery(
-    `INSERT INTO obtrello_boards (user_id, title, emoji, position)
-     VALUES ($1, $2, $3, 0)
+    `INSERT INTO obtrello_boards (id, user_id, title, emoji, position)
+     VALUES ($1, $2, $3, $4, 0)
      RETURNING id`,
-    [userId, "Meu Obtrello", "🧠"]
+    [newId(), userId, "Meu Obtrello", "🧠"]
   );
   const boardId = boardRows[0].id;
 
@@ -151,9 +151,9 @@ export async function ensureStarterBoard(userId) {
   for (let index = 0; index < starterColumns.length; index += 1) {
     const column = starterColumns[index];
     await dbQuery(
-      `INSERT INTO obtrello_columns (board_id, user_id, title, color, position)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [boardId, userId, column.title, column.color, index]
+      `INSERT INTO obtrello_columns (id, board_id, user_id, title, color, position)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [newId(), boardId, userId, column.title, column.color, index]
     );
   }
 }

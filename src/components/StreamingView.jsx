@@ -483,7 +483,6 @@ export function StreamingView() {
 
         <footer className="streaming-foot">
           <span>News · boletins e biblioteca de conteúdos</span>
-          <a href="login.html">Área administrativa</a>
         </footer>
       </div>
     </main>

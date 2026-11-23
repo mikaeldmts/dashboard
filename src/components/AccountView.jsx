@@ -486,10 +486,12 @@ export function AccountView({ account, authStatus, accountError, onRefresh, onNa
             <button type="button" className="account-ghost-btn" onClick={() => onRefresh?.()}>
               Atualizar dados
             </button>
-            <a className="account-ghost-btn" href="admin-chat.html">
-              <ExternalLink size={13} aria-hidden="true" />
-              Painel administrativo
-            </a>
+            {account?.isAdmin && (
+              <a className="account-ghost-btn" href="admin-chat.html">
+                <ExternalLink size={13} aria-hidden="true" />
+                Painel administrativo
+              </a>
+            )}
             <button type="button" className="account-ghost-btn danger" onClick={handleLogout}>
               <LogOut size={13} aria-hidden="true" />
               Sair

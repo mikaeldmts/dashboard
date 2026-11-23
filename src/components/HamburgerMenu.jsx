@@ -36,13 +36,6 @@ const MENU_ITEMS = [
     badge: "CONTEÚDO",
     subtitle: "Boletins, vídeos, aulas e textos publicados e curados por mim",
     Icon: Newspaper
-  },
-  {
-    id: "github",
-    title: "Informações do criador",
-    badge: "PERFIL",
-    subtitle: "Trajetória, telemetria de código, linguagens e Overthinker",
-    Icon: Terminal
   }
 ];
 
@@ -190,6 +183,15 @@ export function HamburgerMenu({ activeView, onSelectView, account }) {
                     >
                       <Compass size={15} aria-hidden="true" />
                       <span>Voltar à página de boas-vindas</span>
+                    </button>
+                    <button
+                      id="nav-option-github"
+                      type="button"
+                      className={`nav-drawer-minor-link${activeView === "github" ? " active" : ""}`}
+                      onClick={() => handlePick("github")}
+                    >
+                      <Terminal size={12} aria-hidden="true" />
+                      <span>Informações do criador</span>
                     </button>
                     <div className="nav-drawer-footnote">
                       <Sparkles size={12} aria-hidden="true" />
