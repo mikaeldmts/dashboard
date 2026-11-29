@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Compass, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+import { Check, Compass, ExternalLink, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+
+const SAAS_URL = "https://6point.vercel.app";
 
 const MENU_ITEMS = [
   {
@@ -143,6 +145,17 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                       <Compass size={15} aria-hidden="true" />
                       <span>Voltar à página de boas-vindas</span>
                     </button>
+                    <a
+                      id="nav-option-saas"
+                      className="nav-drawer-welcome-btn nav-drawer-saas-btn"
+                      href={SAAS_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <ExternalLink size={15} aria-hidden="true" />
+                      <span>Visite meu SaaS</span>
+                    </a>
                     <div className="nav-drawer-footnote">
                       <Sparkles size={12} aria-hidden="true" />
                       <span>Dados globais &amp; IA sincronizados em tempo real</span>

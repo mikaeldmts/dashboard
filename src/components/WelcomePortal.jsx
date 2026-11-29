@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
+import { FALLBACK_PROFILE } from "../lib/constants.js";
+
+const SAAS_URL = "https://6point.vercel.app";
 
 const GREETINGS = [
   { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
@@ -15,7 +18,8 @@ function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming }) {
+export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStreaming }) {
+  const ghProfile = profile?.avatar_url ? profile : FALLBACK_PROFILE;
   const canvasRef = useRef(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -221,6 +225,37 @@ export function WelcomePortal({ onEnterWorld, onEnterGithub, onEnterStreaming })
             <span>{formatUtcClock(now)}</span>
           </div>
         </header>
+
+        <div className="welcome-profile">
+          <a
+            id="welcome-github-profile"
+            className="welcome-profile-identity"
+            href={ghProfile.html_url || "https://github.com/mikaeldmts"}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Perfil de ${ghProfile.login} no GitHub`}
+          >
+            <img
+              className="welcome-profile-avatar"
+              src={ghProfile.avatar_url}
+              alt={`Foto de perfil de ${ghProfile.login} no GitHub`}
+              loading="lazy"
+              width="56"
+              height="56"
+            />
+            <span className="welcome-profile-user">{ghProfile.login}</span>
+          </a>
+          <a
+            id="welcome-saas-link"
+            className="welcome-profile-saas"
+            href={SAAS_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            visite meu SaaS
+            <ArrowUpRight size={12} aria-hidden="true" />
+          </a>
+        </div>
 
         <div className="welcome-main">
           <motion.div

@@ -142,6 +142,7 @@ export function App() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             <WelcomePortal
+              profile={profile}
               onEnterWorld={() => handleNavigate("world")}
               onEnterGithub={() => handleNavigate("github")}
               onEnterStreaming={() => handleNavigate("streaming")}

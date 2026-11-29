@@ -75,6 +75,78 @@
   white-space: nowrap;
 }
 
+.welcome-profile {
+  position: absolute;
+  top: 92px;
+  right: 28px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.welcome-profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.welcome-profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(21, 21, 21, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.welcome-profile-identity:hover .welcome-profile-avatar {
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.welcome-profile-user {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  transition: color 180ms ease;
+}
+
+.welcome-profile-identity:hover .welcome-profile-user {
+  color: #ffffff;
+}
+
+.welcome-profile-saas {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(21, 21, 21, 0.7);
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.welcome-profile-saas:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
 .welcome-main {
   margin: auto 0;
   display: grid;
@@ -549,6 +621,15 @@
 }
 
 .nav-drawer-welcome-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.nav-drawer-saas-btn {
+  text-decoration: none;
+}
+
+.nav-drawer-saas-btn:hover {
   color: var(--text);
   border-color: rgba(255, 255, 255, 0.34);
 }
@@ -1786,6 +1867,23 @@
   .welcome-rail {
     flex-direction: column;
     align-items: flex-start;
+    padding-right: 96px;
+  }
+
+  .welcome-profile {
+    top: 20px;
+    right: 16px;
+    gap: 7px;
+  }
+
+  .welcome-profile-avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .welcome-profile-saas {
+    font-size: 0.58rem;
+    padding: 4px 8px;
   }
 
   .welcome-cta-row {
