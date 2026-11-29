@@ -77,13 +77,13 @@
 
 .welcome-profile {
   position: absolute;
-  top: 92px;
+  top: 150px;
   right: 28px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 9px;
+  gap: 10px;
   font-family: var(--mono);
   text-align: right;
 }
@@ -98,8 +98,8 @@
 }
 
 .welcome-profile-avatar {
-  width: 56px;
-  height: 56px;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
   object-fit: cover;
   background: rgba(21, 21, 21, 0.82);
@@ -114,7 +114,7 @@
 }
 
 .welcome-profile-user {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   letter-spacing: 0.08em;
   color: var(--text);
   transition: color 180ms ease;
@@ -1867,18 +1867,18 @@
   .welcome-rail {
     flex-direction: column;
     align-items: flex-start;
-    padding-right: 96px;
+    padding-right: 104px;
   }
 
   .welcome-profile {
-    top: 20px;
+    top: 62px;
     right: 16px;
-    gap: 7px;
+    gap: 8px;
   }
 
   .welcome-profile-avatar {
-    width: 46px;
-    height: 46px;
+    width: 68px;
+    height: 68px;
   }
 
   .welcome-profile-saas {
