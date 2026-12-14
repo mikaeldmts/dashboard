@@ -20,8 +20,8 @@ function resolveInitialView() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("post")) return "streaming";
   const view = params.get("view");
-  // O GitHub Dashboard é a página principal; a página de boas-vindas fica em ?view=welcome.
-  return KNOWN_VIEWS.includes(view) ? view : "github";
+  // A página de boas-vindas é a entrada do site; o GitHub Dashboard é a página principal da suíte.
+  return KNOWN_VIEWS.includes(view) ? view : "welcome";
 }
 
 function syncLocation(view) {
