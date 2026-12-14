@@ -20,18 +20,15 @@ function resolveInitialView() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("post")) return "streaming";
   const view = params.get("view");
-  return KNOWN_VIEWS.includes(view) ? view : "welcome";
+  // O GitHub Dashboard é a página principal; a página de boas-vindas fica em ?view=welcome.
+  return KNOWN_VIEWS.includes(view) ? view : "github";
 }
 
 function syncLocation(view) {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
-  if (view === "welcome") {
-    url.search = "";
-  } else {
-    url.searchParams.set("view", view);
-    url.searchParams.delete("post");
-  }
+  url.searchParams.set("view", view);
+  url.searchParams.delete("post");
   window.history.pushState({ view }, "", url);
 }
 

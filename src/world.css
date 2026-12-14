@@ -540,6 +540,10 @@
   transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
 }
 
+.nav-drawer-item-link {
+  text-decoration: none;
+}
+
 .nav-drawer-item:hover {
   border-color: rgba(240, 240, 240, 0.32);
   background: rgba(32, 32, 32, 0.85);
@@ -621,15 +625,6 @@
 }
 
 .nav-drawer-welcome-btn:hover {
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-
-.nav-drawer-saas-btn {
-  text-decoration: none;
-}
-
-.nav-drawer-saas-btn:hover {
   color: var(--text);
   border-color: rgba(255, 255, 255, 0.34);
 }

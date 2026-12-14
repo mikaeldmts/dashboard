@@ -26,6 +26,14 @@ const MENU_ITEMS = [
     badge: "CONTEÚDO",
     subtitle: "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
     Icon: PlaySquare
+  },
+  {
+    id: "saas",
+    title: "Visite meu SaaS",
+    badge: "PRODUTO",
+    subtitle: "6Point — meu produto SaaS em produção, aberto em uma nova aba",
+    Icon: ExternalLink,
+    href: SAAS_URL
   }
 ];
 
@@ -104,17 +112,10 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                   </div>
 
                   <nav className="nav-drawer-list" aria-label="Ambientes do dashboard">
-                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon }) => {
+                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon, href }) => {
                       const isActive = activeView === id;
-                      return (
-                        <button
-                          key={id}
-                          id={`nav-option-${id}`}
-                          type="button"
-                          className={`nav-drawer-item ${isActive ? "active" : ""}`}
-                          onClick={() => handlePick(id)}
-                          aria-current={isActive ? "page" : undefined}
-                        >
+                      const itemContent = (
+                        <>
                           <div className="nav-drawer-item-icon">
                             <Icon size={19} aria-hidden="true" />
                           </div>
@@ -130,6 +131,35 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                               <Check size={15} />
                             </span>
                           )}
+                        </>
+                      );
+
+                      if (href) {
+                        return (
+                          <a
+                            key={id}
+                            id={`nav-option-${id}`}
+                            className="nav-drawer-item nav-drawer-item-link"
+                            href={href}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setIsOpen(false)}
+                          >
+                            {itemContent}
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <button
+                          key={id}
+                          id={`nav-option-${id}`}
+                          type="button"
+                          className={`nav-drawer-item ${isActive ? "active" : ""}`}
+                          onClick={() => handlePick(id)}
+                          aria-current={isActive ? "page" : undefined}
+                        >
+                          {itemContent}
                         </button>
                       );
                     })}
@@ -145,17 +175,6 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                       <Compass size={15} aria-hidden="true" />
                       <span>Voltar à página de boas-vindas</span>
                     </button>
-                    <a
-                      id="nav-option-saas"
-                      className="nav-drawer-welcome-btn nav-drawer-saas-btn"
-                      href={SAAS_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <ExternalLink size={15} aria-hidden="true" />
-                      <span>Visite meu SaaS</span>
-                    </a>
                     <div className="nav-drawer-footnote">
                       <Sparkles size={12} aria-hidden="true" />
                       <span>Dados globais &amp; IA sincronizados em tempo real</span>

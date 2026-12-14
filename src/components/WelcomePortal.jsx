@@ -367,6 +367,30 @@ export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStr
               </div>
             )}
 
+            <div className="welcome-saas-preview">
+              <div className="welcome-featured-head">
+                <span>Preview · meu SaaS</span>
+                <a href={SAAS_URL} target="_blank" rel="noreferrer">
+                  6point.vercel.app
+                  <ArrowUpRight size={11} aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="welcome-saas-frame">
+                <iframe
+                  src={SAAS_URL}
+                  title="Preview do meu SaaS 6Point"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+
+              <div className="welcome-featured-info">
+                <span className="welcome-featured-title">6Point — meu SaaS em produção</span>
+                <span className="welcome-featured-meta">Preview ao vivo · clique para abrir</span>
+              </div>
+            </div>
+
             <div className="welcome-tools-stack">
               <span>React</span>
               <span>Node.js</span>
