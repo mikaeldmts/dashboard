@@ -30,6 +30,7 @@ import {
   TelemetryAnalyticsCard
 } from "./WorldCharts.jsx";
 import { LiveIngestRail, SignalAcquisitionSuite } from "./SignalAcquisitionSuite.jsx";
+import { WorldMonidPanel } from "./WorldMonidPanel.jsx";
 
 const DOMAIN_FILTERS = [
   { id: "all", label: "Todos os Domínios" },
@@ -542,6 +543,11 @@ export function WorldAnalysisView({
         breakdown={intel?.breakdown || []}
         tensionIndex={intel?.tensionIndex ?? 62}
         updatedAt={intel?.updatedAt || globalData?.updatedAt}
+      />
+
+      <WorldMonidPanel
+        monid={intel?.monid || globalData?.monid}
+        scopeLabel={scopeLabel}
       />
 
       {/* Charts & Strategic Predictions Deck */}

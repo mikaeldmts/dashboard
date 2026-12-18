@@ -53,7 +53,7 @@ const SPECTRAL_CHANNELS = BAND_PLAN.flatMap(([band, tone], group) =>
 );
 
 const PIPELINE_STAGES = [
-  { id: "ingest", label: "Ingestão", meta: "RSS · USGS · EONET" },
+  { id: "ingest", label: "Ingestão", meta: "RSS · USGS · EONET · MONID" },
   { id: "normalize", label: "Normalização", meta: "NLP multilíngue" },
   { id: "entities", label: "Entidades", meta: "NER · geo-resolução" },
   { id: "correlate", label: "Correlação", meta: "grafo multifonte" },
@@ -722,6 +722,11 @@ export function LiveIngestRail({ articles = [], stats, updatedAt }) {
     });
     if (stats?.quakes24h) items.push(`USGS 24h · ${stats.quakes24h} eventos M4.5+`);
     if (stats?.activeNaturalEvents) items.push(`NASA EONET · ${stats.activeNaturalEvents} focos ativos`);
+    if (stats?.monidSignals) {
+      items.push(
+        `MONID API · ${stats.monidSignals} sinais em ${stats.monidSections || 0} seções`
+      );
+    }
     items.push(`malha de sensores · ${metrics.sources} fontes sincronizadas`);
     items.push(`índice consolidado · atualização ${clockStamp(new Date(updatedAt || Date.now()))}`);
     return items.length ? items : ["aguardando sincronização da malha de sensores"];

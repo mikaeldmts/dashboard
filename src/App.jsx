@@ -113,7 +113,20 @@ export function App() {
         horizon: p.horizon,
         title: p.title,
         probability: p.probability
-      }))
+      })),
+      monid: src.monid?.enabled
+        ? {
+            signals: src.monid.stats?.articleSignals || src.monid.stats?.totalSignals || 0,
+            sections: (src.monid.sections || []).map((section) => ({
+              id: section.id,
+              title: section.title,
+              count: section.items?.length || 0
+            })),
+            headlines: (src.monid.signals || [])
+              .slice(0, 8)
+              .map((signal) => `${signal.platform || signal.source}: ${signal.title}`)
+          }
+        : null
     };
   }, [activeIntel, globalData, selectedCountry, activeView]);
 

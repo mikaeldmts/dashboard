@@ -3,7 +3,24 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Compass, ExternalLink, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
 
-const SAAS_URL = "https://6point.vercel.app";
+const SAAS_LINKS = [
+  {
+    id: "saas",
+    title: "Visite meu SaaS",
+    badge: "PRODUTO",
+    subtitle: "6Point — meu produto SaaS em produção, aberto em uma nova aba",
+    Icon: ExternalLink,
+    href: "https://6point.vercel.app"
+  },
+  {
+    id: "saas-ferreraz",
+    title: "Ferreraz",
+    badge: "PRODUTO",
+    subtitle: "Ferreraz — outro SaaS meu em produção, aberto em uma nova aba",
+    Icon: ExternalLink,
+    href: "https://ferreraz.vercel.app"
+  }
+];
 
 const MENU_ITEMS = [
   {
@@ -27,14 +44,7 @@ const MENU_ITEMS = [
     subtitle: "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
     Icon: PlaySquare
   },
-  {
-    id: "saas",
-    title: "Visite meu SaaS",
-    badge: "PRODUTO",
-    subtitle: "6Point — meu produto SaaS em produção, aberto em uma nova aba",
-    Icon: ExternalLink,
-    href: SAAS_URL
-  }
+  ...SAAS_LINKS
 ];
 
 export function HamburgerMenu({ activeView, onSelectView }) {

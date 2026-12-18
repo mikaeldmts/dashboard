@@ -63,6 +63,10 @@ export function composeAnalysisCard({
   const tension = Number.isFinite(Number(intel.tensionIndex))
     ? Math.round(Number(intel.tensionIndex))
     : 62;
+  const monidStats = intel.monid?.stats || null;
+  const monidSignals = Number(
+    monidStats?.articleSignals ?? monidStats?.totalSignals ?? 0
+  );
   const confidence = Math.round(
     clamp(80 + drift(seed, now, 0.0009, 5) * 16, 66, 98)
   );
@@ -85,7 +89,11 @@ export function composeAnalysisCard({
       `Ciclo ${cycle} · ${angle}. ${scopeLabel} fecha a janela de ${Math.round(
         intervalMs / 1000
       )}s com ${articles.length} sinais verificados em ${sourceCount} fontes; ${volume}. ` +
-        `Índice de intensidade em ${tension}/100 e confiança de fusão em ${confidence}%.`
+        `Índice de intensidade em ${tension}/100 e confiança de fusão em ${confidence}%${
+          monidSignals
+            ? `, com ${monidSignals} sinais adicionais da Monid API em ${monidStats?.sections || 0} seções`
+            : ""
+        }.`
     );
   }
 
@@ -141,6 +149,7 @@ export function composeAnalysisCard({
     confidence,
     articleCount: articles.length,
     sourceCount,
+    monidSignals,
     highlights,
     predictions,
     breakdown,

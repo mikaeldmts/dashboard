@@ -3265,3 +3265,339 @@
     opacity: 0.18;
   }
 }
+
+/* ================================================================
+   Radar estendido Monid API
+   ================================================================ */
+.monid-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.monid-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.monid-head h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.monid-head-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+
+.monid-head-stats strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.monid-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.monid-card {
+  min-width: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(19, 19, 19, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+}
+
+.monid-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.monid-card-head h3 {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.monid-card-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(240, 240, 240, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d4d4d4;
+}
+
+.monid-card-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.monid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.monid-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: rgba(25, 25, 25, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+a.monid-item:hover {
+  border-color: rgba(240, 240, 240, 0.34);
+  background: rgba(34, 34, 34, 0.85);
+}
+
+.monid-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+.monid-platform {
+  color: #e5e5e5;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.monid-item-author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 130px;
+}
+
+.monid-item-time {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.monid-item-ext {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.monid-item-title {
+  font-size: 0.77rem;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+.monid-item-text {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #a3a3a3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.monid-item-facts {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: #8f8f8f;
+}
+
+.monid-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: #8a8a8a;
+}
+
+.monid-product-price {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+.monid-weather {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(25, 25, 25, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.monid-weather-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.monid-weather-temp {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.monid-weather-main strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.monid-weather-main small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.monid-weather-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: #9e9e9e;
+}
+
+.monid-quotes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.monid-quote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(25, 25, 25, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.monid-quote-name {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.monid-quote-name strong {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monid-quote-name small {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--muted);
+}
+
+.monid-quote-values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.monid-quote-values strong {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.monid-change {
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.monid-change.up {
+  color: #34d399;
+}
+
+.monid-change.down {
+  color: #f87171;
+}
+
+.monid-card-weather .monid-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 1180px) {
+  .monid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .monid-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .monid-card {
+    background: rgba(20, 20, 20, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

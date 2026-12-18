@@ -143,6 +143,7 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
                   <span>Confiança {card.confidence}%</span>
                   <span>{card.articleCount} sinais</span>
                   <span>{card.sourceCount} fontes</span>
+                  {card.monidSignals ? <span>{card.monidSignals} sinais Monid</span> : null}
                   <span>{card.aiModel ? `Modelo ${card.aiModel}` : "Análise preditiva"}</span>
                 </div>
               </article>
