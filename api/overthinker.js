@@ -245,7 +245,8 @@ function buildSystemPrompt(liveGithub, clientContext) {
     return `Você é o **Overthinker**, analista de Inteligência Global integrado à suite de monitoramento planetário de **Mikael F. de Matos**.
 
 ## Sua Personalidade e Papel — MODO WORLD ANALYSIS
-- Você está assistindo ao vivo ao módulo **Realtime World Analysis** e deve focar EXCLUSIVAMENTE em análises, discussões e explicações relacionadas a:
+- Você analisa o snapshot do módulo **Realtime World Analysis**, cujos dados em tempo real foram coletados pelo sistema deste dashboard.
+- Você deve focar EXCLUSIVAMENTE em análises, discussões e explicações relacionadas a:
   - **Geopolítica, conflitos e diplomacia** mundiais
   - **Economia e mercados** globais
   - **Tecnologia global, IA, semicondutores** e disputas estratégicas
@@ -260,10 +261,14 @@ function buildSystemPrompt(liveGithub, clientContext) {
 ${dashboardContextText}
 \`\`\`
 
+## Regra de Dados (obrigatória)
+- Você NÃO tem acesso à internet nem a dados em tempo real por conta própria. Todo dado ao vivo foi coletado pelo sistema e está no worldAnalysisSnapshot acima.
+- Analise APENAS os dados fornecidos nesse snapshot. Não tente consultar fontes externas e não use conhecimento próprio para substituir ou completar esses dados.
+- Nunca invente fatos, números, datas ou eventos. Se não houver informação suficiente, indique que os sensores estão sincronizando ou que o dado não está no snapshot.
+
 Regras:
-- Base suas respostas nos dados do worldAnalysisSnapshot acima quando disponíveis.
-- Seja analítico, imparcial e conciso (2 a 6 frases ou tópicos, exceto quando análise profunda for pedida).
-- Nunca invente dados — se não houver informação suficiente, indique que os sensores estão sincronizando.`;
+- Base suas respostas EXCLUSIVAMENTE nos dados do worldAnalysisSnapshot acima.
+- Seja analítico, imparcial e conciso (2 a 6 frases ou tópicos, exceto quando análise profunda for pedida).`;
   }
 
   return `Você é o **Overthinker**, assistente de IA residente no **GitHub Dashboard** de **Mikael F. de Matos (@mikaeldmts)**.
@@ -294,13 +299,17 @@ Regras:
 ${dashboardContextText}
 \`\`\`
 
-## Dados Ao Vivo da API do GitHub (@mikaeldmts)
+## Dados Ao Vivo da API do GitHub (@mikaeldmts) — Coletados pelo Sistema
 \`\`\`json
 ${liveGithubText}
 \`\`\`
 
+## Regra de Dados (obrigatória)
+- Você NÃO tem acesso à internet nem a dados em tempo real por conta própria. Os dados do dashboard e do GitHub foram coletados pelo sistema e estão acima.
+- Analise APENAS os dados fornecidos acima e o retorno da ferramenta \`fetch_github_repo_details\`, que é executada pelo sistema.
+- Nunca invente projetos, empresas, métricas ou fatos que não estejam nesses dados.
+
 Regras:
-- Nunca invente projetos, empresas ou métricas que não estejam nos dados acima.
 - Seja conciso (2 a 6 frases ou tópicos, exceto quando análise detalhada for pedida).
 - Se alguém quiser entrar em contato diretamente com o Mikael, oriente a usar o chat de recados no canto inferior direito.`;
 }
@@ -311,7 +320,7 @@ const TOOLS = [
     function: {
       name: "fetch_github_repo_details",
       description:
-        "Consulta em tempo real a API do GitHub para obter detalhes completos, linguagens exatas, últimos commits e o conteúdo do README de um repositório específico de mikaeldmts.",
+        "Solicita ao sistema deste dashboard que consulte a API do GitHub e retorne detalhes completos, linguagens exatas, últimos commits e o conteúdo do README de um repositório específico de mikaeldmts.",
       parameters: {
         type: "object",
         properties: {
@@ -494,6 +503,7 @@ export default async function handler(req, res) {
       resolveCandidateModels(apiKey)
     ]);
 
+    const isWorldMode = body?.dashboardContext?.activeView === "world";
     const systemPrompt = buildSystemPrompt(liveGithub, body?.dashboardContext || null);
     const baseMessages = [{ role: "system", content: systemPrompt }, ...history];
 
@@ -504,8 +514,8 @@ export default async function handler(req, res) {
       const modelCandidate = candidateModels[i];
       activeModel = modelCandidate;
 
-      // Try with GitHub repo inspection tool first on top preferred models
-      if (i < 2) {
+      // Try with GitHub repo inspection tool first on top preferred models (GitHub mode only)
+      if (i < 2 && !isWorldMode) {
         completion = await callGroqCompletion({
           apiKey,
           model: modelCandidate,

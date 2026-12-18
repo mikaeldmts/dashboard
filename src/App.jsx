@@ -109,6 +109,11 @@ export function App() {
       tensionIndex: src.tensionIndex,
       statusLabel: src.statusLabel,
       executiveBrief: src.executiveBrief,
+      collectedHeadlines: (src.articles || []).slice(0, 12).map((a) => ({
+        domain: a.domain,
+        title: a.title,
+        source: a.source
+      })),
       topPredictions: (src.predictions || []).map((p) => ({
         horizon: p.horizon,
         title: p.title,

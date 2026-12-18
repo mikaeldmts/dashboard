@@ -452,8 +452,8 @@ export function WorldAnalysisView({
             <div className="intel-loading-box">
               <Loader2 size={22} className="spin-icon" aria-hidden="true" />
               <p>
-                Consultando agências internacionais, sensores e motor preditivo Groq AI para{" "}
-                <strong>{scopeLabel}</strong>...
+                Coletando dados de agências internacionais e sensores para{" "}
+                <strong>{scopeLabel}</strong> e analisando com o motor Groq AI...
               </p>
             </div>
           ) : (

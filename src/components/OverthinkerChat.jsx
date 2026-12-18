@@ -18,7 +18,7 @@ const INITIAL_WORLD_MSG = {
   id: "overthinker-welcome",
   role: "assistant",
   content:
-    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEstou monitorando o pulso planetário em tempo real: geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise desta página.",
+    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.",
   usedGithubTool: false
 };
 
@@ -472,7 +472,7 @@ export function OverthinkerGitHubPanel({ profile, skills, languages, totalLangua
         inputPlaceholder="Pergunte qualquer coisa sobre o dashboard..."
         statusSubtitle="Analista neural do portfólio & GitHub ao vivo"
         heroTitle="Como posso ajudar com o dashboard?"
-        heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com dados ao vivo da API do GitHub."
+        heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com os dados coletados pelo sistema na API do GitHub."
       />
     </div>
   );
