@@ -753,7 +753,15 @@
   object-fit: cover;
 }
 
-/* Preview do meu SaaS, logo abaixo da janela do My Streaming. */
+/* Previews dos meus SaaS, logo abaixo da janela do My Streaming. */
+.welcome-saas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 4px;
+  max-width: 650px;
+}
+
 .welcome-saas-preview {
   display: flex;
   flex-direction: column;
@@ -764,6 +772,11 @@
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.035);
   max-width: 460px;
+}
+
+.welcome-saas-grid .welcome-saas-preview {
+  margin: 0;
+  max-width: none;
 }
 
 .welcome-saas-preview .welcome-featured-head a {
@@ -920,8 +933,15 @@
   }
 
   .welcome-featured,
-  .welcome-saas-preview {
+  .welcome-saas-preview,
+  .welcome-saas-grid {
     max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome-saas-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

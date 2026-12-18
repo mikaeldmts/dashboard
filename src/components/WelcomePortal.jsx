@@ -4,7 +4,26 @@ import { ArrowRight, ArrowUpRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
 import { FALLBACK_PROFILE } from "../lib/constants.js";
 
-const SAAS_URL = "https://6point.vercel.app";
+const SAAS_PRODUCTS = [
+  {
+    id: "6point",
+    name: "6Point",
+    url: "https://6point.vercel.app",
+    host: "6point.vercel.app",
+    title: "6Point — meu SaaS em produção",
+    frameTitle: "Preview do meu SaaS 6Point"
+  },
+  {
+    id: "ferreraz",
+    name: "Ferreraz",
+    url: "https://ferreraz.vercel.app",
+    host: "ferreraz.vercel.app",
+    title: "Ferreraz — meu SaaS em produção",
+    frameTitle: "Preview do meu SaaS Ferreraz"
+  }
+];
+
+const SAAS_URL = SAAS_PRODUCTS[0].url;
 
 const GREETINGS = [
   { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
@@ -367,28 +386,34 @@ export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStr
               </div>
             )}
 
-            <div className="welcome-saas-preview">
-              <div className="welcome-featured-head">
-                <span>Preview · meu SaaS</span>
-                <a href={SAAS_URL} target="_blank" rel="noreferrer">
-                  6point.vercel.app
-                  <ArrowUpRight size={11} aria-hidden="true" />
-                </a>
-              </div>
+            <div className="welcome-saas-grid">
+              {SAAS_PRODUCTS.map((product) => (
+                <div key={product.id} className="welcome-saas-preview">
+                  <div className="welcome-featured-head">
+                    <span>Preview · {product.name}</span>
+                    <a href={product.url} target="_blank" rel="noreferrer">
+                      {product.host}
+                      <ArrowUpRight size={11} aria-hidden="true" />
+                    </a>
+                  </div>
 
-              <div className="welcome-saas-frame">
-                <iframe
-                  src={SAAS_URL}
-                  title="Preview do meu SaaS 6Point"
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              </div>
+                  <div className="welcome-saas-frame">
+                    <iframe
+                      src={product.url}
+                      title={product.frameTitle}
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
 
-              <div className="welcome-featured-info">
-                <span className="welcome-featured-title">6Point — meu SaaS em produção</span>
-                <span className="welcome-featured-meta">Preview ao vivo · clique para abrir</span>
-              </div>
+                  <div className="welcome-featured-info">
+                    <span className="welcome-featured-title">{product.title}</span>
+                    <span className="welcome-featured-meta">
+                      Preview ao vivo · clique para abrir
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
 
             <div className="welcome-tools-stack">
