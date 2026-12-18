@@ -923,7 +923,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .globe-card,
@@ -1143,6 +1143,24 @@
   gap: 14px;
   min-width: 0;
   min-height: 0;
+  max-height: 700px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.world-intel-console::-webkit-scrollbar {
+  width: 6px;
+}
+
+.world-intel-console::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.world-intel-console::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
 }
 
 .intel-console-header {
@@ -1312,10 +1330,8 @@
 }
 
 .intel-news-list {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 340px;
-  overflow-y: auto;
+  flex: 0 0 auto;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1867,10 +1883,12 @@
 
   .world-intel-console {
     max-height: none;
+    overflow-y: visible;
   }
 
   .intel-news-list {
     max-height: 380px;
+    overflow-y: auto;
   }
 
   .world-analytics-grid {
