@@ -1,43 +1,39 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Compass, ExternalLink, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+import { Check, ChevronDown, Compass, ExternalLink, Folder, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
 
-const SAAS_LINKS = [
+const PROJECT_ITEMS = [
+  {
+    id: "world",
+    title: "Realtime World Analysis",
+    subtitle: "Globo 3D interativo, acontecimentos globais ao vivo e previsões IA",
+    Icon: Globe2
+  },
   {
     id: "saas",
-    title: "Visite meu SaaS",
-    badge: "PRODUTO",
-    subtitle: "6Point — meu produto SaaS em produção, aberto em uma nova aba",
+    title: "6point",
+    subtitle: "Meu produto SaaS em produção, aberto em uma nova aba",
     Icon: ExternalLink,
     href: "https://6point.vercel.app"
   },
   {
     id: "saas-ferreraz",
     title: "Ferreraz",
-    badge: "PRODUTO",
-    subtitle: "Ferreraz — outro SaaS meu em produção, aberto em uma nova aba",
+    subtitle: "Outro SaaS meu em produção, aberto em uma nova aba",
     Icon: ExternalLink,
     href: "https://ferreraz.vercel.app"
   },
   {
     id: "saas-myagent",
-    title: "Overthinker (myagent)",
-    badge: "AGENTE IA",
-    subtitle: "Overthinker — meu agente de IA em produção, aberto em uma nova aba",
+    title: "Overthinker",
+    subtitle: "Meu agente de IA em produção, aberto em uma nova aba",
     Icon: ExternalLink,
     href: "https://myagent-mikael.vercel.app/"
   }
 ];
 
 const MENU_ITEMS = [
-  {
-    id: "world",
-    title: "Realtime World Analysis",
-    badge: "PRINCIPAL",
-    subtitle: "Globo 3D interativo, acontecimentos globais ao vivo, gráficos e previsões IA",
-    Icon: Globe2
-  },
   {
     id: "github",
     title: "GitHub Dashboard",
@@ -51,12 +47,12 @@ const MENU_ITEMS = [
     badge: "CONTEÚDO",
     subtitle: "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
     Icon: PlaySquare
-  },
-  ...SAAS_LINKS
+  }
 ];
 
 export function HamburgerMenu({ activeView, onSelectView }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [projectsOpen, setProjectsOpen] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -130,55 +126,125 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                   </div>
 
                   <nav className="nav-drawer-list" aria-label="Ambientes do dashboard">
-                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon, href }) => {
+                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon }) => {
                       const isActive = activeView === id;
-                      const itemContent = (
-                        <>
-                          <div className="nav-drawer-item-icon">
-                            <Icon size={19} aria-hidden="true" />
-                          </div>
-                          <div className="nav-drawer-item-body">
-                            <div className="nav-drawer-item-top">
-                              <strong>{title}</strong>
-                              <span className="nav-drawer-badge">{badge}</span>
-                            </div>
-                            <p>{subtitle}</p>
-                          </div>
-                          {isActive && (
-                            <span className="nav-drawer-check" aria-hidden="true">
-                              <Check size={15} />
-                            </span>
-                          )}
-                        </>
-                      );
-
-                      if (href) {
-                        return (
-                          <a
-                            key={id}
-                            id={`nav-option-${id}`}
-                            className="nav-drawer-item nav-drawer-item-link"
-                            href={href}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={() => setIsOpen(false)}
-                          >
-                            {itemContent}
-                          </a>
-                        );
-                      }
-
                       return (
-                        <button
-                          key={id}
-                          id={`nav-option-${id}`}
-                          type="button"
-                          className={`nav-drawer-item ${isActive ? "active" : ""}`}
-                          onClick={() => handlePick(id)}
-                          aria-current={isActive ? "page" : undefined}
-                        >
-                          {itemContent}
-                        </button>
+                        <div key={id} className="nav-drawer-group">
+                          <button
+                            id={`nav-option-${id}`}
+                            type="button"
+                            className={`nav-drawer-item ${isActive ? "active" : ""}`}
+                            onClick={() => handlePick(id)}
+                            aria-current={isActive ? "page" : undefined}
+                          >
+                            <div className="nav-drawer-item-icon">
+                              <Icon size={19} aria-hidden="true" />
+                            </div>
+                            <div className="nav-drawer-item-body">
+                              <div className="nav-drawer-item-top">
+                                <strong>{title}</strong>
+                                <span className="nav-drawer-badge">{badge}</span>
+                              </div>
+                              <p>{subtitle}</p>
+                            </div>
+                            {isActive && (
+                              <span className="nav-drawer-check" aria-hidden="true">
+                                <Check size={15} />
+                              </span>
+                            )}
+                          </button>
+
+                          {id === "github" && (
+                            <div className="nav-drawer-projects">
+                              <button
+                                id="nav-option-projects"
+                                type="button"
+                                className={`nav-drawer-projects-toggle ${projectsOpen ? "is-open" : ""}`}
+                                onClick={() => setProjectsOpen((prev) => !prev)}
+                                aria-expanded={projectsOpen}
+                                aria-controls="nav-projects-list"
+                              >
+                                <span className="nav-drawer-projects-icon">
+                                  <Folder size={17} aria-hidden="true" />
+                                </span>
+                                <span className="nav-drawer-projects-label">
+                                  <strong>Projects</strong>
+                                  <span className="nav-drawer-badge">{PROJECT_ITEMS.length}</span>
+                                </span>
+                                <ChevronDown size={17} className="nav-drawer-projects-chevron" aria-hidden="true" />
+                              </button>
+
+                              <AnimatePresence initial={false}>
+                                {projectsOpen && (
+                                  <motion.ul
+                                    id="nav-projects-list"
+                                    className="nav-drawer-sublist"
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: "auto", opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                  >
+                                    {PROJECT_ITEMS.map(({ id: projectId, title, Icon, href }) => {
+                                      const isProjectActive = !href && activeView === projectId;
+                                      const projectContent = (
+                                        <>
+                                          <span className="nav-drawer-subitem-icon">
+                                            <Icon size={15} aria-hidden="true" />
+                                          </span>
+                                          <span className="nav-drawer-subitem-title">{title}</span>
+                                          {isProjectActive ? (
+                                            <span className="nav-drawer-check" aria-hidden="true">
+                                              <Check size={14} />
+                                            </span>
+                                          ) : (
+                                            href && (
+                                              <ExternalLink
+                                                size={13}
+                                                className="nav-drawer-subitem-ext"
+                                                aria-hidden="true"
+                                              />
+                                            )
+                                          )}
+                                        </>
+                                      );
+
+                                      if (href) {
+                                        return (
+                                          <li key={projectId}>
+                                            <a
+                                              id={`nav-option-${projectId}`}
+                                              className="nav-drawer-subitem"
+                                              href={href}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              onClick={() => setIsOpen(false)}
+                                            >
+                                              {projectContent}
+                                            </a>
+                                          </li>
+                                        );
+                                      }
+
+                                      return (
+                                        <li key={projectId}>
+                                          <button
+                                            id={`nav-option-${projectId}`}
+                                            type="button"
+                                            className={`nav-drawer-subitem ${isProjectActive ? "active" : ""}`}
+                                            onClick={() => handlePick(projectId)}
+                                            aria-current={isProjectActive ? "page" : undefined}
+                                          >
+                                            {projectContent}
+                                          </button>
+                                        </li>
+                                      );
+                                    })}
+                                  </motion.ul>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </nav>
