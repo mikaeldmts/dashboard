@@ -3,7 +3,9 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { ChatWidget } from "./components/ChatWidget.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
+import { IntroPage } from "./components/IntroPage.jsx";
 import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
+import { ProjectsView } from "./components/ProjectsView.jsx";
 import { StreamingView } from "./components/StreamingView.jsx";
 import { Topbar } from "./components/Topbar.jsx";
 import { WelcomePortal } from "./components/WelcomePortal.jsx";
@@ -13,15 +15,15 @@ import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 
-const KNOWN_VIEWS = ["welcome", "world", "github", "streaming"];
+const KNOWN_VIEWS = ["intro", "welcome", "world", "github", "projects", "streaming"];
 
 function resolveInitialView() {
-  if (typeof window === "undefined") return "welcome";
+  if (typeof window === "undefined") return "intro";
   const params = new URLSearchParams(window.location.search);
   if (params.get("post")) return "streaming";
   const view = params.get("view");
-  // A página de boas-vindas é a entrada do site; o GitHub Dashboard é a página principal da suíte.
-  return KNOWN_VIEWS.includes(view) ? view : "welcome";
+  // A página de introdução vem antes das boas-vindas; as boas-vindas abrem os ambientes da suíte.
+  return KNOWN_VIEWS.includes(view) ? view : "intro";
 }
 
 function syncLocation(view) {
@@ -148,7 +150,17 @@ export function App() {
       <Background />
 
       <AnimatePresence mode="wait">
-        {activeView === "welcome" ? (
+        {activeView === "intro" ? (
+          <motion.div
+            key="intro-page"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <IntroPage profile={profile} onContinue={() => handleNavigate("welcome")} />
+          </motion.div>
+        ) : activeView === "welcome" ? (
           <motion.div
             key="welcome-portal"
             initial={{ opacity: 0 }}
@@ -158,8 +170,8 @@ export function App() {
           >
             <WelcomePortal
               profile={profile}
-              onEnterWorld={() => handleNavigate("world")}
               onEnterGithub={() => handleNavigate("github")}
+              onEnterProjects={() => handleNavigate("projects")}
               onEnterStreaming={() => handleNavigate("streaming")}
             />
           </motion.div>
@@ -177,17 +189,37 @@ export function App() {
               statusText={
                 activeView === "streaming"
                   ? "Biblioteca · Online"
-                  : activeView === "world"
-                    ? worldStatusText
-                    : ghStatusText
+                  : activeView === "projects"
+                    ? "Projetos · Online"
+                    : activeView === "world"
+                      ? worldStatusText
+                      : ghStatusText
               }
               statusVariant={
-                activeView === "streaming" ? "online" : activeView === "world" ? worldStatusVariant : ghStatusVariant
+                activeView === "streaming" || activeView === "projects"
+                  ? "online"
+                  : activeView === "world"
+                    ? worldStatusVariant
+                    : ghStatusVariant
               }
-              isLoading={activeView === "streaming" ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
-              isRateLimited={activeView === "world" || activeView === "streaming" ? false : ghIsRateLimited}
+              isLoading={
+                activeView === "streaming" || activeView === "projects"
+                  ? false
+                  : activeView === "world"
+                    ? worldIsBusy
+                    : ghIsLoading
+              }
+              isRateLimited={
+                activeView === "world" || activeView === "streaming" || activeView === "projects"
+                  ? false
+                  : ghIsRateLimited
+              }
               onRefresh={
-                activeView === "streaming" ? undefined : activeView === "world" ? refreshWorld : refreshGithub
+                activeView === "streaming" || activeView === "projects"
+                  ? undefined
+                  : activeView === "world"
+                    ? refreshWorld
+                    : refreshGithub
               }
             />
 
@@ -205,6 +237,8 @@ export function App() {
               />
             ) : activeView === "streaming" ? (
               <StreamingView />
+            ) : activeView === "projects" ? (
+              <ProjectsView onSelectView={handleNavigate} />
             ) : (
               <GitHubDashboardView
                 profile={profile}

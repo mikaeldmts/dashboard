@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Globe2, PlaySquare, RefreshCw } from "lucide-react";
+import { Folder, Globe2, PlaySquare, RefreshCw } from "lucide-react";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 
 function GitHubMark() {
@@ -27,6 +27,7 @@ export function Topbar({
 }) {
   const isWorld = activeView === "world";
   const isStreaming = activeView === "streaming";
+  const isProjects = activeView === "projects";
   const isHealthy = statusVariant === "online" || statusVariant === "cache";
   const isBusy = isLoading || statusVariant === "updating" || statusVariant === "connecting";
 
@@ -63,16 +64,30 @@ export function Topbar({
               <Globe2 size={18} aria-hidden="true" />
             ) : isStreaming ? (
               <PlaySquare size={18} aria-hidden="true" />
+            ) : isProjects ? (
+              <Folder size={18} aria-hidden="true" />
             ) : (
               <GitHubMark />
             )}
           </motion.div>
           <div className="brand-meta">
             <span className="brand-kicker">
-              {isWorld ? "Planetary Observatory" : isStreaming ? "Personal Library" : "Realtime Dashboard"}
+              {isWorld
+                ? "Planetary Observatory"
+                : isStreaming
+                  ? "Personal Library"
+                  : isProjects
+                    ? "Personal Portfolio"
+                    : "Realtime Dashboard"}
             </span>
             <span className="brand-title">
-              {isWorld ? "Realtime World Analysis" : isStreaming ? "My Streaming" : "GitHub Intelligence"}
+              {isWorld
+                ? "Realtime World Analysis"
+                : isStreaming
+                  ? "My Streaming"
+                  : isProjects
+                    ? "My Projects"
+                    : "GitHub Intelligence"}
             </span>
           </div>
         </div>

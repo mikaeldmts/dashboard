@@ -1,37 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Compass, ExternalLink, Folder, Globe2, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
-
-const PROJECT_ITEMS = [
-  {
-    id: "world",
-    title: "Realtime World Analysis",
-    subtitle: "Globo 3D interativo, acontecimentos globais ao vivo e previsões IA",
-    Icon: Globe2
-  },
-  {
-    id: "saas",
-    title: "6point",
-    subtitle: "Meu produto SaaS em produção, aberto em uma nova aba",
-    Icon: ExternalLink,
-    href: "https://6point.vercel.app"
-  },
-  {
-    id: "saas-ferreraz",
-    title: "Ferreraz",
-    subtitle: "Outro SaaS meu em produção, aberto em uma nova aba",
-    Icon: ExternalLink,
-    href: "https://ferreraz.vercel.app"
-  },
-  {
-    id: "saas-myagent",
-    title: "Overthinker",
-    subtitle: "Overthinker completo em produção, um dos canais do ecossistema de IA — abre em nova aba",
-    Icon: ExternalLink,
-    href: "https://myagent-mikael.vercel.app/"
-  }
-];
+import { Check, ChevronDown, Compass, ExternalLink, Folder, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+import { PROJECT_MENU_ITEMS as PROJECT_ITEMS } from "../lib/projects.js";
 
 const MENU_ITEMS = [
   {
@@ -156,30 +127,47 @@ export function HamburgerMenu({ activeView, onSelectView }) {
 
                           {id === "github" && (
                             <div className="nav-drawer-projects">
-                              <button
-                                id="nav-option-projects"
-                                type="button"
-                                className={`nav-drawer-item nav-drawer-projects-toggle ${projectsOpen ? "is-open" : ""}`}
-                                onClick={() => setProjectsOpen((prev) => !prev)}
-                                aria-expanded={projectsOpen}
-                                aria-controls="nav-projects-list"
-                              >
-                                <div className="nav-drawer-item-icon">
-                                  <Folder size={19} aria-hidden="true" />
-                                </div>
-                                <div className="nav-drawer-item-body">
-                                  <div className="nav-drawer-item-top">
-                                    <strong>Projects</strong>
-                                    <span className="nav-drawer-badge">{PROJECT_ITEMS.length}</span>
+                              <div className="nav-drawer-projects-head">
+                                <button
+                                  id="nav-option-projects"
+                                  type="button"
+                                  className={`nav-drawer-item ${activeView === "projects" ? "active" : ""}`}
+                                  onClick={() => handlePick("projects")}
+                                  aria-current={activeView === "projects" ? "page" : undefined}
+                                >
+                                  <div className="nav-drawer-item-icon">
+                                    <Folder size={19} aria-hidden="true" />
                                   </div>
-                                  <p>Meus projetos em produção e experimentos, abra para ver a lista</p>
-                                </div>
-                                <ChevronDown
-                                  size={17}
-                                  className="nav-drawer-projects-chevron"
-                                  aria-hidden="true"
-                                />
-                              </button>
+                                  <div className="nav-drawer-item-body">
+                                    <div className="nav-drawer-item-top">
+                                      <strong>My Projects</strong>
+                                      <span className="nav-drawer-badge">PÁGINA</span>
+                                    </div>
+                                    <p>Minha página dedicada aos projetos em produção e experimentos</p>
+                                  </div>
+                                  {activeView === "projects" && (
+                                    <span className="nav-drawer-check" aria-hidden="true">
+                                      <Check size={15} />
+                                    </span>
+                                  )}
+                                </button>
+                                <button
+                                  id="nav-option-projects-toggle"
+                                  type="button"
+                                  className={`nav-drawer-projects-toggle ${projectsOpen ? "is-open" : ""}`}
+                                  onClick={() => setProjectsOpen((prev) => !prev)}
+                                  aria-expanded={projectsOpen}
+                                  aria-controls="nav-projects-list"
+                                  aria-label={projectsOpen ? "Recolher lista de projetos" : "Expandir lista de projetos"}
+                                  title={projectsOpen ? "Recolher lista de projetos" : "Expandir lista de projetos"}
+                                >
+                                  <ChevronDown
+                                    size={18}
+                                    className="nav-drawer-projects-chevron"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              </div>
 
                               <AnimatePresence initial={false}>
                                 {projectsOpen && (
@@ -257,6 +245,15 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                   </nav>
 
                   <div className="nav-drawer-footer">
+                    <button
+                      id="nav-option-intro"
+                      type="button"
+                      className="nav-drawer-welcome-btn"
+                      onClick={() => handlePick("intro")}
+                    >
+                      <Sparkles size={15} aria-hidden="true" />
+                      <span>Rever a página de introdução</span>
+                    </button>
                     <button
                       id="nav-option-welcome"
                       type="button"

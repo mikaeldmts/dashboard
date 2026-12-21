@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Compass, Cpu, Globe2, Play, PlaySquare, Radio, ShieldAlert } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Compass, Cpu, Folder, Play, PlaySquare, Radio, ShieldAlert, Terminal } from "lucide-react";
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
 import { FALLBACK_PROFILE } from "../lib/constants.js";
 
@@ -45,7 +45,7 @@ function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStreaming }) {
+export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnterStreaming }) {
   const ghProfile = profile?.avatar_url ? profile : FALLBACK_PROFILE;
   const canvasRef = useRef(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
@@ -440,22 +440,23 @@ export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStr
                 id="enter-dashboard-btn"
                 type="button"
                 className="welcome-primary-btn"
-                onClick={onEnterWorld}
+                onClick={onEnterGithub}
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Globe2 size={18} aria-hidden="true" />
+                <Terminal size={18} aria-hidden="true" />
                 <span>Entrar no Dashboard</span>
                 <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
               </motion.button>
 
               <button
-                id="enter-github-secondary-btn"
+                id="enter-projects-btn"
                 type="button"
                 className="welcome-secondary-btn"
-                onClick={onEnterGithub}
+                onClick={onEnterProjects}
               >
-                <span>Ver GitHub Dashboard</span>
+                <Folder size={14} aria-hidden="true" />
+                <span>My Projects</span>
               </button>
 
               <button
