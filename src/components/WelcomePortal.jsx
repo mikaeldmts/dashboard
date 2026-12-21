@@ -507,8 +507,9 @@ export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStr
                     Perfil profissional completo com métricas de código, linguagens, idiomas e
                     assistente de IA dedicado a responder tudo sobre a minha trajetória técnica.
                     O Overthinker é um ecossistema: você fala comigo por aqui, pelo Realtime World
-                    Analysis, pelo chat do canto da tela ou pelo Overthinker completo (myagent) —
-                    todos os canais chegam até mim.
+                    Analysis, pelo chat do canto da tela ou pelo Overthinker completo (myagent).
+                    Para falar comigo, use o Overthinker em qualquer lugar — e se quiser agendar uma
+                    conversa, eu registro sua solicitação.
                   </p>
                 </div>
               </div>

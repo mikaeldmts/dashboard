@@ -12,7 +12,7 @@ const INITIAL_GITHUB_MSG = {
   id: "overthinker-welcome",
   role: "assistant",
   content:
-    "Olá! Eu sou o **Overthinker**, analista neural do portfólio de **Mikael F. de Matos**.\n\nAqui você pode me perguntar qualquer coisa sobre a trajetória profissional do Mikael — projetos, skills, linguagens, idiomas, experiência ou o que quiser saber.\n\nO Overthinker é um ecossistema: você também fala comigo no **Realtime World Analysis**, no chat de recados do canto da tela e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Por qualquer um desses canais você entra em contato com o Mikael — e se quiser agendar uma conversa, peça que eu registro sua solicitação.",
+    "Olá! Eu sou o **Overthinker**, analista neural do portfólio de **Mikael F. de Matos**.\n\nAqui você pode me perguntar qualquer coisa sobre a trajetória profissional do Mikael — projetos, skills, linguagens, idiomas, experiência ou o que quiser saber.\n\nO Overthinker é um ecossistema: você também fala comigo no **Realtime World Analysis**, no chat de recados do canto da tela e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use o **Overthinker** em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
   usedGithubTool: false,
   usedMyagentTool: false
 };
@@ -21,7 +21,7 @@ const INITIAL_WORLD_MSG = {
   id: "overthinker-welcome",
   role: "assistant",
   content:
-    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.\n\nO Overthinker é um ecossistema: você também fala comigo no **GitHub Dashboard**, no chat de recados do canto da tela e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use qualquer um deles — e se quiser agendar uma conversa, eu registro sua solicitação.",
+    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.\n\nO Overthinker é um ecossistema: você também fala comigo no **GitHub Dashboard**, no chat de recados do canto da tela e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use o **Overthinker** em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
   usedGithubTool: false,
   usedMyagentTool: false
 };
@@ -362,7 +362,7 @@ function OverthinkerChatBody({
           <a href={MYAGENT_OVERHINKER_URL} target="_blank" rel="noreferrer">
             Overthinker completo (myagent)
           </a>
-          . Fale com o Mikael por qualquer um deles.
+          . Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.
         </span>
       </div>
 

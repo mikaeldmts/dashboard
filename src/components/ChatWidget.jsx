@@ -406,7 +406,7 @@ export function ChatWidget() {
                   <a href={MYAGENT_OVERHINKER_URL} target="_blank" rel="noreferrer">
                     Overthinker completo (myagent)
                   </a>
-                  . Sua mensagem também fica registrada no hub dele.
+                  . Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.
                 </p>
               </div>
             </div>
