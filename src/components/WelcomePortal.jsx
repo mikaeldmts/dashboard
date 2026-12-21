@@ -20,6 +20,14 @@ const SAAS_PRODUCTS = [
     host: "ferreraz.vercel.app",
     title: "Ferreraz — meu SaaS em produção",
     frameTitle: "Preview do meu SaaS Ferreraz"
+  },
+  {
+    id: "myagent",
+    name: "Overthinker",
+    url: "https://myagent-mikael.vercel.app/",
+    host: "myagent-mikael.vercel.app",
+    title: "Overthinker (myagent) — meu agente de IA em produção",
+    frameTitle: "Preview do meu agente Overthinker"
   }
 ];
 

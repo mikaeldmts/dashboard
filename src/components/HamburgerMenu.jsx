@@ -19,6 +19,14 @@ const SAAS_LINKS = [
     subtitle: "Ferreraz — outro SaaS meu em produção, aberto em uma nova aba",
     Icon: ExternalLink,
     href: "https://ferreraz.vercel.app"
+  },
+  {
+    id: "saas-myagent",
+    title: "Overthinker (myagent)",
+    badge: "AGENTE IA",
+    subtitle: "Overthinker — meu agente de IA em produção, aberto em uma nova aba",
+    Icon: ExternalLink,
+    href: "https://myagent-mikael.vercel.app/"
   }
 ];
 
