@@ -6,6 +6,7 @@ import { sendVisitorMessage, subscribeVisitorMessages } from "../lib/firebase.js
 import { safeStorageGet, safeStorageSet } from "../lib/github.js";
 
 const MAX_MESSAGE_LENGTH = 500;
+const MYAGENT_OVERHINKER_URL = "https://myagent-mikael.vercel.app/";
 
 function readSeenAdminIds() {
   const raw = safeStorageGet(CHAT_STORAGE_KEYS.seenAdminIds);
@@ -397,6 +398,16 @@ export function ChatWidget() {
                     )}
                   </motion.div>
                 )}
+
+                <p className="chat-widget-ecosystem">
+                  O Overthinker é um ecossistema: fale com o Mikael por aqui, no{" "}
+                  <a href="/?view=github">GitHub Dashboard</a>, no{" "}
+                  <a href="/?view=world">Realtime World Analysis</a> ou no{" "}
+                  <a href={MYAGENT_OVERHINKER_URL} target="_blank" rel="noreferrer">
+                    Overthinker completo (myagent)
+                  </a>
+                  . Sua mensagem também fica registrada no hub dele.
+                </p>
               </div>
             </div>
           </motion.div>

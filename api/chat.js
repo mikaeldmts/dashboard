@@ -1,4 +1,5 @@
 import { dbQuery, newId, toIso } from "./_lib/db.js";
+import { registerVisitorMessage } from "./_lib/myagent.js";
 import {
   cleanText,
   getClientIp,
@@ -55,6 +56,14 @@ async function handleMessage(req, res) {
      RETURNING id, criado_em`,
     [id, chatId, nome, mensagem]
   );
+
+  // Registra o recado também no hub myagent do Mikael (falha silenciosa:
+  // o envio no chat do site não depende do myagent).
+  try {
+    await registerVisitorMessage({ name: nome, message: mensagem });
+  } catch {
+    // Ignora falhas de integração para não perder a mensagem já salva.
+  }
 
   noStore(res);
   return sendJson(res, 201, {

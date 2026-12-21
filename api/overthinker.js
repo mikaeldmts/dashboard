@@ -1,3 +1,6 @@
+import { rateLimit, getClientIp } from "./_lib/http.js";
+import { registerPortfolioContact } from "./_lib/myagent.js";
+
 const GITHUB_USERNAME = process.env.GH_USERNAME || "mikaeldmts";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODELS_ENDPOINT = "https://api.groq.com/openai/v1/models";
@@ -219,6 +222,14 @@ async function fetchGithubRepoDetails(rawRepoName, username = GITHUB_USERNAME) {
   return details;
 }
 
+const ECOSYSTEM_PROMPT = `## Ecossistema Overthinker (obrigatório reforçar)
+- O Overthinker é um ecossistema de IA do Mikael com vários pontos de entrada: este chat, o Overthinker do GitHub Dashboard (https://datazeromi.vercel.app/?view=github), o Overthinker do Realtime World Analysis (https://datazeromi.vercel.app/?view=world), o chat de recados no canto da tela e o Overthinker completo em produção (https://myagent-mikael.vercel.app/).
+- Sempre que o assunto for contato, contratação, parceria ou agendamento — ou quando o visitante perguntar onde falar com o Mikael — reforce que ele pode entrar em contato por qualquer um desses canais, porque todos chegam ao Mikael.
+- Quando o visitante quiser agendar uma conversa, pedir contato ou deixar um recado, ofereça registrar a solicitação com a ferramenta \`registrar_solicitacao\`. Ela grava uma atividade (agendamento) ou uma anotação (contato) no hub myagent do Mikael, com a origem deste chat e os dados informados.
+- Só chame \`registrar_solicitacao\` quando o visitante concordar em registrar e já tiver informado nome, contato e um resumo do assunto. Se faltar algum dado, pergunte antes.
+- Nunca invente dados de contato. Depois do registro, diga que a solicitação ficou registrada no hub do Mikael e que ele pode responder pelo canal informado.
+- Se a ferramenta retornar erro, avise que o registro direto está indisponível agora e oriente o visitante a usar o chat de recados no canto da tela ou o Overthinker completo em https://myagent-mikael.vercel.app/.`;
+
 function buildSystemPrompt(liveGithub, clientContext) {
   const activeView = clientContext?.activeView || "github";
   const isWorldMode = activeView === "world";
@@ -266,9 +277,12 @@ ${dashboardContextText}
 - Analise APENAS os dados fornecidos nesse snapshot. Não tente consultar fontes externas e não use conhecimento próprio para substituir ou completar esses dados.
 - Nunca invente fatos, números, datas ou eventos. Se não houver informação suficiente, indique que os sensores estão sincronizando ou que o dado não está no snapshot.
 
+${ECOSYSTEM_PROMPT}
+
 Regras:
 - Base suas respostas EXCLUSIVAMENTE nos dados do worldAnalysisSnapshot acima.
-- Seja analítico, imparcial e conciso (2 a 6 frases ou tópicos, exceto quando análise profunda for pedida).`;
+- Seja analítico, imparcial e conciso (2 a 6 frases ou tópicos, exceto quando análise profunda for pedida).
+- Mantenha o foco em análise global; contato e agendamento só entram quando o visitante puxar o assunto.`;
   }
 
   return `Você é o **Overthinker**, assistente de IA residente no **GitHub Dashboard** de **Mikael F. de Matos (@mikaeldmts)**.
@@ -309,31 +323,75 @@ ${liveGithubText}
 - Analise APENAS os dados fornecidos acima e o retorno da ferramenta \`fetch_github_repo_details\`, que é executada pelo sistema.
 - Nunca invente projetos, empresas, métricas ou fatos que não estejam nesses dados.
 
+${ECOSYSTEM_PROMPT}
+
 Regras:
-- Seja conciso (2 a 6 frases ou tópicos, exceto quando análise detalhada for pedida).
-- Se alguém quiser entrar em contato diretamente com o Mikael, oriente a usar o chat de recados no canto inferior direito.`;
+- Seja conciso (2 a 6 frases ou tópicos, exceto quando análise detalhada for pedida).`;
 }
 
-const TOOLS = [
-  {
-    type: "function",
-    function: {
-      name: "fetch_github_repo_details",
-      description:
-        "Solicita ao sistema deste dashboard que consulte a API do GitHub e retorne detalhes completos, linguagens exatas, últimos commits e o conteúdo do README de um repositório específico de mikaeldmts.",
-      parameters: {
-        type: "object",
-        properties: {
-          repoName: {
-            type: "string",
-            description: "Nome do repositório no GitHub (ex: 'dashboard', 'eu', 'agentminerva', 'checkstock')"
-          }
-        },
-        required: ["repoName"]
-      }
+const FETCH_REPO_TOOL = {
+  type: "function",
+  function: {
+    name: "fetch_github_repo_details",
+    description:
+      "Solicita ao sistema deste dashboard que consulte a API do GitHub e retorne detalhes completos, linguagens exatas, últimos commits e o conteúdo do README de um repositório específico de mikaeldmts.",
+    parameters: {
+      type: "object",
+      properties: {
+        repoName: {
+          type: "string",
+          description: "Nome do repositório no GitHub (ex: 'dashboard', 'eu', 'agentminerva', 'checkstock')"
+        }
+      },
+      required: ["repoName"]
     }
   }
-];
+};
+
+const REGISTER_CONTACT_TOOL = {
+  type: "function",
+  function: {
+    name: "registrar_solicitacao",
+    description:
+      "Registra no hub myagent do Mikael uma solicitação de contato ou agendamento do visitante. Cria uma atividade (tipo 'agendamento') ou uma anotação (tipo 'contato') com a origem no portfólio. Use somente quando o visitante pedir para agendar, ser contatado ou deixar um recado. Nunca apaga nem altera registros.",
+    parameters: {
+      type: "object",
+      properties: {
+        tipo: {
+          type: "string",
+          enum: ["agendamento", "contato"],
+          description: "'agendamento' cria uma atividade com prazo; 'contato' cria uma anotação."
+        },
+        nome: {
+          type: "string",
+          description: "Nome do visitante (até 80 caracteres)."
+        },
+        contato: {
+          type: "string",
+          description: "E-mail, WhatsApp ou outro meio de contato informado pelo visitante."
+        },
+        assunto: {
+          type: "string",
+          description: "Assunto curto, ex: 'Conversa sobre vaga', 'Parceria', 'Dúvida sobre projeto'."
+        },
+        resumo: {
+          type: "string",
+          description: "Resumo do pedido do visitante em até 600 caracteres."
+        },
+        data_preferida: {
+          type: "string",
+          description: "Data/hora preferida em ISO 8601, se o visitante informou."
+        }
+      },
+      required: ["tipo", "nome", "contato", "resumo"]
+    }
+  }
+};
+
+const TOOLS_BY_MODE = {
+  github: [FETCH_REPO_TOOL, REGISTER_CONTACT_TOOL],
+  world: [REGISTER_CONTACT_TOOL]
+};
 
 const NON_CHAT_MODEL_PATTERN = /(whisper|tts|orpheus|guard|safeguard|embed|rerank|vision-preview)/i;
 
@@ -382,7 +440,7 @@ async function resolveCandidateModels(apiKey) {
   return [...prioritized, ...extras].slice(0, 4);
 }
 
-async function callGroqCompletion({ apiKey, model, messages, useTools = true }) {
+async function callGroqCompletion({ apiKey, model, messages, tools = null }) {
   const payload = {
     model,
     messages,
@@ -394,8 +452,8 @@ async function callGroqCompletion({ apiKey, model, messages, useTools = true }) 
     payload.reasoning_effort = "low";
   }
 
-  if (useTools) {
-    payload.tools = TOOLS;
+  if (Array.isArray(tools) && tools.length > 0) {
+    payload.tools = tools;
     payload.tool_choice = "auto";
   }
 
@@ -504,6 +562,8 @@ export default async function handler(req, res) {
     ]);
 
     const isWorldMode = body?.dashboardContext?.activeView === "world";
+    const mode = isWorldMode ? "world" : "github";
+    const modeTools = TOOLS_BY_MODE[mode];
     const systemPrompt = buildSystemPrompt(liveGithub, body?.dashboardContext || null);
     const baseMessages = [{ role: "system", content: systemPrompt }, ...history];
 
@@ -514,13 +574,13 @@ export default async function handler(req, res) {
       const modelCandidate = candidateModels[i];
       activeModel = modelCandidate;
 
-      // Try with GitHub repo inspection tool first on top preferred models (GitHub mode only)
-      if (i < 2 && !isWorldMode) {
+      // Try with tools first on top preferred models
+      if (i < 2) {
         completion = await callGroqCompletion({
           apiKey,
           model: modelCandidate,
           messages: baseMessages,
-          useTools: true
+          tools: modeTools
         });
         if (completion.ok) break;
       }
@@ -529,8 +589,7 @@ export default async function handler(req, res) {
       completion = await callGroqCompletion({
         apiKey,
         model: modelCandidate,
-        messages: baseMessages,
-        useTools: false
+        messages: baseMessages
       });
       if (completion.ok) break;
     }
@@ -550,43 +609,96 @@ export default async function handler(req, res) {
 
     if (Array.isArray(toolCalls) && toolCalls.length > 0) {
       const followUpMessages = [...baseMessages, assistantMessage];
+      let usedGithubTool = false;
+      let usedMyagentTool = false;
 
       for (const call of toolCalls.slice(0, 3)) {
-        if (call.function?.name === "fetch_github_repo_details") {
-          let parsedArgs = {};
-          try {
-            parsedArgs = JSON.parse(call.function.arguments || "{}");
-          } catch {
-            parsedArgs = {};
-          }
+        const toolName = call.function?.name;
+        let parsedArgs = {};
+        try {
+          parsedArgs = JSON.parse(call.function?.arguments || "{}");
+        } catch {
+          parsedArgs = {};
+        }
+
+        if (toolName === "fetch_github_repo_details") {
           const repoDetails = await fetchGithubRepoDetails(parsedArgs.repoName, GITHUB_USERNAME);
+          usedGithubTool = true;
           followUpMessages.push({
             role: "tool",
             tool_call_id: call.id,
-            name: "fetch_github_repo_details",
+            name: toolName,
             content: JSON.stringify(repoDetails)
           });
+          continue;
         }
+
+        if (toolName === "registrar_solicitacao") {
+          const ip = getClientIp(req);
+          let registration;
+          if (!rateLimit(`myagent:${ip}`, 5, 10 * 60_000)) {
+            registration = {
+              ok: false,
+              error: "Muitos registros em pouco tempo. Peça para o visitante tentar novamente mais tarde."
+            };
+          } else {
+            registration = await registerPortfolioContact({
+              mode,
+              kind: parsedArgs.tipo === "agendamento" ? "agendamento" : "contato",
+              name: parsedArgs.nome,
+              contact: parsedArgs.contato,
+              subject: parsedArgs.assunto,
+              message: parsedArgs.resumo,
+              preferredDate: parsedArgs.data_preferida
+            });
+          }
+          if (registration?.ok) usedMyagentTool = true;
+          followUpMessages.push({
+            role: "tool",
+            tool_call_id: call.id,
+            name: toolName,
+            content: JSON.stringify(
+              registration?.ok
+                ? {
+                    ok: true,
+                    kind: registration.kind,
+                    id: registration.id,
+                    message: "Solicitação registrada no hub myagent do Mikael."
+                  }
+                : { ok: false, error: registration?.error || "Falha ao registrar." }
+            )
+          });
+          continue;
+        }
+
+        followUpMessages.push({
+          role: "tool",
+          tool_call_id: call.id,
+          name: toolName || "desconhecida",
+          content: JSON.stringify({ error: "Ferramenta desconhecida." })
+        });
       }
 
       const secondPass = await callGroqCompletion({
         apiKey,
         model: activeModel,
-        messages: followUpMessages,
-        useTools: false
+        messages: followUpMessages
       });
 
       if (secondPass.ok) {
         const finalReply =
           secondPass.data?.choices?.[0]?.message?.content?.trim() ||
-          "Analisei o repositório, mas não consegui sintetizar a resposta agora.";
+          (usedMyagentTool
+            ? "Solicitação registrada no hub do Mikael. Ele pode responder pelo contato que você informou."
+            : "Analisei os dados, mas não consegui sintetizar a resposta agora.");
         res.statusCode = 200;
         res.setHeader("Content-Type", "application/json");
         res.end(
           JSON.stringify({
             reply: finalReply,
             model: activeModel,
-            usedGithubTool: true
+            usedGithubTool,
+            usedMyagentTool
           })
         );
         return;
@@ -603,7 +715,8 @@ export default async function handler(req, res) {
       JSON.stringify({
         reply,
         model: activeModel,
-        usedGithubTool: false
+        usedGithubTool: false,
+        usedMyagentTool: false
       })
     );
   } catch (error) {

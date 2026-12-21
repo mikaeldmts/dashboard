@@ -1,39 +1,45 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, GitBranch, Globe2, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUp, Check, GitBranch, Globe2, RotateCcw, Sparkles, X } from "lucide-react";
 import { SPOKEN_LANGUAGES } from "../lib/constants.js";
 import { logOverthinkerQuestion } from "../lib/firebase.js";
 import { useTypewriter } from "./TerminalStream.jsx";
 
 // ------------------------------------------------------------------ constants
+const MYAGENT_OVERHINKER_URL = "https://myagent-mikael.vercel.app/";
+
 const INITIAL_GITHUB_MSG = {
   id: "overthinker-welcome",
   role: "assistant",
   content:
-    "Olá! Eu sou o **Overthinker**, analista neural do portfólio de **Mikael F. de Matos**.\n\nAqui você pode me perguntar qualquer coisa sobre a trajetória profissional do Mikael — projetos, skills, linguagens, idiomas, experiência ou o que quiser saber. Pode perguntar também por que ele faria uma boa adição ao seu time!",
-  usedGithubTool: false
+    "Olá! Eu sou o **Overthinker**, analista neural do portfólio de **Mikael F. de Matos**.\n\nAqui você pode me perguntar qualquer coisa sobre a trajetória profissional do Mikael — projetos, skills, linguagens, idiomas, experiência ou o que quiser saber.\n\nO Overthinker é um ecossistema: você também fala comigo no **Realtime World Analysis**, no chat de recados do canto da tela e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Por qualquer um desses canais você entra em contato com o Mikael — e se quiser agendar uma conversa, peça que eu registro sua solicitação.",
+  usedGithubTool: false,
+  usedMyagentTool: false
 };
 
 const INITIAL_WORLD_MSG = {
   id: "overthinker-welcome",
   role: "assistant",
   content:
-    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.",
-  usedGithubTool: false
+    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.\n\nO Overthinker é um ecossistema: você também fala comigo no **GitHub Dashboard**, no chat de recados do canto da tela e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use qualquer um deles — e se quiser agendar uma conversa, eu registro sua solicitação.",
+  usedGithubTool: false,
+  usedMyagentTool: false
 };
 
 const QUICK_PROMPTS_GITHUB = [
   "Quais são os principais projetos do Mikael no GitHub?",
   "Quais tecnologias ele domina mais?",
   "Quais idiomas o Mikael fala?",
-  "Por que contratar o Mikael?"
+  "Por que contratar o Mikael?",
+  "Como agendar uma conversa com o Mikael?"
 ];
 
 const QUICK_PROMPTS_WORLD = [
   "Qual o índice de tensão global agora?",
   "O que está acontecendo no Oriente Médio?",
   "Quais são as previsões estratégicas de curto prazo?",
-  "Quais países estão em destaque hoje?"
+  "Quais países estão em destaque hoje?",
+  "Como falar com o Mikael pelo Overthinker?"
 ];
 
 // ------------------------------------------------------------------ markdown renderer
@@ -139,6 +145,13 @@ function TerminalMessage({ msg, mode, onProgress }) {
         <span className="overthinker-tool-badge">
           <GitBranch size={11} aria-hidden="true" />
           Repositório consultado ao vivo na API do GitHub
+        </span>
+      )}
+
+      {msg.usedMyagentTool && (
+        <span className="overthinker-tool-badge">
+          <Check size={11} aria-hidden="true" />
+          Solicitação registrada no hub myagent do Mikael
         </span>
       )}
     </motion.div>
@@ -269,7 +282,8 @@ function OverthinkerChatBody({
           id: `assistant-${Date.now()}`,
           role: "assistant",
           content: payload.reply || "Sem resposta disponível no momento.",
-          usedGithubTool: Boolean(payload.usedGithubTool)
+          usedGithubTool: Boolean(payload.usedGithubTool),
+          usedMyagentTool: Boolean(payload.usedMyagentTool)
         }
       ]);
     } catch (err) {
@@ -340,6 +354,17 @@ function OverthinkerChatBody({
           )}
         </div>
       </header>
+
+      <div className="ot-ecosystem-note">
+        <Sparkles size={10} aria-hidden="true" />
+        <span>
+          Overthinker é um ecossistema: World Analysis, GitHub Dashboard, chat no canto e{" "}
+          <a href={MYAGENT_OVERHINKER_URL} target="_blank" rel="noreferrer">
+            Overthinker completo (myagent)
+          </a>
+          . Fale com o Mikael por qualquer um deles.
+        </span>
+      </div>
 
       <div className={`overthinker-messages${isPage ? " is-page" : ""}`} ref={listRef} aria-live="polite">
         {isPage && !hasUserMessages && !isThinking ? (
@@ -472,7 +497,7 @@ export function OverthinkerGitHubPanel({ profile, skills, languages, totalLangua
         inputPlaceholder="Pergunte qualquer coisa sobre o dashboard..."
         statusSubtitle="Analista neural do portfólio & GitHub ao vivo"
         heroTitle="Como posso ajudar com o dashboard?"
-        heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com os dados coletados pelo sistema na API do GitHub."
+        heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com os dados coletados pelo sistema na API do GitHub. Quer falar com o Mikael ou agendar uma conversa? Eu registro sua solicitação."
       />
     </div>
   );

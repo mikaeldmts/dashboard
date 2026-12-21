@@ -27,7 +27,7 @@ const PROJECT_ITEMS = [
   {
     id: "saas-myagent",
     title: "Overthinker",
-    subtitle: "Meu agente de IA em produção, aberto em uma nova aba",
+    subtitle: "Overthinker completo em produção, um dos canais do ecossistema de IA — abre em nova aba",
     Icon: ExternalLink,
     href: "https://myagent-mikael.vercel.app/"
   }

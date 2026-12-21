@@ -1337,6 +1337,24 @@ h2 {
   line-height: 1.5;
 }
 
+.chat-widget-ecosystem {
+  margin: 10px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+.chat-widget-ecosystem a {
+  color: var(--accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chat-widget-ecosystem a:hover {
+  color: var(--text);
+}
+
 /* ================================================================
    Responsive Breakpoints
    ================================================================ */
@@ -1869,6 +1887,36 @@ h2 {
   font-family: var(--mono);
   font-size: 0.64rem;
   color: var(--accent-soft);
+}
+
+.ot-ecosystem-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(240, 240, 240, 0.08);
+  background: rgba(52, 211, 153, 0.05);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  line-height: 1.45;
+  color: rgba(220, 220, 220, 0.72);
+  flex-shrink: 0;
+}
+
+.ot-ecosystem-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #34d399;
+}
+
+.ot-ecosystem-note a {
+  color: #a7f3d0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ot-ecosystem-note a:hover {
+  color: #f0f0f0;
 }
 
 .overthinker-suggestions {

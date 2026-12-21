@@ -479,7 +479,7 @@ export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStr
           >
             <div className="welcome-spec-header">
               <span>MÓDULOS DA SUITE</span>
-              <strong>02 AMBIENTES · 1 IA</strong>
+              <strong>02 AMBIENTES · ECOSSISTEMA OVERTHINKER</strong>
             </div>
 
             <div className="welcome-spec-list">
@@ -506,6 +506,9 @@ export function WelcomePortal({ profile, onEnterWorld, onEnterGithub, onEnterStr
                   <p>
                     Perfil profissional completo com métricas de código, linguagens, idiomas e
                     assistente de IA dedicado a responder tudo sobre a minha trajetória técnica.
+                    O Overthinker é um ecossistema: você fala comigo por aqui, pelo Realtime World
+                    Analysis, pelo chat do canto da tela ou pelo Overthinker completo (myagent) —
+                    todos os canais chegam até mim.
                   </p>
                 </div>
               </div>
