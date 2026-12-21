@@ -1,5 +1,5 @@
 import { rateLimit, getClientIp } from "./_lib/http.js";
-import { registerPortfolioContact } from "./_lib/myagent.js";
+import { getMissingContactFields, registerPortfolioContact } from "./_lib/myagent.js";
 
 const GITHUB_USERNAME = process.env.GH_USERNAME || "mikaeldmts";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
@@ -226,8 +226,10 @@ const ECOSYSTEM_PROMPT = `## Ecossistema Overthinker (obrigatório reforçar)
 - O Overthinker é um ecossistema de IA do Mikael com vários pontos de entrada: este chat, o Overthinker do GitHub Dashboard (https://datazeromi.vercel.app/?view=github), o Overthinker do Realtime World Analysis (https://datazeromi.vercel.app/?view=world), o chat de recados no canto da tela e o Overthinker completo em produção (https://myagent-mikael.vercel.app/).
 - Sempre que o assunto for contato, contratação, parceria ou agendamento — ou quando o visitante perguntar onde falar com o Mikael — enfatize que o Overthinker é um ecossistema e use a frase base: \"O Overthinker é um ecossistema. Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.\"
 - Quando o visitante quiser agendar uma conversa, pedir contato ou deixar um recado, ofereça registrar a solicitação com a ferramenta \`registrar_solicitacao\`. Ela grava uma atividade (agendamento) ou uma anotação (contato) no hub myagent do Mikael, com a origem deste chat e os dados informados.
-- Só chame \`registrar_solicitacao\` quando o visitante concordar em registrar e já tiver informado nome, contato e um resumo do assunto. Se faltar algum dado, pergunte antes.
-- Nunca invente dados de contato. Depois do registro, diga que a solicitação ficou registrada no hub do Mikael e que ele pode responder pelo canal informado.
+- Antes de registrar, pergunte ao visitante em UMA mensagem: nome, meio de contato (e-mail ou WhatsApp) e um resumo do assunto. Se for agendamento, pergunte também data/hora preferida. Nessa etapa, NÃO chame a ferramenta.
+- Só chame \`registrar_solicitacao\` depois que o visitante responder com nome, contato e resumo reais e confirmar que quer o registro. Nunca preencha campos com valores genéricos ou inventados como "Visitante", "não informado" ou "Sem resumo informado".
+- Se a ferramenta retornar que faltam dados, NÃO diga que registrou: pergunte ao visitante os dados que faltam.
+- Nunca invente dados de contato. Depois de um registro confirmado, diga que a solicitação ficou registrada no hub do Mikael e que ele pode responder pelo canal informado.
 - Se a ferramenta retornar erro, avise que o registro direto está indisponível agora e oriente o visitante a usar o chat de recados no canto da tela ou o Overthinker completo em https://myagent-mikael.vercel.app/.`;
 
 function buildSystemPrompt(liveGithub, clientContext) {
@@ -353,7 +355,7 @@ const REGISTER_CONTACT_TOOL = {
   function: {
     name: "registrar_solicitacao",
     description:
-      "Registra no hub myagent do Mikael uma solicitação de contato ou agendamento do visitante. Cria uma atividade (tipo 'agendamento') ou uma anotação (tipo 'contato') com a origem no portfólio. Use somente quando o visitante pedir para agendar, ser contatado ou deixar um recado. Nunca apaga nem altera registros.",
+      "Registra no hub myagent do Mikael uma solicitação de contato ou agendamento do visitante. Cria uma atividade (tipo 'agendamento') ou uma anotação (tipo 'contato') com a origem no portfólio. Chame SOMENTE depois que o visitante informou nome, contato e resumo reais do assunto e confirmou o registro. Nunca use valores genéricos como 'Visitante', 'não informado' ou 'Sem resumo informado'. Nunca apaga nem altera registros.",
     parameters: {
       type: "object",
       properties: {
@@ -364,19 +366,22 @@ const REGISTER_CONTACT_TOOL = {
         },
         nome: {
           type: "string",
-          description: "Nome do visitante (até 80 caracteres)."
+          minLength: 2,
+          description: "Nome informado pelo visitante (até 80 caracteres). Pergunte antes se não tiver."
         },
         contato: {
           type: "string",
-          description: "E-mail, WhatsApp ou outro meio de contato informado pelo visitante."
+          minLength: 5,
+          description: "E-mail, WhatsApp ou outro meio de contato informado pelo visitante. Pergunte antes se não tiver."
         },
         assunto: {
           type: "string",
-          description: "Assunto curto, ex: 'Conversa sobre vaga', 'Parceria', 'Dúvida sobre projeto'."
+          description: "Assunto curto, ex: 'Conversa sobre vaga', 'Entrevista', 'Parceria', 'Dúvida sobre projeto'."
         },
         resumo: {
           type: "string",
-          description: "Resumo do pedido do visitante em até 600 caracteres."
+          minLength: 5,
+          description: "Resumo do pedido do visitante em até 600 caracteres, com base no que ele escreveu. Pergunte antes se não tiver."
         },
         data_preferida: {
           type: "string",
@@ -611,6 +616,7 @@ export default async function handler(req, res) {
       const followUpMessages = [...baseMessages, assistantMessage];
       let usedGithubTool = false;
       let usedMyagentTool = false;
+      let pendingMissingFields = [];
 
       for (const call of toolCalls.slice(0, 3)) {
         const toolName = call.function?.name;
@@ -634,23 +640,38 @@ export default async function handler(req, res) {
         }
 
         if (toolName === "registrar_solicitacao") {
-          const ip = getClientIp(req);
+          const missingFields = getMissingContactFields({
+            name: parsedArgs.nome,
+            contact: parsedArgs.contato,
+            message: parsedArgs.resumo
+          });
           let registration;
-          if (!rateLimit(`myagent:${ip}`, 5, 10 * 60_000)) {
+          if (missingFields.length > 0) {
+            pendingMissingFields = [...new Set([...pendingMissingFields, ...missingFields])];
             registration = {
               ok: false,
-              error: "Muitos registros em pouco tempo. Peça para o visitante tentar novamente mais tarde."
+              code: "missing_fields",
+              missingFields,
+              error: `Faltam dados do visitante: ${missingFields.join(", ")}. Não registre. Pergunte ao visitante antes.`
             };
           } else {
-            registration = await registerPortfolioContact({
-              mode,
-              kind: parsedArgs.tipo === "agendamento" ? "agendamento" : "contato",
-              name: parsedArgs.nome,
-              contact: parsedArgs.contato,
-              subject: parsedArgs.assunto,
-              message: parsedArgs.resumo,
-              preferredDate: parsedArgs.data_preferida
-            });
+            const ip = getClientIp(req);
+            if (!rateLimit(`myagent:${ip}`, 5, 10 * 60_000)) {
+              registration = {
+                ok: false,
+                error: "Muitos registros em pouco tempo. Peça para o visitante tentar novamente mais tarde."
+              };
+            } else {
+              registration = await registerPortfolioContact({
+                mode,
+                kind: parsedArgs.tipo === "agendamento" ? "agendamento" : "contato",
+                name: parsedArgs.nome,
+                contact: parsedArgs.contato,
+                subject: parsedArgs.assunto,
+                message: parsedArgs.resumo,
+                preferredDate: parsedArgs.data_preferida
+              });
+            }
           }
           if (registration?.ok) usedMyagentTool = true;
           followUpMessages.push({
@@ -665,7 +686,15 @@ export default async function handler(req, res) {
                     id: registration.id,
                     message: "Solicitação registrada no hub myagent do Mikael."
                   }
-                : { ok: false, error: registration?.error || "Falha ao registrar." }
+                : {
+                    ok: false,
+                    error: registration?.error || "Falha ao registrar.",
+                    missingFields: registration?.missingFields || undefined,
+                    instruction:
+                      registration?.code === "missing_fields"
+                        ? "NÃO diga que registrou. Pergunte ao visitante os dados que faltam e só registre depois da resposta."
+                        : undefined
+                  }
             )
           });
           continue;
@@ -677,6 +706,32 @@ export default async function handler(req, res) {
           name: toolName || "desconhecida",
           content: JSON.stringify({ error: "Ferramenta desconhecida." })
         });
+      }
+
+      // Sem os dados obrigatórios do visitante, nada foi registrado:
+      // responde pedindo as informações em vez de deixar o modelo afirmar sucesso.
+      if (pendingMissingFields.length > 0 && !usedMyagentTool) {
+        const fieldLabels = pendingMissingFields.map((field) => {
+          if (field === "nome") return "seu nome";
+          if (field === "contato") return "um meio de contato (e-mail ou WhatsApp)";
+          if (field === "resumo") return "um resumo do assunto";
+          return field;
+        });
+        const fieldsList =
+          fieldLabels.length > 1
+            ? `${fieldLabels.slice(0, -1).join(", ")} e ${fieldLabels[fieldLabels.length - 1]}`
+            : fieldLabels[0];
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json");
+        res.end(
+          JSON.stringify({
+            reply: `Antes de registrar sua solicitação no hub do Mikael, preciso de ${fieldsList}. Pode me informar? Assim que você responder, eu registro.`,
+            model: activeModel,
+            usedGithubTool,
+            usedMyagentTool: false
+          })
+        );
+        return;
       }
 
       const secondPass = await callGroqCompletion({

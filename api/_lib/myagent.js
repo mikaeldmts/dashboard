@@ -133,9 +133,34 @@ export function describeOrigin(mode) {
   return ORIGIN_LABELS[mode] || "Portfólio datazeromi";
 }
 
+const GENERIC_VALUE_PATTERN = /^(visitante|não informado|nao informado|n\/a|na|null|undefined|-+|\.+)$/i;
+const EMPTY_SUMMARY_PATTERN = /^sem\s+(resumo|assunto|contato|nome|informa)/i;
+
+function isGenericValue(value) {
+  const clean = String(value ?? "").trim();
+  if (!clean) return true;
+  return GENERIC_VALUE_PATTERN.test(clean) || EMPTY_SUMMARY_PATTERN.test(clean);
+}
+
+// Lista os dados obrigatórios que faltam (ou são genéricos) numa solicitação.
+// O registro só pode acontecer depois que o visitante informa nome, contato e resumo.
+export function getMissingContactFields({ name, contact, message }) {
+  const missing = [];
+  const cleanName = clampText(name, 80);
+  const cleanContact = clampText(contact, 160);
+  const cleanMessage = clampText(message, 700);
+  const contactAlnum = (cleanContact.match(/[a-z0-9]/gi) || []).length;
+
+  if (cleanName.length < 2 || isGenericValue(cleanName)) missing.push("nome");
+  if (cleanContact.length < 5 || contactAlnum < 4 || isGenericValue(cleanContact)) missing.push("contato");
+  if (cleanMessage.length < 5 || isGenericValue(cleanMessage)) missing.push("resumo");
+  return missing;
+}
+
 // Registra uma solicitação de contato/agendamento feita pelo visitante no
 // ecossistema Overthinker do portfólio. Agendamentos viram atividade no hub;
 // contatos simples viram anotação. A origem do portfólio vai no registro.
+// Sem nome, contato e resumo reais, nada é registrado.
 export async function registerPortfolioContact({
   mode = "github",
   kind = "contato",
@@ -146,10 +171,27 @@ export async function registerPortfolioContact({
   preferredDate,
   timeoutMs
 }) {
-  const cleanName = clampText(name, 80) || "Visitante";
-  const cleanContact = clampText(contact, 160) || "não informado";
-  const cleanSubject = clampText(subject, 160) || "Contato pelo portfólio";
-  const cleanMessage = clampText(message, 700) || "Sem resumo informado.";
+  const cleanName = clampText(name, 80);
+  const cleanContact = clampText(contact, 160);
+  const cleanSubject = clampText(subject, 160);
+  const cleanMessage = clampText(message, 700);
+  const missingFields = getMissingContactFields({
+    name: cleanName,
+    contact: cleanContact,
+    message: cleanMessage
+  });
+
+  if (missingFields.length > 0) {
+    return {
+      ok: false,
+      code: "missing_fields",
+      missingFields,
+      error: `Faltam dados do visitante: ${missingFields.join(", ")}. Pergunte ao visitante antes de registrar.`
+    };
+  }
+
+  const cleanSubjectResolved =
+    cleanSubject && !isGenericValue(cleanSubject) ? cleanSubject : "Contato pelo portfólio";
   const origin = describeOrigin(mode);
   const isScheduling = kind === "agendamento";
   const isoDate = normalizeIsoDate(preferredDate);
@@ -158,7 +200,7 @@ export async function registerPortfolioContact({
     `Origem: ${origin}`,
     `Nome: ${cleanName}`,
     `Contato: ${cleanContact}`,
-    `Assunto: ${cleanSubject}`,
+    `Assunto: ${cleanSubjectResolved}`,
     isoDate ? `Data preferida: ${isoDate}` : null,
     `Resumo: ${cleanMessage}`,
     "Registrado automaticamente pelo Overthinker do portfólio datazeromi."
