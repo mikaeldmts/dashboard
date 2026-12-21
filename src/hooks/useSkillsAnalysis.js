@@ -1,13 +1,14 @@
 import { useMemo } from "react";
 import { OTHER_LANGUAGE_COLOR, TECH_BASE_SCORES } from "../lib/constants.js";
 import { formatBytes, getSkillColor, getSkillDescription } from "../lib/github.js";
+import { translate, useI18n } from "../lib/i18n.jsx";
 
 export function getStarRating(percentage) {
   const totalStars = 5;
   return Math.max(1, Math.min(totalStars, Math.round((percentage / 100) * totalStars)));
 }
 
-export function analyzeSkillsFromRepos(repos = []) {
+export function analyzeSkillsFromRepos(repos = [], lang = "pt") {
   const safeRepos = Array.isArray(repos) ? repos : [];
   const languageStats = {};
   const languageRepoCount = {};
@@ -69,10 +70,10 @@ export function analyzeSkillsFromRepos(repos = []) {
     mergedSkills.push({
       name: language,
       percentage,
-      type: "Linguagem",
+      type: translate(lang, "skills.typeLanguage"),
       metric: formatBytes(bytes),
       color: getSkillColor(language),
-      description: getSkillDescription(language),
+      description: getSkillDescription(language, lang),
       stars: getStarRating(percentage)
     });
   });
@@ -83,10 +84,10 @@ export function analyzeSkillsFromRepos(repos = []) {
     mergedSkills.push({
       name: tech,
       percentage: techPercent,
-      type: "Tecnologia",
+      type: translate(lang, "skills.typeTechnology"),
       metric: `Score ${score}`,
       color: getSkillColor(tech),
-      description: getSkillDescription(tech),
+      description: getSkillDescription(tech, lang),
       stars: getStarRating(techPercent)
     });
   });
@@ -94,8 +95,9 @@ export function analyzeSkillsFromRepos(repos = []) {
   return mergedSkills.sort((a, b) => b.percentage - a.percentage).slice(0, 4);
 }
 
-export function analyzeLanguagesForDonut(repos = []) {
+export function analyzeLanguagesForDonut(repos = [], lang = "pt") {
   const safeRepos = Array.isArray(repos) ? repos : [];
+  const othersLabel = translate(lang, "donut.others");
   const langBytes = {};
   let totalBytes = 0;
 
@@ -121,14 +123,14 @@ export function analyzeLanguagesForDonut(repos = []) {
   const top = sorted.slice(0, 6);
   const otherBytes = sorted.slice(6).reduce((sum, [, b]) => sum + b, 0);
   if (otherBytes > 0) {
-    top.push(["Outros", otherBytes]);
+    top.push(["__other__", otherBytes]);
   }
 
   const slices = top.map(([name, bytes]) => ({
-    name,
+    name: name === "__other__" ? othersLabel : name,
     bytes,
     percent: Math.round((bytes / totalBytes) * 100),
-    color: name === "Outros" ? OTHER_LANGUAGE_COLOR : getSkillColor(name)
+    color: name === "__other__" ? OTHER_LANGUAGE_COLOR : getSkillColor(name)
   }));
 
   const sumPercent = slices.reduce((s, d) => s + d.percent, 0);
@@ -144,17 +146,24 @@ export function analyzeLanguagesForDonut(repos = []) {
 }
 
 export function useSkillsAnalysis(repos) {
+  const { lang } = useI18n();
   return useMemo(() => {
-    const skills = analyzeSkillsFromRepos(repos);
-    const donut = analyzeLanguagesForDonut(repos);
+    const skills = analyzeSkillsFromRepos(repos, lang);
+    const donut = analyzeLanguagesForDonut(repos, lang);
 
     return {
       skills,
-      skillsCountNote: skills.length > 0 ? `${skills.length} skill(s) mapeadas` : "Sem skills detectadas",
+      skillsCountNote:
+        skills.length > 0
+          ? translate(lang, "skills.countNote", { count: skills.length })
+          : translate(lang, "skills.none"),
       languages: donut.slices,
       totalLanguagesCount: donut.totalLanguages,
       totalBytes: donut.totalBytes,
-      chartNote: donut.totalLanguages > 0 ? `${donut.totalLanguages} linguagem(ns)` : "Sem dados"
+      chartNote:
+        donut.totalLanguages > 0
+          ? translate(lang, "skills.languagesNote", { count: donut.totalLanguages })
+          : translate(lang, "skills.noLanguages")
     };
-  }, [repos]);
+  }, [repos, lang]);
 }

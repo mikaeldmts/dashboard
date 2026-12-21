@@ -5,9 +5,11 @@ import {
   FALLBACK_REPOS,
   SKILL_COLORS,
   SKILL_DESCRIPTIONS,
+  SKILL_DESCRIPTIONS_EN,
   SKILL_META,
   resolveAppConfig
 } from "./constants.js";
+import { translate } from "./i18n.jsx";
 
 export class RateLimitError extends Error {
   constructor(resetAtMs) {
@@ -162,13 +164,13 @@ function createRateLimitError(response, username) {
   return new RateLimitError(fallbackReset);
 }
 
-export function formatDate(value) {
+export function formatDate(value, lang = "pt") {
   if (!value) return "-";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
 
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "pt-BR", {
     dateStyle: "short",
     timeStyle: "short"
   }).format(date);
@@ -199,8 +201,11 @@ export function getSkillMeta(skillName) {
   return SKILL_META[skillName] || { icon: "code", label: "Code", color: getSkillColor(skillName) };
 }
 
-export function getSkillDescription(skillName) {
-  return SKILL_DESCRIPTIONS[skillName] || "Tecnologia utilizada em projetos reais do GitHub.";
+export function getSkillDescription(skillName, lang = "pt") {
+  if (lang === "en") {
+    return SKILL_DESCRIPTIONS_EN[skillName] || translate("en", "skill.desc.default");
+  }
+  return SKILL_DESCRIPTIONS[skillName] || translate("pt", "skill.desc.default");
 }
 
 const GITHUB_API_ORIGIN = "https://api.github.com";
@@ -287,6 +292,8 @@ export function readCachedDashboardSnapshot(username = APP_CONFIG.githubUsername
 }
 
 export async function fetchDashboardData(usernameOverride, options = {}) {
+  const lang = options.lang === "en" ? "en" : "pt";
+  const tr = (key, vars) => translate(lang, key, vars);
   const runtimeConfig = resolveAppConfig();
   const username = usernameOverride || runtimeConfig.githubUsername;
   const profileCacheTtlMs = options.profileCacheTtlMs ?? runtimeConfig.profileCacheTtlMs;
@@ -307,7 +314,7 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
     hasValidProfile && Number.isFinite(profileEntry?.updatedAt) ? profileEntry.updatedAt : 0,
     hasValidRepos && Number.isFinite(reposEntry?.updatedAt) ? reposEntry.updatedAt : 0
   );
-  const cachedSyncedAt = cachedLatestUpdatedAt > 0 ? formatDate(cachedLatestUpdatedAt) : "-";
+  const cachedSyncedAt = cachedLatestUpdatedAt > 0 ? formatDate(cachedLatestUpdatedAt, lang) : "-";
 
   const needProfileFetch =
     force ||
@@ -322,13 +329,13 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
 
   if (!needProfileFetch && !needReposFetch) {
     if (activeRateLimitResetMs) {
-      const resetText = formatDate(activeRateLimitResetMs);
+      const resetText = formatDate(activeRateLimitResetMs, lang);
       return {
         profile: hasValidProfile ? profileEntry.data : FALLBACK_PROFILE,
         repos: hasValidRepos ? reposEntry.data : FALLBACK_REPOS,
         statusText: initialHasFallbackCache
-          ? `Rate limit da API. Exibindo fallback ate ${resetText}`
-          : `Rate limit. Exibindo cache ate ${resetText}`,
+          ? tr("github.status.rateLimitFallback", { date: resetText })
+          : tr("github.status.rateLimitCache", { date: resetText }),
         statusVariant: "ratelimit",
         syncedAt: cachedSyncedAt,
         error: null,
@@ -342,7 +349,7 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
     return {
       profile: hasValidProfile ? profileEntry.data : null,
       repos: hasValidRepos ? reposEntry.data : [],
-      statusText: "Online (cache local)",
+      statusText: tr("github.status.onlineCache"),
       statusVariant: "cache",
       syncedAt: cachedSyncedAt,
       error: null,
@@ -418,9 +425,9 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
     return {
       profile: profileData,
       repos: Array.isArray(reposData) ? reposData : [],
-      statusText: "Online",
+      statusText: tr("github.status.online"),
       statusVariant: "online",
-      syncedAt: formatDate(new Date().toISOString()),
+      syncedAt: formatDate(new Date().toISOString(), lang),
       error: null,
       isFallback: resultingFallback,
       isRateLimited: Boolean(getRateLimitResetMs(username)),
@@ -436,7 +443,7 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
     const hasUsableRepos = hasValidRepos || fetchedFreshRepos;
 
     if (error instanceof RateLimitError) {
-      const resetText = formatDate(error.resetAtMs);
+      const resetText = formatDate(error.resetAtMs, lang);
 
       if (hasUsableProfile && hasUsableRepos) {
         const usedFallbackCache = Boolean(profileEntry?.isFallback || reposEntry?.isFallback);
@@ -444,10 +451,10 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
           profile: profileData,
           repos: reposData,
           statusText: usedFallbackCache
-            ? `Rate limit da API. Exibindo fallback ate ${resetText}`
-            : `Rate limit. Exibindo cache ate ${resetText}`,
+            ? tr("github.status.rateLimitFallback", { date: resetText })
+            : tr("github.status.rateLimitCache", { date: resetText }),
           statusVariant: "ratelimit",
-          syncedAt: formatDate(new Date().toISOString()),
+          syncedAt: formatDate(new Date().toISOString(), lang),
           error,
           isFallback: usedFallbackCache,
           isRateLimited: true,
@@ -461,9 +468,9 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
         return {
           profile: profileData,
           repos: FALLBACK_REPOS,
-          statusText: `Rate limit. Exibindo perfil salvo e repos fallback ate ${resetText}`,
+          statusText: tr("github.status.rateLimitProfileFallback", { date: resetText }),
           statusVariant: "ratelimit",
-          syncedAt: formatDate(new Date().toISOString()),
+          syncedAt: formatDate(new Date().toISOString(), lang),
           error,
           isFallback: true,
           isRateLimited: true,
@@ -478,9 +485,9 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
       return {
         profile: FALLBACK_PROFILE,
         repos: FALLBACK_REPOS,
-        statusText: `Rate limit da API. Exibindo fallback ate ${resetText}`,
+        statusText: tr("github.status.rateLimitFallback", { date: resetText }),
         statusVariant: "ratelimit",
-        syncedAt: formatDate(new Date().toISOString()),
+        syncedAt: formatDate(new Date().toISOString(), lang),
         error,
         isFallback: true,
         isRateLimited: true,
@@ -498,9 +505,9 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
       return {
         profile: FALLBACK_PROFILE,
         repos: hasUsableRepos ? reposData : FALLBACK_REPOS,
-        statusText: "Erro temporario da API. Exibindo fallback local.",
+        statusText: tr("github.status.tempError"),
         statusVariant: "error",
-        syncedAt: formatDate(new Date().toISOString()),
+        syncedAt: formatDate(new Date().toISOString(), lang),
         error,
         isFallback: true,
         isRateLimited: Boolean(getRateLimitResetMs(username)),
@@ -514,9 +521,9 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
       return {
         profile: profileData,
         repos: FALLBACK_REPOS,
-        statusText: "Erro temporario da API. Exibindo fallback local.",
+        statusText: tr("github.status.tempError"),
         statusVariant: "error",
-        syncedAt: formatDate(new Date().toISOString()),
+        syncedAt: formatDate(new Date().toISOString(), lang),
         error,
         isFallback: true,
         isRateLimited: Boolean(getRateLimitResetMs(username)),
@@ -531,9 +538,9 @@ export async function fetchDashboardData(usernameOverride, options = {}) {
         bio: error?.message || profileData?.bio
       },
       repos: reposData,
-      statusText: "Erro",
+      statusText: tr("github.status.error"),
       statusVariant: "error",
-      syncedAt: formatDate(new Date().toISOString()),
+      syncedAt: formatDate(new Date().toISOString(), lang),
       error,
       isFallback: Boolean(profileEntry?.isFallback || reposEntry?.isFallback),
       isRateLimited: Boolean(getRateLimitResetMs(username)),

@@ -1,11 +1,12 @@
 import { createPortal } from "react-dom";
-import { DOMAIN_LABEL } from "../lib/worldAnalysis.js";
+import { DOMAIN_LABEL, getDomainLabel } from "../lib/worldAnalysis.js";
+import { useI18n } from "../lib/i18n.jsx";
 
-function formatStamp(iso) {
+function formatStamp(iso, lang = "pt") {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("pt-BR", {
+  return date.toLocaleString(lang === "en" ? "en-US" : "pt-BR", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -21,8 +22,10 @@ function formatStamp(iso) {
  * o botão "Salvar análises" abre a caixa nativa, onde o visitante escolhe
  * "Salvar como PDF". Nenhuma dependência extra é necessária.
  */
-export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generatedAt, stats }) {
+export function WorldReport({ cards = [], scopeLabel, generatedAt, stats }) {
+  const { t, lang } = useI18n();
   if (typeof document === "undefined" || !cards.length) return null;
+  const resolvedScope = scopeLabel || t("world.scope.global");
 
   const newest = cards[0];
   const quakes = stats?.quakes24h ?? 0;
@@ -34,45 +37,43 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
         <header className="wr-head">
           <div className="wr-brand">
             <span className="wr-logo">World Analysis</span>
-            <span className="wr-sub">Observatório planetário · relatório de sinais</span>
+            <span className="wr-sub">{t("report.subtitle")}</span>
           </div>
           <div className="wr-head-meta">
-            <span>{formatStamp(generatedAt)}</span>
+            <span>{formatStamp(generatedAt, lang)}</span>
             <span>
-              {cards.length} {cards.length === 1 ? "análise" : "análises"} · ciclo de 40s
+              {cards.length} {cards.length === 1 ? t("report.countOne") : t("report.countMany")} ·{" "}
+              {t("report.cycle")}
             </span>
           </div>
         </header>
 
         <section className="wr-title-block">
-          <span className="wr-kicker">Escopo ativo</span>
-          <h1>{scopeLabel}</h1>
-          <p>
-            Síntese consolidada de geopolítica, mercados, tecnologia, clima, sensores sísmicos e
-            previsões assistidas por IA.
-          </p>
+          <span className="wr-kicker">{t("report.scopeKicker")}</span>
+          <h1>{resolvedScope}</h1>
+          <p>{t("report.description")}</p>
         </section>
 
-        <section className="wr-stats" aria-label="Indicadores do recorte">
+        <section className="wr-stats" aria-label={t("report.statsAria")}>
           <div className="wr-stat">
-            <span>Índice de intensidade</span>
+            <span>{t("report.intensity")}</span>
             <strong>{newest.tension}/100</strong>
-            <small>{newest.statusLabel || "Leitura consolidada"}</small>
+            <small>{newest.statusLabel || t("report.defaultStatus")}</small>
           </div>
           <div className="wr-stat">
-            <span>Sinais verificados</span>
+            <span>{t("report.signals")}</span>
             <strong>{newest.articleCount}</strong>
-            <small>{newest.sourceCount} fontes ativas</small>
+            <small>{t("report.activeSources", { count: newest.sourceCount })}</small>
           </div>
           <div className="wr-stat">
-            <span>Confiança de fusão</span>
+            <span>{t("report.confidence")}</span>
             <strong>{newest.confidence}%</strong>
-            <small>Ciclo mais recente</small>
+            <small>{t("report.latestCycle")}</small>
           </div>
           <div className="wr-stat">
-            <span>Sensores 24h</span>
-            <strong>{quakes} sismos</strong>
-            <small>{naturalEvents} fenômenos NASA</small>
+            <span>{t("report.sensors")}</span>
+            <strong>{t("report.quakes", { count: quakes })}</strong>
+            <small>{t("report.nasaEvents", { count: naturalEvents })}</small>
           </div>
         </section>
 
@@ -90,11 +91,11 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
               >
                 <div className="wr-card-head">
                   <span className="wr-card-id">
-                    Análise {String(card.version).padStart(2, "0")}
+                    {t("report.cardId", { n: String(card.version).padStart(2, "0") })}
                   </span>
                   <span className="wr-card-angle">{card.angle}</span>
                   <span className="wr-card-stamp">{card.stamp}</span>
-                  {cardIndex === 0 && <span className="wr-card-badge">mais recente</span>}
+                  {cardIndex === 0 && <span className="wr-card-badge">{t("report.latestBadge")}</span>}
                 </div>
 
                 <div className="wr-brief">
@@ -107,7 +108,11 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
                   <div className="wr-highlights">
                     {card.highlights.slice(0, 3).map((highlight, highlightIndex) => (
                       <div key={`${highlight.title}-${highlightIndex}`} className="wr-highlight">
-                        <span>{DOMAIN_LABEL[highlight.domain] || "Sinal"}</span>
+                        <span>
+                          {lang === "en"
+                            ? getDomainLabel(highlight.domain, "en") || t("report.signal")
+                            : DOMAIN_LABEL[highlight.domain] || t("report.signal")}
+                        </span>
                         <strong>{highlight.title}</strong>
                         {highlight.detail && <p>{highlight.detail}</p>}
                       </div>
@@ -117,7 +122,7 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
 
                 {card.predictions?.length > 0 && (
                   <div className="wr-predictions">
-                    <span className="wr-predictions-title">Cenários prováveis</span>
+                    <span className="wr-predictions-title">{t("report.scenarios")}</span>
                     {card.predictions.slice(0, 3).map((prediction, predictionIndex) => (
                       <div
                         key={`${prediction.title}-${predictionIndex}`}
@@ -131,8 +136,13 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
                           <i style={{ width: `${Math.max(4, Math.min(100, Number(prediction.probability) || 0))}%` }} />
                         </div>
                         <small>
-                          {prediction.horizon} · impacto {prediction.impact}
-                          {prediction.trigger ? ` · gatilho: ${prediction.trigger}` : ""}
+                          {prediction.horizon} ·{" "}
+                          {t("report.impact", {
+                            impact: t(`impact.${prediction.impact}`)
+                          })}
+                          {prediction.trigger
+                            ? ` · ${t("report.trigger", { trigger: prediction.trigger })}`
+                            : ""}
                         </small>
                       </div>
                     ))}
@@ -140,11 +150,15 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
                 )}
 
                 <div className="wr-card-foot">
-                  <span>Confiança {card.confidence}%</span>
-                  <span>{card.articleCount} sinais</span>
-                  <span>{card.sourceCount} fontes</span>
-                  {card.monidSignals ? <span>{card.monidSignals} sinais Monid</span> : null}
-                  <span>{card.aiModel ? `Modelo ${card.aiModel}` : "Análise preditiva"}</span>
+                  <span>{t("report.confidenceValue", { value: card.confidence })}</span>
+                  <span>{t("report.cardSignals", { count: card.articleCount })}</span>
+                  <span>{t("report.cardSources", { count: card.sourceCount })}</span>
+                  {card.monidSignals ? (
+                    <span>{t("report.monidSignals", { count: card.monidSignals })}</span>
+                  ) : null}
+                  <span>
+                    {card.aiModel ? t("report.model", { model: card.aiModel }) : t("report.predictive")}
+                  </span>
                 </div>
               </article>
             );
@@ -152,8 +166,8 @@ export function WorldReport({ cards = [], scopeLabel = "Pulso Global", generated
         </section>
 
         <footer className="wr-foot">
-          <span>World Analysis · observatório em tempo real</span>
-          <span>Gerado em {formatStamp(generatedAt)}</span>
+          <span>{t("report.footer")}</span>
+          <span>{t("report.generatedAt", { date: formatStamp(generatedAt, lang) })}</span>
         </footer>
       </article>
     </div>,

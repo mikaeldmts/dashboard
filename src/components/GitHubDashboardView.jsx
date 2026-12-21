@@ -7,6 +7,7 @@ import { LanguagesCard } from "./LanguagesCard.jsx";
 import { OverthinkerGitHubPanel } from "./OverthinkerChat.jsx";
 import { SkillsGrid } from "./SkillsGrid.jsx";
 import { TelemetryCard } from "./TelemetryCard.jsx";
+import { useI18n } from "../lib/i18n.jsx";
 
 const layoutContainerVariants = {
   hidden: {},
@@ -37,6 +38,7 @@ export function GitHubDashboardView({
   chartNote,
   ghStatusText
 }) {
+  const { t } = useI18n();
   return (
     <motion.main
       className="github-dashboard-layout"
@@ -48,7 +50,7 @@ export function GitHubDashboardView({
       <motion.section
         className="github-chat-hero"
         variants={cardVariants}
-        aria-label="Overthinker — tira-dúvidas do dashboard"
+        aria-label={t("dashboard.chatAria")}
       >
         <OverthinkerGitHubPanel
           profile={profile}
@@ -91,7 +93,7 @@ export function GitHubDashboardView({
       <Footer />
 
       <div className="admin-access-row">
-        <a className="admin-access-link" href="login.html" title="Acesso ao painel administrativo">
+        <a className="admin-access-link" href="login.html" title={t("dashboard.adminTitle")}>
           <Lock size={11} aria-hidden="true" />
           Admin
         </a>

@@ -127,6 +127,31 @@ export const SKILL_DESCRIPTIONS = {
   Markdown: "Documentacao tecnica clara para projetos e repositorios."
 };
 
+export const SKILL_DESCRIPTIONS_EN = {
+  JavaScript: "Main language for dynamic interfaces and complete web applications.",
+  TypeScript: "Static typing for robust codebases and long-term maintenance.",
+  HTML: "Semantic structure for accessible and well-organized pages.",
+  CSS: "Styling and responsiveness focused on visual experience.",
+  Python: "Automation and backend for data tasks and productivity.",
+  Java: "Solid foundation for enterprise applications and robust APIs.",
+  PHP: "Server-side web development with database integration.",
+  "C#": "Object-oriented development in the .NET ecosystem for APIs and corporate systems.",
+  React: "UI componentization for modern, reactive frontends.",
+  "Node.js": "Runtime for backend APIs and services in JavaScript.",
+  Firebase: "Backend as a Service for real-time data and integrations.",
+  Git: "Code versioning and team collaboration.",
+  GitHub: "Hosting, review and project management platform.",
+  "API REST": "Service architecture for integration between systems.",
+  "Express.js": "Minimalist framework for Node.js APIs.",
+  Bootstrap: "CSS framework for quickly building responsive interfaces.",
+  "Vue.js": "Progressive framework for interactive web interfaces.",
+  Angular: "Complete framework for large-scale front-end applications.",
+  Docker: "Containerization to standardize development and deployment environments.",
+  SQL: "Queries and data modeling in relational databases.",
+  JSON: "Data interchange format used in API integrations.",
+  Markdown: "Clear technical documentation for projects and repositories."
+};
+
 export const SKILL_META = {
   JavaScript: { icon: "js", label: "JS", color: SKILL_COLORS.JavaScript },
   TypeScript: { icon: "ts", label: "TS", color: SKILL_COLORS.TypeScript },
@@ -202,9 +227,54 @@ export const FALLBACK_PROFILE = {
 };
 
 export const SPOKEN_LANGUAGES = [
-  { flag: "🇧🇷", name: "Português", level: "Nativo", native: true },
-  { flag: "🇺🇸", name: "Inglês", level: "Fluente", native: false },
-  { flag: "🇫🇷", name: "Francês", level: "Intermediário", native: false },
-  { flag: "🇨🇳", name: "Mandarim", level: "Básico", native: false },
-  { flag: "🇮🇱", name: "Hebraico", level: "Básico", native: false }
+  {
+    flag: "🇧🇷",
+    name: "Português",
+    level: "Nativo",
+    nameEn: "Portuguese",
+    levelEn: "Native",
+    nameKey: "langs.portuguese",
+    levelKey: "langs.levelNative",
+    native: true
+  },
+  {
+    flag: "🇺🇸",
+    name: "Inglês",
+    level: "Fluente",
+    nameEn: "English",
+    levelEn: "Fluent",
+    nameKey: "langs.english",
+    levelKey: "langs.levelFluent",
+    native: false
+  },
+  {
+    flag: "🇫🇷",
+    name: "Francês",
+    level: "Intermediário",
+    nameEn: "French",
+    levelEn: "Intermediate",
+    nameKey: "langs.french",
+    levelKey: "langs.levelIntermediate",
+    native: false
+  },
+  {
+    flag: "🇨🇳",
+    name: "Mandarim",
+    level: "Básico",
+    nameEn: "Mandarin",
+    levelEn: "Basic",
+    nameKey: "langs.mandarin",
+    levelKey: "langs.levelBasic",
+    native: false
+  },
+  {
+    flag: "🇮🇱",
+    name: "Hebraico",
+    level: "Básico",
+    nameEn: "Hebrew",
+    levelEn: "Basic",
+    nameKey: "langs.hebrew",
+    levelKey: "langs.levelBasic",
+    native: false
+  }
 ];

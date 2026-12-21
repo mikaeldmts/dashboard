@@ -12,6 +12,7 @@ import {
 } from "../lib/telemetry.js";
 import { useOrganicLoop, useOrganicRows, useOrganicValue } from "../lib/organic.js";
 import { createSizeTracker, getPerfProfile, startFrameLoop } from "../lib/performance.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 const TONE = {
   conflict: "#f87171",
@@ -53,11 +54,11 @@ const SPECTRAL_CHANNELS = BAND_PLAN.flatMap(([band, tone], group) =>
 );
 
 const PIPELINE_STAGES = [
-  { id: "ingest", label: "Ingestão", meta: "RSS · USGS · EONET · MONID" },
-  { id: "normalize", label: "Normalização", meta: "NLP multilíngue" },
-  { id: "entities", label: "Entidades", meta: "NER · geo-resolução" },
-  { id: "correlate", label: "Correlação", meta: "grafo multifonte" },
-  { id: "fuse", label: "Fusão", meta: "índice · confiança" }
+  { id: "ingest" },
+  { id: "normalize" },
+  { id: "entities" },
+  { id: "correlate" },
+  { id: "fuse" }
 ];
 
 function shortSource(name = "") {
@@ -66,7 +67,7 @@ function shortSource(name = "") {
   return `${clean.slice(0, 14)}.`;
 }
 
-function buildStreamLines({ articles = [], hotspots = [], quakes = [], eonet = [], tensionIndex = 60 }) {
+function buildStreamLines({ articles = [], hotspots = [], quakes = [], eonet = [], tensionIndex = 60, t }) {
   const lines = [];
 
   articles.slice(0, 9).forEach((article) => {
@@ -89,7 +90,12 @@ function buildStreamLines({ articles = [], hotspots = [], quakes = [], eonet = [
     lines.push({
       tag: "TRILHA",
       tone: TONE[spot.domain] || TONE.tech,
-      text: `${spot.iso2} · ${spot.mentions} menções · índice ${spot.intensity} · ${spot.leadHeadline || "sinal agregado"}`
+      text: t("signal.track.mentions", {
+        iso: spot.iso2,
+        mentions: spot.mentions,
+        intensity: spot.intensity,
+        headline: spot.leadHeadline || t("signal.track.aggregated")
+      })
     });
   });
 
@@ -97,24 +103,32 @@ function buildStreamLines({ articles = [], hotspots = [], quakes = [], eonet = [
     lines.push({
       tag: "ORBITAL",
       tone: "#34d399",
-      text: `${event.category || "Evento"} · ${event.title}`
+      text: `${event.category || t("signal.event")} · ${event.title}`
     });
   });
 
   lines.push({
-    tag: "FUSÃO",
+    tag: t("signal.stage.fuse").toUpperCase(),
     tone: "#d4d4d4",
-    text: `${articles.length} sinais normalizados · ${hotspots.length} trilhas ativas · índice consolidado ${tensionIndex}`
+    text: t("signal.fusion.normalized", {
+      articles: articles.length,
+      hotspots: hotspots.length,
+      tension: tensionIndex
+    })
   });
   lines.push({
     tag: "AGENTE",
     tone: "#d4d4d4",
-    text: `hipótese reavaliada · confiança ${Math.min(97, 62 + Math.round(tensionIndex * 0.3))}% · janela 24h`
+    text: t("signal.fusion.hypothesis", {
+      confidence: Math.min(97, 62 + Math.round(tensionIndex * 0.3))
+    })
   });
   lines.push({
-    tag: "ÍNDICE",
+    tag: t("world.brief.index"),
     tone: "#fbbf24",
-    text: `recalibração incremental concluída · desvio ${(0.12 + (tensionIndex % 7) * 0.03).toFixed(2)}σ`
+    text: t("signal.fusion.recalibration", {
+      deviation: (0.12 + (tensionIndex % 7) * 0.03).toFixed(2)
+    })
   });
 
   return lines;
@@ -129,6 +143,7 @@ function hexToRgbaSafe(tone, alpha) {
 /* ------------------------------------------------------------------ */
 
 function SpectralArray({ seedBase }) {
+  const { t } = useI18n();
   const canvasRef = useRef(null);
   // Cada canal tem o próprio relógio: as barras não sobem em uníssono.
   const levels = useOrganicRows(
@@ -267,15 +282,15 @@ function SpectralArray({ seedBase }) {
     <article className="signal-card signal-card--spectral">
       <div className="signal-card-head">
         <div>
-          <span className="world-card-kicker">ARRAY DE AQUISIÇÃO · BANDA LARGA</span>
-          <h3>Varredura Espectral 16 Canais</h3>
+          <span className="world-card-kicker">{t("signal.spectral.kicker")}</span>
+          <h3>{t("signal.spectral.title")}</h3>
         </div>
         <Activity size={16} className="world-card-icon" aria-hidden="true" />
       </div>
 
       <div className="signal-spectral-body">
         <div className="signal-spectral-canvas">
-          <canvas ref={canvasRef} aria-label="Cascata espectral de aquisição contínua" />
+          <canvas ref={canvasRef} aria-label={t("signal.spectral.aria")} />
           <div className="signal-spectral-scale" aria-hidden="true">
             <span>0.4 GHz</span>
             <span>1.8 GHz</span>
@@ -313,6 +328,7 @@ function SpectralArray({ seedBase }) {
 /* ------------------------------------------------------------------ */
 
 function FusionPipeline({ seedBase, lines, throughput }) {
+  const { t, lang } = useI18n();
   const stages = useOrganicRows(
     PIPELINE_STAGES.length,
     { baseMs: 780, spread: 0.5, seed: seedBase + 41 },
@@ -353,8 +369,8 @@ function FusionPipeline({ seedBase, lines, throughput }) {
     <article className="signal-card">
       <div className="signal-card-head">
         <div>
-          <span className="world-card-kicker">ORQUESTRAÇÃO DE AGENTES</span>
-          <h3>Cadeia de Fusão Multifonte</h3>
+          <span className="world-card-kicker">{t("signal.fusion.kicker")}</span>
+          <h3>{t("signal.fusion.title")}</h3>
         </div>
         <Sparkles size={16} className="world-card-icon" aria-hidden="true" />
       </div>
@@ -367,15 +383,15 @@ function FusionPipeline({ seedBase, lines, throughput }) {
           >
             <span className="fusion-stage-dot" />
             <div className="fusion-stage-meta">
-              <strong>{stage.label}</strong>
-              <small>{stage.meta}</small>
+              <strong>{t(`signal.stage.${stage.id}`)}</strong>
+              <small>{t(`signal.stage.${stage.id}Meta`)}</small>
             </div>
             <div className="fusion-stage-track">
               <i style={{ width: `${Math.round(stage.load * 100)}%` }} />
             </div>
             <span className="fusion-stage-readout">
               {stage.latency}ms
-              <em>{stage.processed.toLocaleString("pt-BR")}</em>
+              <em>{stage.processed.toLocaleString(lang === "en" ? "en-US" : "pt-BR")}</em>
             </span>
           </div>
         ))}
@@ -383,7 +399,7 @@ function FusionPipeline({ seedBase, lines, throughput }) {
 
       <div className="fusion-log">
         <div className="fusion-log-head">
-          <span>RASTRO DE DECISÃO</span>
+          <span>{t("signal.fusion.trail")}</span>
           <span className="fusion-log-live">
             <i />
             streaming
@@ -411,6 +427,7 @@ function FusionPipeline({ seedBase, lines, throughput }) {
 /* ------------------------------------------------------------------ */
 
 function CorroborationMatrix({ seedBase, sources, breakdown }) {
+  const { t, lang } = useI18n();
   const matrix = useOrganicRows(
     sources.length,
     { baseMs: 1450, spread: 0.5, seed: seedBase + 97 },
@@ -447,17 +464,17 @@ function CorroborationMatrix({ seedBase, sources, breakdown }) {
     <article className="signal-card">
       <div className="signal-card-head">
         <div>
-          <span className="world-card-kicker">CORROBORAÇÃO CRUZADA</span>
-          <h3>Convergência por Fonte</h3>
+          <span className="world-card-kicker">{t("signal.corro.kicker")}</span>
+          <h3>{t("signal.corro.title")}</h3>
         </div>
         <TrendingUp size={16} className="world-card-icon" aria-hidden="true" />
       </div>
 
       <div className="corro-grid" style={{ "--corro-cols": DOMAIN_KEYS.length }}>
-        <span className="corro-corner">FONTE</span>
+        <span className="corro-corner">{t("signal.corro.source")}</span>
         {DOMAIN_KEYS.map((key) => (
           <span key={key} className="corro-col-head" style={{ color: TONE[key] }}>
-            {DOMAIN_TAG[key]}
+            {t(`chart.axis.${key}.short`)}
           </span>
         ))}
 
@@ -480,10 +497,15 @@ function CorroborationMatrix({ seedBase, sources, breakdown }) {
 
       <div className="corro-footer">
         <span>
-          Convergência média <strong>{convergence}%</strong>
+          {t("signal.corro.average")} <strong>{convergence}%</strong>
         </span>
         <span>
-          Amostras <strong>{(sources.length * DOMAIN_KEYS.length * 7).toLocaleString("pt-BR")}</strong>
+          {t("signal.corro.samples")}{" "}
+          <strong>
+            {(sources.length * DOMAIN_KEYS.length * 7).toLocaleString(
+              lang === "en" ? "en-US" : "pt-BR"
+            )}
+          </strong>
         </span>
       </div>
     </article>
@@ -495,6 +517,7 @@ function CorroborationMatrix({ seedBase, sources, breakdown }) {
 /* ------------------------------------------------------------------ */
 
 function OrbitalAcquisition({ seedBase, site }) {
+  const { t } = useI18n();
   const canvasRef = useRef(null);
   const siteLon = site?.lon ?? -46.63;
   const siteLat = site?.lat ?? -23.55;
@@ -648,29 +671,29 @@ function OrbitalAcquisition({ seedBase, site }) {
     <article className="signal-card">
       <div className="signal-card-head">
         <div>
-          <span className="world-card-kicker">SEGMENTO DE SOLO · PASSAGEM ORBITAL</span>
-          <h3>Janela de Visada &amp; Downlink</h3>
+          <span className="world-card-kicker">{t("signal.orbital.kicker")}</span>
+          <h3>{t("signal.orbital.title")}</h3>
         </div>
         <Globe2 size={16} className="world-card-icon" aria-hidden="true" />
       </div>
 
       <div className="orbital-body">
         <div className="orbital-plot">
-          <canvas ref={canvasRef} aria-label="Plot polar de elevação e azimute das passagens orbitais" />
+          <canvas ref={canvasRef} aria-label={t("signal.orbital.aria")} />
         </div>
 
         <div className="orbital-readouts">
           <div className="orbital-readout">
-            <span>ALVO</span>
+            <span>{t("signal.orbital.target")}</span>
             <strong>{tracked.id}</strong>
-            <small>{visible.length} em visada</small>
+            <small>{t("signal.orbital.inSight", { count: visible.length })}</small>
           </div>
           <div className="orbital-readout">
-            <span>ELEVAÇÃO</span>
+            <span>{t("signal.orbital.elevation")}</span>
             <strong style={{ color: linkTone }}>
               {tracked.elevation.toFixed(1)}°
             </strong>
-            <small>azimute {tracked.azimuth.toFixed(0)}°</small>
+            <small>{t("signal.orbital.azimuth", { value: tracked.azimuth.toFixed(0) })}</small>
           </div>
           <div className="orbital-readout">
             <span>SLANT RANGE</span>
@@ -680,7 +703,11 @@ function OrbitalAcquisition({ seedBase, site }) {
           <div className="orbital-readout">
             <span>DOWNLINK</span>
             <strong>{Math.round(120 + Math.max(0, tracked.elevation) * 9.4)} Mbps</strong>
-            <small>estação ALFA-2 · ciclo {String(Math.floor(seedBase / 1000) % 900 + 100)}</small>
+            <small>
+              {t("signal.orbital.station", {
+                cycle: String(Math.floor(seedBase / 1000) % 900 + 100)
+              })}
+            </small>
           </div>
         </div>
       </div>
@@ -693,6 +720,7 @@ function OrbitalAcquisition({ seedBase, site }) {
 /* ------------------------------------------------------------------ */
 
 export function LiveIngestRail({ articles = [], stats, updatedAt }) {
+  const { t, lang } = useI18n();
   const canvasRef = useRef(null);
   const seedBase = useMemo(() => seedOf(updatedAt || "world-pulse"), [updatedAt]);
   const historyRef = useRef([]);
@@ -720,17 +748,24 @@ export function LiveIngestRail({ articles = [], stats, updatedAt }) {
     articles.slice(0, 6).forEach((article) => {
       items.push(`${article.source} → ${article.title}`);
     });
-    if (stats?.quakes24h) items.push(`USGS 24h · ${stats.quakes24h} eventos M4.5+`);
-    if (stats?.activeNaturalEvents) items.push(`NASA EONET · ${stats.activeNaturalEvents} focos ativos`);
+    if (stats?.quakes24h) items.push(t("signal.rail.usgs", { count: stats.quakes24h }));
+    if (stats?.activeNaturalEvents) {
+      items.push(t("signal.rail.nasa", { count: stats.activeNaturalEvents }));
+    }
     if (stats?.monidSignals) {
       items.push(
-        `MONID API · ${stats.monidSignals} sinais em ${stats.monidSections || 0} seções`
+        t("signal.rail.monid", {
+          signals: stats.monidSignals,
+          sections: stats.monidSections || 0
+        })
       );
     }
-    items.push(`malha de sensores · ${metrics.sources} fontes sincronizadas`);
-    items.push(`índice consolidado · atualização ${clockStamp(new Date(updatedAt || Date.now()))}`);
-    return items.length ? items : ["aguardando sincronização da malha de sensores"];
-  }, [articles, stats, metrics.sources, updatedAt]);
+    items.push(t("signal.rail.sources", { count: metrics.sources }));
+    items.push(
+      t("signal.rail.index", { stamp: clockStamp(new Date(updatedAt || Date.now())) })
+    );
+    return items.length ? items : [t("signal.rail.waiting")];
+  }, [articles, stats, metrics.sources, updatedAt, t]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -795,26 +830,26 @@ export function LiveIngestRail({ articles = [], stats, updatedAt }) {
   }, []);
 
   return (
-    <section className="ingest-rail" aria-label="Fluxo de captação em tempo real">
+    <section className="ingest-rail" aria-label={t("signal.rail.aria")}>
       <div className="ingest-rail-label">
         <span className="signal-live-dot" />
-        <span>CAPTAÇÃO AO VIVO</span>
+        <span>{t("signal.rail.live")}</span>
       </div>
 
       <div className="ingest-metric">
-        <span>VAZÃO</span>
-        <strong>{metrics.rate.toLocaleString("pt-BR")}/s</strong>
+        <span>{t("signal.rail.rate")}</span>
+        <strong>{metrics.rate.toLocaleString(lang === "en" ? "en-US" : "pt-BR")}/s</strong>
       </div>
       <div className="ingest-metric">
-        <span>FILA</span>
+        <span>{t("signal.rail.queue")}</span>
         <strong>{metrics.queue}</strong>
       </div>
       <div className="ingest-metric">
-        <span>FONTES</span>
+        <span>{t("signal.rail.sourcesLabel")}</span>
         <strong>{metrics.sources}</strong>
       </div>
       <div className="ingest-metric">
-        <span>LATÊNCIA</span>
+        <span>{t("signal.rail.latency")}</span>
         <strong>{metrics.latency}ms</strong>
       </div>
 
@@ -858,17 +893,18 @@ export function SignalAcquisitionSuite({
   tensionIndex = 60,
   updatedAt
 }) {
+  const { t } = useI18n();
   const seedBase = useMemo(() => seedOf(updatedAt || "world-pulse"), [updatedAt]);
 
   const lines = useMemo(
-    () => buildStreamLines({ articles, hotspots, quakes, eonet, tensionIndex }),
-    [articles, hotspots, quakes, eonet, tensionIndex]
+    () => buildStreamLines({ articles, hotspots, quakes, eonet, tensionIndex, t }),
+    [articles, hotspots, quakes, eonet, tensionIndex, t]
   );
 
   const sources = useMemo(() => {
     const unique = [];
     articles.forEach((article) => {
-      const name = article.source || "Agência Internacional";
+      const name = article.source || t("signal.intlAgency");
       if (!unique.includes(name)) unique.push(name);
     });
     const fallbacks = [
@@ -877,26 +913,31 @@ export function SignalAcquisitionSuite({
       "Agência Brasil",
       "USGS",
       "NASA EONET",
-      "Banco Mundial"
+      t("signal.worldBank")
     ];
     fallbacks.forEach((name) => {
       if (unique.length < 7 && !unique.includes(name)) unique.push(name);
     });
     return unique.slice(0, 7);
-  }, [articles]);
+  }, [articles, t]);
 
   const throughput = 320 + (articles.length + quakes.length + hotspots.length) * 46;
 
   return (
-    <section className="signal-suite" aria-label="Malha de sensores e correlação de sinais">
+    <section className="signal-suite" aria-label={t("signal.suite.aria")}>
       <header className="signal-suite-head">
         <div>
-          <span className="world-card-kicker">AQUISIÇÃO CONTÍNUA · FUSÃO MULTIFONTE</span>
-          <h2>Malha de Sensores &amp; Correlação de Sinais</h2>
+          <span className="world-card-kicker">{t("signal.suite.kicker")}</span>
+          <h2>{t("signal.suite.title")}</h2>
         </div>
         <div className="signal-suite-status">
           <span className="signal-live-dot" />
-          <span>{SPECTRAL_CHANNELS.length} canais · {sources.length} fontes · ciclo 24h</span>
+          <span>
+            {t("signal.suite.status", {
+              channels: SPECTRAL_CHANNELS.length,
+              sources: sources.length
+            })}
+          </span>
         </div>
       </header>
 

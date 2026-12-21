@@ -2,21 +2,22 @@ import { useState } from "react";
 import { Activity, AlertTriangle, Sparkles, TrendingUp } from "lucide-react";
 import { LiveMeter, StreamLine } from "./TerminalStream.jsx";
 import { AnalysisNav } from "./AnalysisNav.jsx";
+import { useI18n } from "../lib/i18n.jsx";
 
 const RADAR_AXES = [
-  { key: "conflict", short: "Geopolítica", full: "Conflitos & Geopolítica", color: "#f87171" },
-  { key: "economy", short: "Economia", full: "Economia & Mercados", color: "#fbbf24" },
-  { key: "tech", short: "Tecnologia", full: "Tecnologia & IA", color: "#d4d4d4" },
-  { key: "society", short: "Sociedade", full: "Política & Sociedade", color: "#b0b0b0" },
-  { key: "climate", short: "Clima", full: "Clima & Sísmico", color: "#34d399" }
+  { key: "conflict", color: "#f87171" },
+  { key: "economy", color: "#fbbf24" },
+  { key: "tech", color: "#d4d4d4" },
+  { key: "society", color: "#b0b0b0" },
+  { key: "climate", color: "#34d399" }
 ];
 
 const DOMAIN_META = {
-  conflict: { label: "Conflitos & Geopolítica", color: "#f87171" },
-  economy: { label: "Economia & Mercados", color: "#fbbf24" },
-  tech: { label: "Tecnologia & IA", color: "#d4d4d4" },
-  climate: { label: "Clima & Sísmico", color: "#34d399" },
-  society: { label: "Política & Sociedade", color: "#b0b0b0" }
+  conflict: { color: "#f87171" },
+  economy: { color: "#fbbf24" },
+  tech: { color: "#d4d4d4" },
+  climate: { color: "#34d399" },
+  society: { color: "#b0b0b0" }
 };
 
 function polarPoint(cx, cy, radius, index, total = 5) {
@@ -24,7 +25,9 @@ function polarPoint(cx, cy, radius, index, total = 5) {
   return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
 }
 
-export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }) {
+export function IntelRadarChart({ dimensions = {}, scopeLabel }) {
+  const { t } = useI18n();
+  const resolvedScope = scopeLabel || t("world.scope.global");
   const [hoveredKey, setHoveredKey] = useState(null);
   const cx = 130;
   const cy = 126;
@@ -43,15 +46,19 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
     <article className="world-panel-card">
       <div className="world-card-head">
         <div>
-          <span className="world-card-kicker">MATRIZ MULTIDIMENSIONAL</span>
-          <h3>Vetores de Intensidade · {scopeLabel}</h3>
+          <span className="world-card-kicker">{t("chart.radar.kicker")}</span>
+          <h3>{t("chart.radar.title", { scope: resolvedScope })}</h3>
         </div>
         <Activity size={17} className="world-card-icon" aria-hidden="true" />
       </div>
 
       <div className="radar-layout">
         <div className="radar-svg-wrap">
-          <svg viewBox="0 0 260 250" role="img" aria-label={`Gráfico radar de intensidade para ${scopeLabel}`}>
+          <svg
+            viewBox="0 0 260 250"
+            role="img"
+            aria-label={t("chart.radar.aria", { scope: resolvedScope })}
+          >
             {levels.map((lvl) => {
               const pts = RADAR_AXES.map((_, idx) => {
                 const [px, py] = polarPoint(cx, cy, maxR * lvl, idx, RADAR_AXES.length);
@@ -88,7 +95,7 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
                     dominantBaseline="middle"
                     className="radar-axis-label"
                   >
-                    {axis.short}
+                    {t(`chart.axis.${axis.key}.short`)}
                   </text>
                 </g>
               );
@@ -133,7 +140,7 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
               onMouseLeave={() => setHoveredKey(null)}
             >
               <div className="radar-bar-meta">
-                <span>{pt.full}</span>
+                <span>{t(`chart.axis.${pt.key}.full`)}</span>
                 <strong style={{ color: pt.color }}>{pt.value}/100</strong>
               </div>
               <div className="radar-bar-track">
@@ -151,6 +158,7 @@ export function IntelRadarChart({ dimensions = {}, scopeLabel = "Pulso Global" }
 }
 
 function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
+  const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(null);
   const years = gdpSeries.length >= inflationSeries.length
     ? gdpSeries.map((d) => d.year)
@@ -158,9 +166,7 @@ function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
 
   if (years.length < 2) {
     return (
-      <div className="chart-empty-note">
-        Série histórica anual em atualização pelo Banco Mundial para este território.
-      </div>
+      <div className="chart-empty-note">{t("chart.macro.empty")}</div>
     );
   }
 
@@ -199,20 +205,22 @@ function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
     <div className="macro-chart-box">
       <div className="macro-chart-legend">
         <span>
-          <i style={{ background: "#d4d4d4" }} /> PIB Real (% a.a.)
+          <i style={{ background: "#d4d4d4" }} /> {t("chart.macro.gdp")}
         </span>
         <span>
-          <i style={{ background: "#fbbf24" }} /> Inflação (% a.a.)
+          <i style={{ background: "#fbbf24" }} /> {t("chart.macro.inflation")}
         </span>
         {activeYear && (
           <strong className="macro-chart-readout">
-            {activeYear}: PIB {gdpMap.has(activeYear) ? `${gdpMap.get(activeYear)}%` : "N/D"} ·
-            Inflação {infMap.has(activeYear) ? `${infMap.get(activeYear)}%` : "N/D"}
+            {activeYear}: {t("chart.macro.readoutGdp")}{" "}
+            {gdpMap.has(activeYear) ? `${gdpMap.get(activeYear)}%` : t("chart.macro.nd")} ·{" "}
+            {t("chart.macro.readoutInflation")}{" "}
+            {infMap.has(activeYear) ? `${infMap.get(activeYear)}%` : t("chart.macro.nd")}
           </strong>
         )}
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="macro-svg" role="img" aria-label="Evolução histórica do PIB e Inflação">
+      <svg viewBox={`0 0 ${W} ${H}`} className="macro-svg" role="img" aria-label={t("chart.macro.aria")}>
         <line
           x1={padX}
           y1={zeroY}
@@ -271,14 +279,13 @@ function MacroLineChart({ gdpSeries = [], inflationSeries = [] }) {
 }
 
 function SeismicPulseChart({ quakes = [] }) {
+  const { t } = useI18n();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const slice = quakes.slice(0, 14);
 
   if (!slice.length) {
     return (
-      <div className="chart-empty-note">
-        Nenhum abalo sísmico acima de M4.5 reportado no momento.
-      </div>
+      <div className="chart-empty-note">{t("chart.seismic.empty")}</div>
     );
   }
 
@@ -287,7 +294,7 @@ function SeismicPulseChart({ quakes = [] }) {
   return (
     <div className="seismic-chart-box">
       <div className="seismic-header-row">
-        <span>SISMOS 24H (USGS M4.5+)</span>
+        <span>{t("chart.seismic.header")}</span>
         {active && (
           <strong>
             M{active.mag.toFixed(1)} · {active.place}
@@ -295,7 +302,7 @@ function SeismicPulseChart({ quakes = [] }) {
         )}
       </div>
 
-      <div className="seismic-bars" role="list" aria-label="Últimos terremotos globais acima de 4.5">
+      <div className="seismic-bars" role="list" aria-label={t("chart.seismic.aria")}>
         {slice.map((q, idx) => {
           const heightPct = Math.min(100, Math.max(22, ((q.mag - 4.0) / 3.5) * 100));
           const isHigh = q.mag >= 5.5;
@@ -331,11 +338,12 @@ export function TelemetryAnalyticsCard({
   macro = null,
   countryName = ""
 }) {
+  const { t, lang } = useI18n();
   const formatPop = (num) => {
-    if (!num) return "N/D";
-    if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)} bi`;
-    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)} mi`;
-    return num.toLocaleString("pt-BR");
+    if (!num) return t("chart.macro.nd");
+    if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}${t("chart.macro.billion")}`;
+    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}${t("chart.macro.million")}`;
+    return num.toLocaleString(lang === "en" ? "en-US" : "pt-BR");
   };
 
   return (
@@ -343,12 +351,14 @@ export function TelemetryAnalyticsCard({
       <div className="world-card-head">
         <div>
           <span className="world-card-kicker">
-            {mode === "country" ? "TELEMETRIA ESTRUTURAL & TEMÁTICA" : "DISTRIBUIÇÃO & SENSORES 24H"}
+            {mode === "country"
+              ? t("chart.telemetry.kickerCountry")
+              : t("chart.telemetry.kickerGlobal")}
           </span>
           <h3>
             {mode === "country"
-              ? `Indicadores Macro · ${countryName}`
-              : "Volume Temático & Pulso Sísmico"}
+              ? t("chart.telemetry.titleCountry", { country: countryName })
+              : t("chart.telemetry.titleGlobal")}
           </h3>
         </div>
         <TrendingUp size={17} className="world-card-icon" aria-hidden="true" />
@@ -356,7 +366,7 @@ export function TelemetryAnalyticsCard({
 
       {/* Stacked proportion bar of today's live news */}
       <div className="domain-stack-section">
-        <div className="domain-stack-bar" aria-label="Proporção temática das notícias em tempo real">
+        <div className="domain-stack-bar" aria-label={t("chart.telemetry.stackAria")}>
           {breakdown
             .filter((b) => b.count > 0)
             .map((b) => (
@@ -366,7 +376,7 @@ export function TelemetryAnalyticsCard({
                   width: `${Math.max(6, b.share)}%`,
                   background: DOMAIN_META[b.key]?.color || "#f0f0f0"
                 }}
-                title={`${b.label}: ${b.share}% (${b.count})`}
+                title={`${t(`chart.axis.${b.key}.full`)}: ${b.share}% (${b.count})`}
               />
             ))}
         </div>
@@ -375,7 +385,7 @@ export function TelemetryAnalyticsCard({
           {breakdown.map((b) => (
             <span key={b.key}>
               <i style={{ background: DOMAIN_META[b.key]?.color || "#f0f0f0" }} />
-              {b.label.split(" ")[0]} <strong>{b.share}%</strong>
+              {t(`chart.axis.${b.key}.short`)} <strong>{b.share}%</strong>
             </span>
           ))}
         </div>
@@ -385,19 +395,21 @@ export function TelemetryAnalyticsCard({
         <>
           <div className="country-macro-kpis">
             <div className="macro-kpi">
-              <span>População</span>
+              <span>{t("chart.macro.population")}</span>
               <strong>{formatPop(macro.population)}</strong>
             </div>
             <div className="macro-kpi">
-              <span>Conectividade</span>
-              <strong>{macro.internetPct != null ? `${macro.internetPct}%` : "N/D"}</strong>
+              <span>{t("chart.macro.connectivity")}</span>
+              <strong>
+                {macro.internetPct != null ? `${macro.internetPct}%` : t("chart.macro.nd")}
+              </strong>
             </div>
             <div className="macro-kpi">
-              <span>Último PIB</span>
+              <span>{t("chart.macro.lastGdp")}</span>
               <strong>
                 {macro.gdpGrowthSeries?.length
                   ? `${macro.gdpGrowthSeries[macro.gdpGrowthSeries.length - 1].value}%`
-                  : "N/D"}
+                  : t("chart.macro.nd")}
               </strong>
             </div>
           </div>
@@ -415,6 +427,7 @@ export function TelemetryAnalyticsCard({
 }
 
 function ProbabilityRing({ value = 50, impact = "Alto" }) {
+  const { t } = useI18n();
   const radius = 21;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(5, Math.min(98, Number(value) || 50));
@@ -423,7 +436,7 @@ function ProbabilityRing({ value = 50, impact = "Alto" }) {
     impact === "Crítico" ? "#f87171" : impact === "Alto" ? "#fbbf24" : "#d4d4d4";
 
   return (
-    <div className="prob-ring" aria-label={`Probabilidade estimada de ${clamped}%`}>
+    <div className="prob-ring" aria-label={t("chart.prob.aria", { value: clamped })}>
       <svg width="54" height="54" viewBox="0 0 54 54">
         <circle
           cx="27"
@@ -453,21 +466,27 @@ function ProbabilityRing({ value = 50, impact = "Alto" }) {
 
 export function PredictionsDeck({
   predictions = [],
-  scopeLabel = "Cenário Global",
+  scopeLabel,
   aiModel = "",
   history = null
 }) {
+  const { t } = useI18n();
+  const resolvedScope = scopeLabel || t("world.scenario.global");
   return (
-    <section className="predictions-section" aria-label="Previsões estratégicas com IA">
+    <section className="predictions-section" aria-label={t("chart.predictions.aria")}>
       <div className="predictions-header">
         <div>
-          <span className="world-card-kicker">MOTOR PREDITIVO GROQ AI</span>
-          <h2>Previsões &amp; Cenários Prováveis · {scopeLabel}</h2>
+          <span className="world-card-kicker">{t("chart.predictions.kicker")}</span>
+          <h2>{t("chart.predictions.title", { scope: resolvedScope })}</h2>
         </div>
         <div className="predictions-header-actions">
           <div className="predictions-model-tag">
             <Sparkles size={13} aria-hidden="true" />
-            <span>{aiModel && aiModel !== "telemetry-heuristic" ? `IA: ${aiModel}` : "Análise Preditiva"}</span>
+            <span>
+              {aiModel && aiModel !== "telemetry-heuristic"
+                ? t("chart.predictions.model", { model: aiModel })
+                : t("chart.predictions.predictive")}
+            </span>
           </div>
           {history && <AnalysisNav history={history} compact />}
         </div>
@@ -483,7 +502,7 @@ export function PredictionsDeck({
                   {`~/predictions$ scenario_${String(idx + 1).padStart(2, "0")}.md`}
                 </span>
                 <LiveMeter
-                  seed={`${scopeLabel}|scenario|${idx}`}
+                  seed={`${resolvedScope}|scenario|${idx}`}
                   className="prediction-term-meter"
                   min={40}
                   max={94}
@@ -502,10 +521,10 @@ export function PredictionsDeck({
                         .replace(/[\u0300-\u036f]/g, "")}`}
                     >
                       <AlertTriangle size={11} aria-hidden="true" />
-                      Impacto {pred.impact}
+                      {t("chart.predictions.impact", { impact: t(`impact.${pred.impact}`) })}
                     </span>
                     <span className="domain-tag" style={{ color: domainInfo.color }}>
-                      {domainInfo.label}
+                      {t(`chart.axis.${pred.domain in DOMAIN_META ? pred.domain : "economy"}.full`)}
                     </span>
                   </div>
                 </div>
@@ -526,7 +545,7 @@ export function PredictionsDeck({
               </p>
 
               <div className="prediction-trigger">
-                <span>SINAL PARA MONITORAR</span>
+                <span>{t("chart.predictions.trigger")}</span>
                 <p>
                   <span className="prediction-term-prompt" aria-hidden="true">{`>`}</span>
                   <StreamLine

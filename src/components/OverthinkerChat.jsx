@@ -3,44 +3,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, GitBranch, Globe2, RotateCcw, Sparkles, X } from "lucide-react";
 import { SPOKEN_LANGUAGES } from "../lib/constants.js";
 import { logOverthinkerQuestion } from "../lib/firebase.js";
+import { useI18n } from "../lib/i18n.jsx";
 import { useTypewriter } from "./TerminalStream.jsx";
 
 // ------------------------------------------------------------------ constants
 const MYAGENT_OVERHINKER_URL = "https://myagent-mikael.vercel.app/";
 
-const INITIAL_GITHUB_MSG = {
-  id: "overthinker-welcome",
-  role: "assistant",
-  content:
-    "Olá! Eu sou o **Overthinker**, analista neural do portfólio de **Mikael F. de Matos**.\n\nAqui você pode me perguntar qualquer coisa sobre a trajetória profissional do Mikael — projetos, skills, linguagens, idiomas, experiência ou o que quiser saber.\n\nO Overthinker é um ecossistema: você também fala comigo no **Realtime World Analysis** e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use o **Overthinker** em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
-  usedGithubTool: false,
-  usedMyagentTool: false
-};
-
-const INITIAL_WORLD_MSG = {
-  id: "overthinker-welcome",
-  role: "assistant",
-  content:
-    "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.\n\nO Overthinker é um ecossistema: você também fala comigo no **GitHub Dashboard** e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use o **Overthinker** em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
-  usedGithubTool: false,
-  usedMyagentTool: false
-};
-
-const QUICK_PROMPTS_GITHUB = [
-  "Quais são os principais projetos do Mikael no GitHub?",
-  "Quais tecnologias ele domina mais?",
-  "Quais idiomas o Mikael fala?",
-  "Por que contratar o Mikael?",
-  "Como agendar uma conversa com o Mikael?"
-];
-
-const QUICK_PROMPTS_WORLD = [
-  "Qual o índice de tensão global agora?",
-  "O que está acontecendo no Oriente Médio?",
-  "Quais são as previsões estratégicas de curto prazo?",
-  "Quais países estão em destaque hoje?",
-  "Como falar com o Mikael pelo Overthinker?"
-];
+const QUICK_PROMPT_IDS_GITHUB = [1, 2, 3, 4, 5].map((n) => `overthinker.quickGithub.${n}`);
+const QUICK_PROMPT_IDS_WORLD = [1, 2, 3, 4, 5].map((n) => `overthinker.quickWorld.${n}`);
 
 // ------------------------------------------------------------------ markdown renderer
 function renderInlineSegments(text, keyPrefix) {
@@ -104,6 +74,7 @@ function FormattedMessage({ content }) {
 
 // ------------------------------------------------------------------ terminal message
 function TerminalMessage({ msg, mode, onProgress }) {
+  const { t } = useI18n();
   const isAssistant = msg.role === "assistant";
   const { text, done } = useTypewriter(msg.content, {
     charsPerSecond: isAssistant ? 205 : 640,
@@ -144,14 +115,14 @@ function TerminalMessage({ msg, mode, onProgress }) {
       {msg.usedGithubTool && (
         <span className="overthinker-tool-badge">
           <GitBranch size={11} aria-hidden="true" />
-          Repositório consultado ao vivo na API do GitHub
+          {t("overthinker.toolGithubBadge")}
         </span>
       )}
 
       {msg.usedMyagentTool && (
         <span className="overthinker-tool-badge">
           <Check size={11} aria-hidden="true" />
-          Solicitação registrada no hub myagent do Mikael
+          {t("overthinker.toolMyagentBadge")}
         </span>
       )}
     </motion.div>
@@ -214,14 +185,16 @@ function OverthinkerChatBody({
   initialMessage,
   quickPrompts,
   dashboardContext,
-  inputPlaceholder = "Pergunte algo...",
+  inputPlaceholder,
   statusSubtitle = "",
   heroTitle = "",
   heroSubtitle = "",
   showCloseButton = false,
   onClose
 }) {
+  const { t, lang } = useI18n();
   const isPage = variant === "page";
+  const resolvedPlaceholder = inputPlaceholder ?? t("overthinker.inputDefault");
   const [messages, setMessages] = useState([initialMessage]);
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
@@ -270,7 +243,7 @@ function OverthinkerChatBody({
       const response = await fetch("/api/overthinker", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: apiHistory, dashboardContext })
+        body: JSON.stringify({ messages: apiHistory, dashboardContext, language: lang })
       });
 
       const payload = await response.json().catch(() => ({}));
@@ -281,13 +254,13 @@ function OverthinkerChatBody({
         {
           id: `assistant-${Date.now()}`,
           role: "assistant",
-          content: payload.reply || "Sem resposta disponível no momento.",
+          content: payload.reply || t("overthinker.noReply"),
           usedGithubTool: Boolean(payload.usedGithubTool),
           usedMyagentTool: Boolean(payload.usedMyagentTool)
         }
       ]);
     } catch (err) {
-      setErrorText(err?.message || "Não foi possível conectar ao Overthinker agora.");
+      setErrorText(err?.message || t("overthinker.connectError"));
     } finally {
       setIsThinking(false);
     }
@@ -343,12 +316,12 @@ function OverthinkerChatBody({
         </div>
         <div className="overthinker-header-actions">
           {hasUserMessages && (
-            <button type="button" className="overthinker-icon-btn" onClick={handleReset} title="Reiniciar conversa" aria-label="Reiniciar conversa">
+            <button type="button" className="overthinker-icon-btn" onClick={handleReset} title={t("overthinker.reset")} aria-label={t("overthinker.reset")}>
               <RotateCcw size={14} aria-hidden="true" />
             </button>
           )}
           {showCloseButton && onClose && (
-            <button type="button" className="overthinker-icon-btn" onClick={onClose} title="Fechar" aria-label="Fechar">
+            <button type="button" className="overthinker-icon-btn" onClick={onClose} title={t("overthinker.close")} aria-label={t("overthinker.close")}>
               <X size={16} aria-hidden="true" />
             </button>
           )}
@@ -358,11 +331,11 @@ function OverthinkerChatBody({
       <div className="ot-ecosystem-note">
         <Sparkles size={10} aria-hidden="true" />
         <span>
-          Overthinker é um ecossistema: World Analysis, GitHub Dashboard e{" "}
+          {t("overthinker.ecosystemNote1")}{" "}
           <a href={MYAGENT_OVERHINKER_URL} target="_blank" rel="noreferrer">
-            Overthinker completo (myagent)
+            {t("overthinker.ecosystemLink")}
           </a>
-          . Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.
+          {t("overthinker.ecosystemNote2")}
         </span>
       </div>
 
@@ -421,7 +394,7 @@ function OverthinkerChatBody({
                 <span /><span /><span />
               </span>
               <span>
-                {mode === "github" ? "processando portfólio & github" : "processando inteligência global"}
+                {mode === "github" ? t("overthinker.thinkingGithub") : t("overthinker.thinkingWorld")}
               </span>
               <span className="ot-type-caret" aria-hidden="true" />
             </span>
@@ -443,12 +416,12 @@ function OverthinkerChatBody({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={inputPlaceholder}
+          placeholder={resolvedPlaceholder}
           maxLength={800}
           disabled={isThinking}
-          aria-label="Mensagem para o Overthinker"
+          aria-label={t("overthinker.inputAria")}
         />
-        <button type="submit" className="overthinker-send-btn" disabled={isThinking || !input.trim()} aria-label="Enviar pergunta">
+        <button type="submit" className="overthinker-send-btn" disabled={isThinking || !input.trim()} aria-label={t("overthinker.sendAria")}>
           <ArrowUp size={16} aria-hidden="true" />
         </button>
       </form>
@@ -458,6 +431,18 @@ function OverthinkerChatBody({
 
 // ------------------------------------------------------------------ GitHub inline panel (embedded in GitHub Dashboard)
 export function OverthinkerGitHubPanel({ profile, skills, languages, totalLanguagesCount, syncedAt, statusText }) {
+  const { t, lang } = useI18n();
+  const initialMessage = useMemo(
+    () => ({
+      id: "overthinker-welcome",
+      role: "assistant",
+      content: t("overthinker.welcomeGithub"),
+      usedGithubTool: false,
+      usedMyagentTool: false
+    }),
+    [t]
+  );
+  const quickPrompts = useMemo(() => QUICK_PROMPT_IDS_GITHUB.map((key) => t(key)), [t]);
   const dashboardContext = useMemo(
     () => ({
       activeView: "github",
@@ -489,15 +474,16 @@ export function OverthinkerGitHubPanel({ profile, skills, languages, totalLangua
   return (
     <div className="github-ot-panel is-page">
       <OverthinkerChatBody
+        key={lang}
         mode="github"
         variant="page"
-        initialMessage={INITIAL_GITHUB_MSG}
-        quickPrompts={QUICK_PROMPTS_GITHUB}
+        initialMessage={initialMessage}
+        quickPrompts={quickPrompts}
         dashboardContext={dashboardContext}
-        inputPlaceholder="Pergunte qualquer coisa sobre o dashboard..."
-        statusSubtitle="Analista neural do portfólio & GitHub ao vivo"
-        heroTitle="Como posso ajudar com o dashboard?"
-        heroSubtitle="Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com os dados coletados pelo sistema na API do GitHub. Quer falar com o Mikael ou agendar uma conversa? Eu registro sua solicitação."
+        inputPlaceholder={t("overthinker.github.placeholder")}
+        statusSubtitle={t("overthinker.github.statusSubtitle")}
+        heroTitle={t("overthinker.github.heroTitle")}
+        heroSubtitle={t("overthinker.github.heroSubtitle")}
       />
     </div>
   );
@@ -505,8 +491,20 @@ export function OverthinkerGitHubPanel({ profile, skills, languages, totalLangua
 
 // ------------------------------------------------------------------ World floating widget (bottom-left, unchanged UX)
 export function OverthinkerChat({ activeView = "world", worldSnapshot = null, statusText = "Online" }) {
+  const { t, lang } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const initialMessage = useMemo(
+    () => ({
+      id: "overthinker-welcome",
+      role: "assistant",
+      content: t("overthinker.welcomeWorld"),
+      usedGithubTool: false,
+      usedMyagentTool: false
+    }),
+    [t]
+  );
+  const quickPrompts = useMemo(() => QUICK_PROMPT_IDS_WORLD.map((key) => t(key)), [t]);
 
   const dashboardContext = useMemo(
     () => ({
@@ -539,7 +537,7 @@ export function OverthinkerChat({ activeView = "world", worldSnapshot = null, st
         id="overthinker-toggle"
         type="button"
         className={`overthinker-trigger${isOpen ? " active" : ""}`}
-        aria-label={isOpen ? "Fechar assistente Overthinker" : "Abrir assistente IA Overthinker — World Intel"}
+        aria-label={isOpen ? t("overthinker.triggerClose") : t("overthinker.triggerOpen")}
         aria-expanded={isOpen}
         aria-controls="overthinker-panel"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -559,19 +557,20 @@ export function OverthinkerChat({ activeView = "world", worldSnapshot = null, st
             id="overthinker-panel"
             className="overthinker-panel"
             role="dialog"
-            aria-label="Overthinker — Analista de Inteligência Global"
+            aria-label={t("overthinker.panelAria")}
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
             <OverthinkerChatBody
+              key={lang}
               mode="world"
-              initialMessage={INITIAL_WORLD_MSG}
-              quickPrompts={QUICK_PROMPTS_WORLD}
+              initialMessage={initialMessage}
+              quickPrompts={quickPrompts}
               dashboardContext={dashboardContext}
-              inputPlaceholder="Pergunte sobre geopolítica, economia, conflitos, previsões..."
-              statusSubtitle="Analista de inteligência global ao vivo"
+              inputPlaceholder={t("overthinker.world.placeholder")}
+              statusSubtitle={t("overthinker.world.statusSubtitle")}
               showCloseButton
               onClose={() => setIsOpen(false)}
             />

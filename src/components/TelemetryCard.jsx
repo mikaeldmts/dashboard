@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { GitBranch, History, PieChart, Zap } from "lucide-react";
 import { formatDate } from "../lib/github.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 function parseNumericValue(value) {
   if (value === null || value === undefined || value === "" || typeof value === "boolean") {
@@ -79,15 +80,16 @@ const tileVariants = {
 };
 
 export function TelemetryCard({ profile, syncedAt = "-", variants }) {
+  const { t, lang } = useI18n();
   const publicReposCount = profile ? (profile.public_repos ?? 0) : null;
-  const githubUpdated = profile?.updated_at ? formatDate(profile.updated_at) : "-";
+  const githubUpdated = profile?.updated_at ? formatDate(profile.updated_at, lang) : "-";
 
   return (
     <motion.section className="card telemetry-card" variants={variants}>
       <div className="section-head">
         <div className="section-title-group">
           <PieChart size={16} className="section-icon" aria-hidden="true" />
-          <h2>Telemetria &amp; Sync</h2>
+          <h2>{t("telemetry.title")}</h2>
         </div>
         <p className="section-note">API v3</p>
       </div>
@@ -100,7 +102,7 @@ export function TelemetryCard({ profile, syncedAt = "-", variants }) {
           transition={{ duration: 0.2 }}
         >
           <div className="stat-info">
-            <p className="label">Repositórios Públicos</p>
+            <p className="label">{t("telemetry.publicRepos")}</p>
             <p id="repos" className="value">
               <AnimatedCounter value={publicReposCount} />
             </p>
@@ -117,7 +119,7 @@ export function TelemetryCard({ profile, syncedAt = "-", variants }) {
           transition={{ duration: 0.2 }}
         >
           <div className="stat-info">
-            <p className="label">Último Update no GitHub</p>
+            <p className="label">{t("telemetry.lastUpdate")}</p>
             <p id="githubUpdated" className="value small">
               {githubUpdated}
             </p>
@@ -134,7 +136,7 @@ export function TelemetryCard({ profile, syncedAt = "-", variants }) {
           transition={{ duration: 0.2 }}
         >
           <div className="stat-info">
-            <p className="label">Última Sincronização Local</p>
+            <p className="label">{t("telemetry.lastSync")}</p>
             <p id="syncedAt" className="value small">
               {syncedAt || "-"}
             </p>

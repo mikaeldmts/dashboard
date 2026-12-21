@@ -13,29 +13,34 @@ import {
   Video
 } from "lucide-react";
 import { POST_TYPES } from "../lib/streaming.js";
+import { useI18n } from "../lib/i18n.jsx";
 import { fetchStreamingFeed, fetchStreamingPost } from "../lib/streamingClient.js";
 
 const TYPE_FILTERS = [
-  { id: "all", label: "Tudo", Icon: Layers },
-  { id: "video_link", label: "Vídeos", Icon: Video },
-  { id: "video_upload", label: "Uploads", Icon: Upload },
-  { id: "text", label: "Textos & Aulas", Icon: FileText }
+  { id: "all", labelKey: "stream.filter.all", Icon: Layers },
+  { id: "video_link", labelKey: "stream.filter.videos", Icon: Video },
+  { id: "video_upload", labelKey: "stream.filter.uploads", Icon: Upload },
+  { id: "text", labelKey: "stream.filter.texts", Icon: FileText }
 ];
 
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric"
-});
-
-function formatDate(value) {
+function formatDate(value, lang = "pt") {
   if (!value) return "";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : dateFormatter.format(date);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  }).format(date);
 }
 
-function typeMeta(type) {
-  return POST_TYPES[type] || POST_TYPES.text;
+function typeMeta(type, t) {
+  const id = POST_TYPES[type] ? type : "text";
+  return {
+    id,
+    short: t(`stream.type.${id}.short`),
+    label: t(`stream.type.${id}.label`)
+  };
 }
 
 function TypeIcon({ type, size = 13 }) {
@@ -76,7 +81,8 @@ function PostCover({ post, compact = false }) {
 }
 
 function FeedCard({ post, index, onOpen }) {
-  const meta = typeMeta(post.type);
+  const { t, lang } = useI18n();
+  const meta = typeMeta(post.type, t);
   return (
     <motion.article
       className="streaming-card"
@@ -102,7 +108,7 @@ function FeedCard({ post, index, onOpen }) {
             {post.category && <span className="streaming-cat">{post.category.name}</span>}
             <span className="streaming-date">
               <CalendarDays size={12} aria-hidden="true" />
-              {formatDate(post.publishedAt)}
+              {formatDate(post.publishedAt, lang)}
             </span>
           </div>
           <h3>{post.title}</h3>
@@ -113,7 +119,7 @@ function FeedCard({ post, index, onOpen }) {
             {post.readingMinutes ? (
               <span>
                 <Clock size={12} aria-hidden="true" />
-                {post.readingMinutes} min de leitura
+                {t("stream.readingTime", { min: post.readingMinutes })}
               </span>
             ) : (
               <span>
@@ -121,7 +127,7 @@ function FeedCard({ post, index, onOpen }) {
                 {meta.label}
               </span>
             )}
-            <span className="streaming-open-label">Abrir →</span>
+            <span className="streaming-open-label">{t("stream.open")}</span>
           </div>
         </div>
       </button>
@@ -130,12 +136,13 @@ function FeedCard({ post, index, onOpen }) {
 }
 
 function VideoPlayer({ post }) {
+  const { t } = useI18n();
   if (post.type === "video_upload" && post.mediaUrl) {
     return (
       <div className="streaming-player">
         <video controls preload="metadata" playsInline poster={post.coverUrl || undefined}>
           <source src={post.mediaUrl} />
-          Seu navegador não suporta a reprodução deste vídeo.
+          {t("stream.videoUnsupported")}
         </video>
       </div>
     );
@@ -159,12 +166,13 @@ function VideoPlayer({ post }) {
   return (
     <a className="streaming-external" href={post.videoUrl || post.mediaUrl} target="_blank" rel="noopener noreferrer">
       <ExternalLink size={16} aria-hidden="true" />
-      Assistir no site de origem
+      {t("stream.watchExternal")}
     </a>
   );
 }
 
 function PostDetail({ slug, onBack }) {
+  const { t, lang } = useI18n();
   const [post, setPost] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -180,7 +188,7 @@ function PostDetail({ slug, onBack }) {
       .then((data) => {
         if (!active) return;
         if (!data) {
-          setError("Este conteúdo não está disponível publicamente.");
+          setError(t("stream.notAvailable"));
           setPost(null);
         } else {
           setPost(data);
@@ -188,7 +196,7 @@ function PostDetail({ slug, onBack }) {
       })
       .catch((err) => {
         if (!active || err.name === "AbortError") return;
-        setError(err.message || "Não foi possível carregar este conteúdo.");
+        setError(err.message || "stream.loadItemError");
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -198,20 +206,23 @@ function PostDetail({ slug, onBack }) {
       active = false;
       controller.abort();
     };
-  }, [slug]);
+  }, [slug, t]);
+
+  // Repete a busca quando o idioma muda, para atualizar mensagens de erro.
+  const errorText = error && error.startsWith("stream.") ? t(error) : error;
 
   return (
     <div className="streaming-detail">
       <button type="button" className="streaming-back" onClick={onBack}>
         <ArrowLeft size={15} aria-hidden="true" />
-        Voltar para My Streaming
+        {t("stream.back")}
       </button>
 
       {isLoading && <div className="streaming-detail-skeleton" aria-hidden="true" />}
 
       {!isLoading && error && (
         <div className="streaming-empty">
-          <p>{error}</p>
+          <p>{errorText}</p>
         </div>
       )}
 
@@ -221,12 +232,12 @@ function PostDetail({ slug, onBack }) {
             <div className="streaming-card-meta">
               <span className="streaming-type-badge inline">
                 <TypeIcon type={post.type} />
-                {typeMeta(post.type).label}
+                {typeMeta(post.type, t).label}
               </span>
               {post.category && <span className="streaming-cat">{post.category.name}</span>}
               <span className="streaming-date">
                 <CalendarDays size={12} aria-hidden="true" />
-                {formatDate(post.publishedAt)}
+                {formatDate(post.publishedAt, lang)}
               </span>
               {post.readingMinutes ? (
                 <span className="streaming-date">
@@ -261,7 +272,7 @@ function PostDetail({ slug, onBack }) {
             <div className="streaming-detail-actions">
               <a href={post.videoUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink size={14} aria-hidden="true" />
-                Abrir no {post.provider || "site de origem"}
+                {t("stream.openOn", { provider: post.provider || t("stream.originSite") })}
               </a>
             </div>
           )}
@@ -271,7 +282,7 @@ function PostDetail({ slug, onBack }) {
           )}
 
           <p className="streaming-detail-foot">
-            Publicado em {formatDate(post.publishedAt)} · My Streaming
+            {t("stream.published", { date: formatDate(post.publishedAt, lang) })}
           </p>
         </article>
       )}
@@ -280,6 +291,7 @@ function PostDetail({ slug, onBack }) {
 }
 
 export function StreamingView() {
+  const { t, lang } = useI18n();
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -316,7 +328,12 @@ export function StreamingView() {
     setError("");
 
     fetchStreamingFeed(
-      { type: type === "all" ? undefined : type, category: category || undefined, q: query || undefined },
+      {
+        type: type === "all" ? undefined : type,
+        category: category || undefined,
+        q: query || undefined,
+        lang
+      },
       controller.signal
     )
       .then((data) => {
@@ -326,7 +343,7 @@ export function StreamingView() {
       })
       .catch((err) => {
         if (!active || err.name === "AbortError") return;
-        setError(err.message || "Não foi possível carregar a biblioteca.");
+        setError(err.message || "");
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -336,7 +353,7 @@ export function StreamingView() {
       active = false;
       controller.abort();
     };
-  }, [type, category, query, selectedSlug]);
+  }, [type, category, query, selectedSlug, t]);
 
   function openPost(slug) {
     syncUrl({ post: slug });
@@ -369,31 +386,28 @@ export function StreamingView() {
     <main className="streaming-view">
       <div className="streaming-shell">
         <header className="streaming-hero">
-          <span className="streaming-kicker">MY STREAMING // BIBLIOTECA PESSOAL</span>
-          <h1>Conteúdos, aulas e materiais em um só lugar</h1>
-          <p>
-            Vídeos, aulas e textos que publico ou seleciono. Curadoria própria sobre tecnologia,
-            dados, geopolítica e engenharia — organizada por categoria e sempre atualizada.
-          </p>
+          <span className="streaming-kicker">{t("stream.kicker")}</span>
+          <h1>{t("stream.heroTitle")}</h1>
+          <p>{t("stream.heroLead")}</p>
           <div className="streaming-hero-stats" aria-hidden={isLoading}>
             <span>
-              <strong>{posts.length}</strong> publicações
+              <strong>{posts.length}</strong> {t("stream.statPosts")}
             </span>
             <span>
-              <strong>{stats.videos}</strong> vídeos
+              <strong>{stats.videos}</strong> {t("stream.statVideos")}
             </span>
             <span>
-              <strong>{stats.texts}</strong> textos
+              <strong>{stats.texts}</strong> {t("stream.statTexts")}
             </span>
             <span>
-              <strong>{categories.length}</strong> categorias
+              <strong>{categories.length}</strong> {t("stream.statCategories")}
             </span>
           </div>
         </header>
 
-        <section className="streaming-toolbar" aria-label="Filtros da biblioteca">
-          <div className="streaming-type-filters" role="group" aria-label="Filtrar por formato">
-            {TYPE_FILTERS.map(({ id, label, Icon }) => (
+        <section className="streaming-toolbar" aria-label={t("stream.toolbarAria")}>
+          <div className="streaming-type-filters" role="group" aria-label={t("stream.formatAria")}>
+            {TYPE_FILTERS.map(({ id, labelKey, Icon }) => (
               <button
                 key={id}
                 type="button"
@@ -402,7 +416,7 @@ export function StreamingView() {
                 onClick={() => setType(id)}
               >
                 <Icon size={13} aria-hidden="true" />
-                {label}
+                {t(labelKey)}
               </button>
             ))}
           </div>
@@ -413,21 +427,21 @@ export function StreamingView() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar por título ou descrição"
-              aria-label="Buscar conteúdos"
+              placeholder={t("stream.searchPlaceholder")}
+              aria-label={t("stream.searchAria")}
             />
           </label>
         </section>
 
         {categories.length > 0 && (
-          <div className="streaming-cat-filters" role="group" aria-label="Filtrar por categoria">
+          <div className="streaming-cat-filters" role="group" aria-label={t("stream.categoryAria")}>
             <button
               type="button"
               className={`streaming-cat-chip${category === "" ? " active" : ""}`}
               aria-pressed={category === ""}
               onClick={() => setCategory("")}
             >
-              Todas as categorias
+              {t("stream.allCategories")}
             </button>
             {categories.map((item) => (
               <button
@@ -454,21 +468,19 @@ export function StreamingView() {
 
         {!isLoading && error && (
           <div className="streaming-empty">
-            <h2>Biblioteca indisponível agora</h2>
-            <p>{error}</p>
-            <p className="streaming-empty-hint">
-              Se você acabou de configurar o projeto, confirme se DATABASE_URL (Neon) está definida.
-            </p>
+            <h2>{t("stream.unavailableTitle")}</h2>
+            <p>{error || t("stream.loadLibraryError")}</p>
+            <p className="streaming-empty-hint">{t("stream.unavailableHint")}</p>
           </div>
         )}
 
         {!isLoading && !error && posts.length === 0 && (
           <div className="streaming-empty">
-            <h2>Nenhuma publicação encontrada</h2>
+            <h2>{t("stream.emptyTitle")}</h2>
             <p>
               {query || category || type !== "all"
-                ? "Tente outro filtro ou limpe a busca."
-                : "Assim que um conteúdo for publicado no painel administrativo, ele aparece aqui."}
+                ? t("stream.emptyFilter")
+                : t("stream.emptyNone")}
             </p>
           </div>
         )}
@@ -482,8 +494,8 @@ export function StreamingView() {
         )}
 
         <footer className="streaming-foot">
-          <span>My Streaming · biblioteca pessoal de conteúdos</span>
-          <a href="login.html">Área administrativa</a>
+          <span>{t("stream.foot")}</span>
+          <a href="login.html">{t("stream.admin")}</a>
         </footer>
       </div>
     </main>

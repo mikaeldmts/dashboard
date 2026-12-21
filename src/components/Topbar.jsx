@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { Folder, Globe2, PlaySquare, RefreshCw } from "lucide-react";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
+import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
+import { useI18n } from "../lib/i18n.jsx";
 
 function GitHubMark() {
   return (
@@ -19,27 +21,29 @@ function GitHubMark() {
 export function Topbar({
   activeView = "github",
   onSelectView,
-  statusText = "Conectando...",
+  statusText,
   statusVariant = "connecting",
   isLoading = false,
   isRateLimited = false,
   onRefresh
 }) {
+  const { t } = useI18n();
   const isWorld = activeView === "world";
   const isStreaming = activeView === "streaming";
   const isProjects = activeView === "projects";
   const isHealthy = statusVariant === "online" || statusVariant === "cache";
   const isBusy = isLoading || statusVariant === "updating" || statusVariant === "connecting";
+  const resolvedStatusText = statusText ?? t("topbar.connecting");
 
   const refreshLabel = isRateLimited
-    ? "Atualização bloqueada temporariamente por rate limit da API"
+    ? t("topbar.rateLimited")
     : isBusy
       ? isWorld
-        ? "Sincronizando inteligência global..."
-        : "Sincronizando dados do GitHub..."
+        ? t("topbar.syncingWorld")
+        : t("topbar.syncingGithub")
       : isWorld
-        ? "Atualizar inteligência global em tempo real"
-        : "Atualizar dados do GitHub";
+        ? t("topbar.refreshWorld")
+        : t("topbar.refreshGithub");
 
 
   return (
@@ -73,26 +77,27 @@ export function Topbar({
           <div className="brand-meta">
             <span className="brand-kicker">
               {isWorld
-                ? "Planetary Observatory"
+                ? t("topbar.kicker.world")
                 : isStreaming
-                  ? "Personal Library"
+                  ? t("topbar.kicker.streaming")
                   : isProjects
-                    ? "Personal Portfolio"
-                    : "Realtime Dashboard"}
+                    ? t("topbar.kicker.projects")
+                    : t("topbar.kicker.github")}
             </span>
             <span className="brand-title">
               {isWorld
-                ? "Realtime World Analysis"
+                ? t("topbar.title.world")
                 : isStreaming
-                  ? "My Streaming"
+                  ? t("topbar.title.streaming")
                   : isProjects
-                    ? "My Projects"
-                    : "GitHub Intelligence"}
+                    ? t("topbar.title.projects")
+                    : t("topbar.title.github")}
             </span>
           </div>
         </div>
 
         <div className="topbar-actions">
+          <LanguageSwitcher />
           <div className="status-chip" role="status" aria-live="polite">
             <motion.span
               className={`status-dot ${statusVariant}`}
@@ -110,7 +115,7 @@ export function Topbar({
                   : { duration: 0.2 }
               }
             />
-            <strong id="status">{statusText}</strong>
+            <strong id="status">{resolvedStatusText}</strong>
           </div>
 
           {typeof onRefresh === "function" && (

@@ -1,0 +1,351 @@
+// Mensagens da introdução, boas-vindas, navegação, topbar e My Projects.
+export default {
+  pt: {
+    // ---------------------------------------------------------------- IntroPage
+    "intro.ariaLabel": "Introdução ao datazeromi",
+    "intro.railCode": "DATAZEROMI // GUIA DE INTRODUÇÃO",
+    "intro.railSub": "O QUE É E COMO USAR",
+    "intro.railStep": "ETAPA 1 DE 2 · INTRODUÇÃO",
+    "intro.avatarAlt": "Foto de perfil de {login}",
+    "intro.kicker": "MEU PORTFÓLIO & OBSERVATÓRIO INTERATIVO",
+    "intro.title": "Bem-vindo ao meu portfólio e observatório interativo",
+    "intro.lead1a": "Oi, eu sou ",
+    "intro.lead1b": " O ",
+    "intro.lead1c":
+      " é o meu portfólio profissional e, ao mesmo tempo, o meu observatório interativo: o lugar onde eu mostro quem eu sou, o que eu construo e o que eu acompanho no mundo em tempo real.",
+    "intro.lead2":
+      "Antes de ir para as boas-vindas, deixa eu te explicar o que tem aqui dentro e como aproveitar cada ambiente. Quando terminar, é só seguir para o portal principal.",
+    "intro.tocCta": "Já entendi, ir para as boas-vindas",
+    "intro.tocLabel": "Sumário da introdução",
+    "intro.tocWhat": "O que é o datazeromi",
+    "intro.tocHow": "Como usar, passo a passo",
+    "intro.tocTips": "Dicas rápidas",
+    "intro.sec1Kicker": "01 · APRESENTAÇÃO",
+    "intro.sec1Title": "O que é o datazeromi",
+    "intro.sec1Lead":
+      "Resumindo em uma frase: é o meu portfólio profissional transformado em observatório interativo. Três ideias resumem tudo o que você vai encontrar por aqui.",
+    "intro.about1.title": "Meu portfólio profissional",
+    "intro.about1.text":
+      "Aqui eu mostro quem eu sou e o que eu construo: minha trajetória em tecnologia e dados, meus repositórios, linguagens, idiomas e skills. É o meu cartão de visitas vivo, sincronizado direto da API do GitHub.",
+    "intro.about2.title": "Meu observatório interativo",
+    "intro.about2.text":
+      "O datazeromi também é um observatório: eu acompanho geopolítica, economia, tecnologia, clima e sensores sísmicos em tempo real num globo 3D, com análises e previsões geradas por IA.",
+    "intro.about3.title": "Meu hub de conteúdo, projetos e IA",
+    "intro.about3.text":
+      "Aqui também ficam minha biblioteca de vídeos e textos (My Streaming), meus projetos em produção (My Projects) e o Overthinker, meu ecossistema de IA que conversa com você em vários pontos do site.",
+    "intro.sec2Kicker": "02 · INSTRUÇÕES",
+    "intro.sec2Title": "Como usar o datazeromi",
+    "intro.sec2Lead": "Sete passos rápidos para você circular por todos os ambientes sem se perder.",
+    "intro.step1.title": "O mapa da navegação",
+    "intro.step1.body":
+      "Dentro dos ambientes, o menu hamburguer fica no canto superior esquerdo. Ele abre a lista com o GitHub Dashboard, o My Projects (que também expande a lista rápida dos meus projetos), o My Streaming e os atalhos para voltar às boas-vindas ou rever esta introdução. No topo direito ficam o indicador de status da conexão e o botão de atualizar os dados do ambiente atual.",
+    "intro.step1.tip1": "Clique no menu hamburguer para trocar de ambiente a qualquer momento.",
+    "intro.step1.tip2":
+      "Use o botão de atualizar para buscar dados novos do GitHub ou da inteligência global; ele pausa quando a API pede uma pausa temporária.",
+    "intro.step2.title": "GitHub Dashboard — meu perfil ao vivo",
+    "intro.step2.body":
+      "É a minha página principal de engenharia. No topo, o Overthinker responde suas perguntas sobre a minha trajetória, meus projetos, skills, linguagens e idiomas — com os dados ao vivo do meu perfil no GitHub. Abaixo ficam os cartões: meu perfil, a telemetria com a data da última sincronização, o gráfico das linguagens que uso nos meus repositórios, os cinco idiomas que falo e o meu Top 4 de skills.",
+    "intro.step2.tip1":
+      "Passe o mouse nas fatias e na legenda do gráfico de linguagens para ver a porcentagem de cada uma.",
+    "intro.step2.tip2":
+      "Pergunte ao Overthinker por um repositório específico: ele consulta os detalhes direto na API do GitHub.",
+    "intro.step3.title": "Realtime World Analysis — meu observatório",
+    "intro.step3.body":
+      "É o meu observatório interativo. Gire e clique em qualquer um dos 177 países do globo 3D, ou use a busca para encontrar um país pelo nome. Filtre os acontecimentos por domínio — Conflitos & Geopolítica, Tecnologia & IA, Economia & Mercados, Clima & Sísmico — e acompanhe o índice de intensidade, os sismos das últimas 24 horas (USGS), os fenômenos naturais ativos (NASA) e o radar estendido de múltiplas fontes. O painel mostra a síntese estratégica em tempo real, gráficos de vetores, barras, PIB e inflação do país selecionado, além das previsões e cenários gerados por IA.",
+    "intro.step3.tip1":
+      "Clique em um país no globo ou nos resultados da busca para abrir o dossiê nacional; use \"Voltar ao Pulso Global\" para retornar.",
+    "intro.step3.tip2":
+      "O botão \"Salvar análises\" abre a caixa de impressão do navegador para guardar as análises em PDF.",
+    "intro.step3.tip3":
+      "No canto inferior esquerdo, o Overthinker do modo World responde usando os dados do painel como contexto — pergunte, por exemplo, o que está acontecendo no Oriente Médio.",
+    "intro.step4.title": "My Streaming — minha biblioteca de conteúdos",
+    "intro.step4.body":
+      "É a minha biblioteca pessoal de conteúdos. Reúno ali vídeos, uploads, aulas e textos que eu publico ou seleciono, organizados por categoria. Use os filtros de formato (Tudo, Vídeos, Uploads, Textos & Aulas), as categorias e a busca por título ou descrição para encontrar um conteúdo; clique em um card para abrir os detalhes e assistir ou ler.",
+    "intro.step4.tip1": "As categorias mostram a contagem de publicações em cada uma.",
+    "intro.step4.tip2": "A busca por texto filtra depois de uma pequena pausa na digitação.",
+    "intro.step5.title": "My Projects — meus projetos reunidos",
+    "intro.step5.body":
+      "Reuni nessa página todos os meus projetos em produção e experimentos: o Realtime World Analysis, o 6Point, o Ferreraz e o Overthinker. Cada card explica o que o projeto faz, seus destaques e as tecnologias. O observatório abre dentro do datazeromi; os outros projetos abrem em uma nova aba.",
+    "intro.step5.tip1":
+      "Você chega à página My Projects pelo botão da página de boas-vindas ou pelo menu hamburguer.",
+    "intro.step5.tip2": "Os mesmos projetos aparecem na lista rápida do menu hamburguer.",
+    "intro.step6.title": "Overthinker — fale comigo",
+    "intro.step6.body":
+      "O Overthinker é um ecossistema: você também fala comigo no GitHub Dashboard, no Realtime World Analysis e no Overthinker completo (myagent). Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação. Antes de qualquer registro, o Overthinker pergunta seu nome, um meio de contato (e-mail ou WhatsApp) e um resumo do assunto; nada é enviado sem esses dados.",
+    "intro.step6.tip1":
+      "Se quiser agendar uma entrevista ou conversa, diga o assunto e responda as perguntas do Overthinker.",
+    "intro.step7.title": "Boas-vindas — a porta de entrada",
+    "intro.step7.body":
+      "Depois deste guia você vai para a página de boas-vindas. É o portal principal do datazeromi: ali ficam os três botões de acesso rápido — Entrar no Dashboard (abre o GitHub Dashboard), My Projects (abre a minha página de projetos) e My Streaming (abre a minha biblioteca) — além de uma prévia dos meus SaaS e do último vídeo que publiquei.",
+    "intro.step7.tip1":
+      "Você pode voltar às boas-vindas depois pelo menu hamburguer, em \"Voltar à página de boas-vindas\".",
+    "intro.sec3Kicker": "03 · DICAS",
+    "intro.sec3Title": "Dicas rápidas",
+    "intro.tip1":
+      "O indicador de status no topo mostra se os dados ao vivo estão online, em atualização ou em modo parcial; o botão ao lado atualiza os dados do ambiente atual.",
+    "intro.tip2":
+      "O datazeromi funciona no computador e no celular: o globo, os cartões e os filtros se ajustam à tela.",
+    "intro.tip3": "Pressione Esc para fechar o menu hamburguer.",
+    "intro.tip4":
+      "Você pode rever este guia quando quiser: ele fica no menu hamburguer, em \"Rever a página de introdução\".",
+    "intro.ctaAria": "Ir para a página de boas-vindas",
+    "intro.ctaKicker": "TUDO PRONTO · PRÓXIMO PASSO",
+    "intro.ctaTitle": "Agora pode entrar.",
+    "intro.ctaBody":
+      "Você já sabe o que é o datazeromi e como usar cada ambiente. O próximo passo é a página de boas-vindas, de onde você abre o GitHub Dashboard, o My Projects e o My Streaming.",
+    "intro.ctaBtn": "Ir para as boas-vindas",
+
+    // ------------------------------------------------------------ WelcomePortal
+    "welcome.ariaLabel": "Boas-vindas ao Observatório",
+    "welcome.railCode": "OBSERVATÓRIO // COMMAND SUITE",
+    "welcome.railSub": "WORLD INTEL & SOFTWARE TELEMETRY",
+    "welcome.profileAria": "Perfil de {login} no GitHub",
+    "welcome.avatarAlt": "Foto de perfil de {login} no GitHub",
+    "welcome.visitSaas": "visite meu SaaS",
+    "welcome.greetingsAria": "Saudações por idioma",
+    "welcome.headline": "Bem vindo ao meu observatório",
+    "welcome.featuredHead": "Último vídeo publicado",
+    "welcome.videoUnsupported": "Seu navegador não suporta a reprodução deste vídeo.",
+    "welcome.playAria": "Reproduzir {title}",
+    "welcome.video": "Vídeo",
+    "welcome.exploreStreaming": "Explorar My Streaming",
+    "welcome.preview": "Preview · {name}",
+    "welcome.previewLive": "Preview ao vivo · clique para abrir",
+    "welcome.saas.6point.title": "6Point — meu SaaS em produção",
+    "welcome.saas.6point.frameTitle": "Preview do meu SaaS 6Point",
+    "welcome.saas.ferreraz.title": "Ferreraz — meu SaaS em produção",
+    "welcome.saas.ferreraz.frameTitle": "Preview do meu SaaS Ferreraz",
+    "welcome.saas.myagent.title": "Overthinker (myagent) — meu agente de IA em produção",
+    "welcome.saas.myagent.frameTitle": "Preview do meu agente Overthinker",
+    "welcome.enterDashboard": "Entrar no Dashboard",
+    "welcome.specAria": "Módulos disponíveis na plataforma",
+    "welcome.specKicker": "MÓDULOS DA SUITE",
+    "welcome.specTitle": "02 AMBIENTES · ECOSSISTEMA OVERTHINKER",
+    "welcome.spec1.text": "Globo 3D com 177 países clicáveis, feeds de notícias ao vivo, sensores sísmicos da USGS, dados da NASA EONET e séries macroeconômicas do Banco Mundial em tempo real.",
+    "welcome.spec2.text": "Perfil profissional completo com métricas de código, linguagens, idiomas e assistente de IA dedicado a responder tudo sobre a minha trajetória técnica. O Overthinker é um ecossistema: você fala comigo por aqui, pelo Realtime World Analysis ou pelo Overthinker completo (myagent). Para falar comigo, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+    "welcome.spec3.title": "Previsões Estratégicas com IA",
+    "welcome.spec3.text": "Motor Groq AI gerando sínteses executivas, probabilidades e gatilhos de risco para curto e médio prazo com base em dados ao vivo.",
+
+    // ------------------------------------------------------------------ Topbar
+    "topbar.connecting": "Conectando...",
+    "topbar.rateLimited": "Atualização bloqueada temporariamente por rate limit da API",
+    "topbar.syncingWorld": "Sincronizando inteligência global...",
+    "topbar.syncingGithub": "Sincronizando dados do GitHub...",
+    "topbar.refreshWorld": "Atualizar inteligência global em tempo real",
+    "topbar.refreshGithub": "Atualizar dados do GitHub",
+    "topbar.kicker.world": "Planetary Observatory",
+    "topbar.kicker.streaming": "Personal Library",
+    "topbar.kicker.projects": "Personal Portfolio",
+    "topbar.kicker.github": "Realtime Dashboard",
+    "topbar.title.world": "Realtime World Analysis",
+    "topbar.title.streaming": "My Streaming",
+    "topbar.title.projects": "My Projects",
+    "topbar.title.github": "GitHub Intelligence",
+
+    // ----------------------------------------------------------- HamburgerMenu
+    "nav.openMenu": "Abrir menu de navegação",
+    "nav.closeMenu": "Fechar menu de navegação",
+    "nav.mainLabel": "Menu principal",
+    "nav.kicker": "NAVEGAÇÃO DO SISTEMA",
+    "nav.title": "Mikael · Intelligence Suite",
+    "nav.close": "Fechar menu",
+    "nav.listAria": "Ambientes do dashboard",
+    "nav.github.badge": "ENGENHARIA",
+    "nav.github.subtitle": "Telemetria de perfil, distribuição de linguagens, idiomas e proficiência",
+    "nav.streaming.badge": "CONTEÚDO",
+    "nav.streaming.subtitle": "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
+    "nav.projects.badge": "PÁGINA",
+    "nav.projects.subtitle": "Minha página dedicada aos projetos em produção e experimentos",
+    "nav.collapseProjects": "Recolher lista de projetos",
+    "nav.expandProjects": "Expandir lista de projetos",
+    "nav.reviewIntro": "Rever a página de introdução",
+    "nav.backWelcome": "Voltar à página de boas-vindas",
+    "nav.footnote": "Dados globais & IA sincronizados em tempo real",
+
+    // ------------------------------------------------------------- ProjectsView
+    "projects.kicker": "MY PROJECTS // PORTFÓLIO EM PRODUÇÃO",
+    "projects.title": "Meus projetos",
+    "projects.lead": "Reuni nesta página os projetos que eu construí e coloquei no ar. Alguns abrem dentro do próprio datazeromi, como o meu observatório; os outros abrem em uma nova aba, prontos para você testar.",
+    "projects.statsAria": "Resumo dos meus projetos",
+    "projects.statProjects": "projetos",
+    "projects.statInside": "dentro do portfólio",
+    "projects.statOutside": "em produção fora do portfólio",
+    "projects.listAria": "Lista dos meus projetos",
+    "projects.techAria": "Tecnologias de {name}",
+    "projects.foot": "Meus projetos em produção e experimentos · atualizados sempre que entra algo novo no ar"
+  },
+  en: {
+    // ---------------------------------------------------------------- IntroPage
+    "intro.ariaLabel": "Introduction to datazeromi",
+    "intro.railCode": "DATAZEROMI // INTRODUCTION GUIDE",
+    "intro.railSub": "WHAT IT IS AND HOW TO USE IT",
+    "intro.railStep": "STEP 1 OF 2 · INTRODUCTION",
+    "intro.avatarAlt": "Profile photo of {login}",
+    "intro.kicker": "MY PORTFOLIO & INTERACTIVE OBSERVATORY",
+    "intro.title": "Welcome to my portfolio and interactive observatory",
+    "intro.lead1a": "Hi, I am ",
+    "intro.lead1b": " ",
+    "intro.lead1c":
+      " is my professional portfolio and, at the same time, my interactive observatory: the place where I show who I am, what I build and what I follow in the world in real time.",
+    "intro.lead2":
+      "Before you go to the welcome page, let me explain what is in here and how to make the most of each area. When you are done, just go to the main portal.",
+    "intro.tocCta": "Got it, go to the welcome page",
+    "intro.tocLabel": "Introduction contents",
+    "intro.tocWhat": "What datazeromi is",
+    "intro.tocHow": "How to use it, step by step",
+    "intro.tocTips": "Quick tips",
+    "intro.sec1Kicker": "01 · OVERVIEW",
+    "intro.sec1Title": "What datazeromi is",
+    "intro.sec1Lead":
+      "In one sentence: it is my professional portfolio turned into an interactive observatory. Three ideas sum up everything you will find here.",
+    "intro.about1.title": "My professional portfolio",
+    "intro.about1.text":
+      "Here I show who I am and what I build: my path in technology and data, my repositories, languages, spoken languages and skills. It is my living business card, synced directly from the GitHub API.",
+    "intro.about2.title": "My interactive observatory",
+    "intro.about2.text":
+      "datazeromi is also an observatory: I follow geopolitics, economy, technology, climate and seismic sensors in real time on a 3D globe, with analyses and forecasts generated by AI.",
+    "intro.about3.title": "My hub for content, projects and AI",
+    "intro.about3.text":
+      "This is also where my library of videos and texts (My Streaming), my production projects (My Projects) and Overthinker live — my AI ecosystem that talks to you in several parts of the site.",
+    "intro.sec2Kicker": "02 · INSTRUCTIONS",
+    "intro.sec2Title": "How to use datazeromi",
+    "intro.sec2Lead": "Seven quick steps so you can move through every area without getting lost.",
+    "intro.step1.title": "The navigation map",
+    "intro.step1.body":
+      "Inside the areas, the hamburger menu is in the top-left corner. It opens the list with GitHub Dashboard, My Projects (which also expands the quick list of my projects), My Streaming and shortcuts to go back to the welcome page or review this introduction. On the top right are the connection status indicator and the button to refresh the data of the current area.",
+    "intro.step1.tip1": "Click the hamburger menu to switch areas at any time.",
+    "intro.step1.tip2":
+      "Use the refresh button to fetch new GitHub or global intelligence data; it pauses when the API asks for a temporary pause.",
+    "intro.step2.title": "GitHub Dashboard — my live profile",
+    "intro.step2.body":
+      "It is my main engineering page. At the top, Overthinker answers your questions about my career, projects, skills, programming languages and spoken languages — using live data from my GitHub profile. Below are the cards: my profile, telemetry with the last sync date, the chart of languages I use in my repositories, the five languages I speak and my Top 4 skills.",
+    "intro.step2.tip1":
+      "Hover over the slices and the legend of the language chart to see the percentage of each one.",
+    "intro.step2.tip2":
+      "Ask Overthinker about a specific repository: it fetches the details straight from the GitHub API.",
+    "intro.step3.title": "Realtime World Analysis — my observatory",
+    "intro.step3.body":
+      "It is my interactive observatory. Rotate and click any of the 177 countries on the 3D globe, or use search to find a country by name. Filter events by domain — Conflicts & Geopolitics, Technology & AI, Economy & Markets, Climate & Seismic — and follow the intensity index, earthquakes from the last 24 hours (USGS), active natural events (NASA) and the extended multi-source radar. The panel shows the real-time strategic synthesis, vector and bar charts, GDP and inflation for the selected country, plus AI-generated forecasts and scenarios.",
+    "intro.step3.tip1":
+      "Click a country on the globe or in the search results to open the country dossier; use \"Back to Global Pulse\" to return.",
+    "intro.step3.tip2":
+      "The \"Save analyses\" button opens the browser print dialog so you can keep the analyses as a PDF.",
+    "intro.step3.tip3":
+      "In the bottom-left corner, Overthinker in World mode answers using the panel data as context — for example, ask what is happening in the Middle East.",
+    "intro.step4.title": "My Streaming — my content library",
+    "intro.step4.body":
+      "It is my personal content library. There I gather videos, uploads, classes and texts that I publish or select, organized by category. Use the format filters (All, Videos, Uploads, Texts & Classes), the categories and the search by title or description to find content; click a card to open the details and watch or read.",
+    "intro.step4.tip1": "Categories show the number of posts in each one.",
+    "intro.step4.tip2": "Text search filters after a short pause in typing.",
+    "intro.step5.title": "My Projects — my projects in one place",
+    "intro.step5.body":
+      "On this page I gathered all my production projects and experiments: Realtime World Analysis, 6Point, Ferreraz and Overthinker. Each card explains what the project does, its highlights and technologies. The observatory opens inside datazeromi; the other projects open in a new tab.",
+    "intro.step5.tip1":
+      "You reach the My Projects page from the welcome page button or from the hamburger menu.",
+    "intro.step5.tip2": "The same projects appear in the quick list of the hamburger menu.",
+    "intro.step6.title": "Overthinker — talk to me",
+    "intro.step6.body":
+      "Overthinker is an ecosystem: you can also talk to me in GitHub Dashboard, in Realtime World Analysis and in the full Overthinker (myagent). To talk to Mikael, use Overthinker anywhere — and if you want to schedule a conversation, I register your request. Before any registration, Overthinker asks for your name, a contact method (email or WhatsApp) and a summary of the subject; nothing is sent without this data.",
+    "intro.step6.tip1":
+      "If you want to schedule an interview or conversation, tell me the subject and answer Overthinker's questions.",
+    "intro.step7.title": "Welcome — the entrance",
+    "intro.step7.body":
+      "After this guide you go to the welcome page. It is the main datazeromi portal: there are the three quick access buttons — Enter the Dashboard (opens GitHub Dashboard), My Projects (opens my projects page) and My Streaming (opens my library) — plus a preview of my SaaS products and the last video I published.",
+    "intro.step7.tip1":
+      "You can return to the welcome page later from the hamburger menu, under \"Back to the welcome page\".",
+    "intro.sec3Kicker": "03 · TIPS",
+    "intro.sec3Title": "Quick tips",
+    "intro.tip1":
+      "The status indicator at the top shows if live data is online, updating or in partial mode; the button next to it refreshes the data of the current area.",
+    "intro.tip2":
+      "datazeromi works on desktop and mobile: the globe, cards and filters adapt to the screen.",
+    "intro.tip3": "Press Esc to close the hamburger menu.",
+    "intro.tip4":
+      "You can review this guide anytime: it is in the hamburger menu, under \"Review the introduction page\".",
+    "intro.ctaAria": "Go to the welcome page",
+    "intro.ctaKicker": "ALL SET · NEXT STEP",
+    "intro.ctaTitle": "Now you can come in.",
+    "intro.ctaBody":
+      "You now know what datazeromi is and how to use each area. The next step is the welcome page, where you open GitHub Dashboard, My Projects and My Streaming.",
+    "intro.ctaBtn": "Go to the welcome page",
+
+    // ------------------------------------------------------------ WelcomePortal
+    "welcome.ariaLabel": "Welcome to the Observatory",
+    "welcome.railCode": "OBSERVATORY // COMMAND SUITE",
+    "welcome.railSub": "WORLD INTEL & SOFTWARE TELEMETRY",
+    "welcome.profileAria": "{login} profile on GitHub",
+    "welcome.avatarAlt": "{login} profile photo on GitHub",
+    "welcome.visitSaas": "visit my SaaS",
+    "welcome.greetingsAria": "Greetings by language",
+    "welcome.headline": "Welcome to my observatory",
+    "welcome.featuredHead": "Latest published video",
+    "welcome.videoUnsupported": "Your browser does not support video playback.",
+    "welcome.playAria": "Play {title}",
+    "welcome.video": "Video",
+    "welcome.exploreStreaming": "Explore My Streaming",
+    "welcome.preview": "Preview · {name}",
+    "welcome.previewLive": "Live preview · click to open",
+    "welcome.saas.6point.title": "6Point — my SaaS in production",
+    "welcome.saas.6point.frameTitle": "Preview of my SaaS 6Point",
+    "welcome.saas.ferreraz.title": "Ferreraz — my SaaS in production",
+    "welcome.saas.ferreraz.frameTitle": "Preview of my SaaS Ferreraz",
+    "welcome.saas.myagent.title": "Overthinker (myagent) — my AI agent in production",
+    "welcome.saas.myagent.frameTitle": "Preview of my Overthinker agent",
+    "welcome.enterDashboard": "Enter the Dashboard",
+    "welcome.specAria": "Modules available on the platform",
+    "welcome.specKicker": "SUITE MODULES",
+    "welcome.specTitle": "02 AREAS · OVERTHINKER ECOSYSTEM",
+    "welcome.spec1.text": "3D globe with 177 clickable countries, live news feeds, USGS seismic sensors, NASA EONET data and World Bank macroeconomic series in real time.",
+    "welcome.spec2.text": "Complete professional profile with code metrics, programming languages, spoken languages and an AI assistant dedicated to answering everything about my technical career. Overthinker is an ecosystem: you talk to me here, in Realtime World Analysis or in the full Overthinker (myagent). To talk to me, use Overthinker anywhere — and if you want to schedule a conversation, I register your request.",
+    "welcome.spec3.title": "Strategic Forecasts with AI",
+    "welcome.spec3.text": "Groq AI engine generating executive syntheses, probabilities and risk triggers for the short and medium term based on live data.",
+
+    // ------------------------------------------------------------------ Topbar
+    "topbar.connecting": "Connecting...",
+    "topbar.rateLimited": "Refresh temporarily blocked by API rate limit",
+    "topbar.syncingWorld": "Syncing global intelligence...",
+    "topbar.syncingGithub": "Syncing GitHub data...",
+    "topbar.refreshWorld": "Refresh real-time global intelligence",
+    "topbar.refreshGithub": "Refresh GitHub data",
+    "topbar.kicker.world": "Planetary Observatory",
+    "topbar.kicker.streaming": "Personal Library",
+    "topbar.kicker.projects": "Personal Portfolio",
+    "topbar.kicker.github": "Realtime Dashboard",
+    "topbar.title.world": "Realtime World Analysis",
+    "topbar.title.streaming": "My Streaming",
+    "topbar.title.projects": "My Projects",
+    "topbar.title.github": "GitHub Intelligence",
+
+    // ----------------------------------------------------------- HamburgerMenu
+    "nav.openMenu": "Open navigation menu",
+    "nav.closeMenu": "Close navigation menu",
+    "nav.mainLabel": "Main menu",
+    "nav.kicker": "SYSTEM NAVIGATION",
+    "nav.title": "Mikael · Intelligence Suite",
+    "nav.close": "Close menu",
+    "nav.listAria": "Dashboard areas",
+    "nav.github.badge": "ENGINEERING",
+    "nav.github.subtitle": "Profile telemetry, language distribution, spoken languages and proficiency",
+    "nav.streaming.badge": "CONTENT",
+    "nav.streaming.subtitle": "Personal library of videos, classes and texts I publish and curate",
+    "nav.projects.badge": "PAGE",
+    "nav.projects.subtitle": "My dedicated page for production projects and experiments",
+    "nav.collapseProjects": "Collapse project list",
+    "nav.expandProjects": "Expand project list",
+    "nav.reviewIntro": "Review the introduction page",
+    "nav.backWelcome": "Back to the welcome page",
+    "nav.footnote": "Global data & AI synced in real time",
+
+    // ------------------------------------------------------------- ProjectsView
+    "projects.kicker": "MY PROJECTS // PRODUCTION PORTFOLIO",
+    "projects.title": "My projects",
+    "projects.lead": "On this page I gathered the projects I built and shipped. Some open inside datazeromi itself, like my observatory; the others open in a new tab, ready for you to try.",
+    "projects.statsAria": "Summary of my projects",
+    "projects.statProjects": "projects",
+    "projects.statInside": "inside the portfolio",
+    "projects.statOutside": "in production outside the portfolio",
+    "projects.listAria": "List of my projects",
+    "projects.techAria": "Technologies of {name}",
+    "projects.foot": "My production projects and experiments · updated whenever something new goes live"
+  }
+};

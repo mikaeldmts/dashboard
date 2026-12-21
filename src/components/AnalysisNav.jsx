@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Radio } from "lucide-react";
+import { useI18n } from "../lib/i18n.jsx";
 
 /** Contagem regressiva até a próxima reanálise. */
 export function useReanalysisCountdown(nextAt) {
@@ -25,6 +26,7 @@ export function useReanalysisCountdown(nextAt) {
  * então qualquer texto da página tem como voltar uma análise.
  */
 export function AnalysisNav({ history, compact = false }) {
+  const { t } = useI18n();
   const {
     total = 0,
     index = 0,
@@ -42,7 +44,7 @@ export function AnalysisNav({ history, compact = false }) {
   return (
     <div
       className={`analysis-nav ${compact ? "is-compact" : ""}`}
-      aria-label="Histórico de análises em tempo real"
+      aria-label={t("world.history.aria")}
     >
       <div className="analysis-nav-controls">
         <button
@@ -50,33 +52,33 @@ export function AnalysisNav({ history, compact = false }) {
           className="analysis-nav-btn"
           onClick={goPrev}
           disabled={!hasHistory || index >= total - 1}
-          title="Voltar para a análise anterior"
+          title={t("world.history.prevTitle")}
         >
           <ChevronLeft size={13} aria-hidden="true" />
-          <span>Anterior</span>
+          <span>{t("world.history.prev")}</span>
         </button>
         <button
           type="button"
           className="analysis-nav-btn"
           onClick={goNext}
           disabled={!hasHistory || index === 0}
-          title="Avançar para uma análise mais recente"
+          title={t("world.history.nextTitle")}
         >
-          <span>Próxima</span>
+          <span>{t("world.history.next")}</span>
           <ChevronRight size={13} aria-hidden="true" />
         </button>
       </div>
 
       <div className="analysis-nav-position">
         <span className="analysis-nav-counter">{total > 0 ? `${index + 1}/${total}` : "--"}</span>
-        <div className="analysis-nav-dots" role="tablist" aria-label="Análises no carrossel">
+        <div className="analysis-nav-dots" role="tablist" aria-label={t("world.history.dotsAria")}>
           {Array.from({ length: total }).map((_, dotIndex) => (
             <button
               key={dotIndex}
               type="button"
               role="tab"
               aria-selected={dotIndex === index}
-              aria-label={`Análise ${total - dotIndex} de ${total}`}
+              aria-label={t("world.history.dotAria", { n: total - dotIndex, total })}
               className={`analysis-nav-dot ${dotIndex === index ? "is-active" : ""}`}
               onClick={() => goTo?.(dotIndex)}
             />
@@ -88,14 +90,14 @@ export function AnalysisNav({ history, compact = false }) {
         type="button"
         className={`analysis-nav-live ${follow ? "is-live" : ""}`}
         onClick={follow ? pause : goLive}
-        title={
-          follow
-            ? "Pausar a geração automática e manter esta análise"
-            : "Voltar para a análise mais recente e retomar o ao vivo"
-        }
+        title={follow ? t("world.history.pauseTitle") : t("world.history.resumeTitle")}
       >
         {follow ? <Radio size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-        <span>{follow ? `ao vivo · ${seconds}s` : `pausado · ${index} atrás`}</span>
+        <span>
+          {follow
+            ? t("world.history.live", { seconds })
+            : t("world.history.paused", { index })}
+        </span>
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Globe } from "lucide-react";
 import { SPOKEN_LANGUAGES } from "../lib/constants.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 const listVariants = {
   hidden: {},
@@ -21,12 +22,13 @@ const rowVariants = {
 };
 
 export function LanguagesCard({ variants }) {
+  const { t } = useI18n();
   return (
     <motion.section className="card langs-card" variants={variants}>
       <div className="section-head">
         <div className="section-title-group">
           <Globe size={16} className="section-icon" aria-hidden="true" />
-          <h2>Idiomas</h2>
+          <h2>{t("langs.title")}</h2>
         </div>
       </div>
 
@@ -43,8 +45,8 @@ export function LanguagesCard({ variants }) {
               {lang.flag}
             </span>
             <div className="lang-info">
-              <span className="lang-name">{lang.name}</span>
-              <span className={`lang-level${lang.native ? " native" : ""}`}>{lang.level}</span>
+              <span className="lang-name">{t(lang.nameKey)}</span>
+              <span className={`lang-level${lang.native ? " native" : ""}`}>{t(lang.levelKey)}</span>
             </div>
           </motion.div>
         ))}
