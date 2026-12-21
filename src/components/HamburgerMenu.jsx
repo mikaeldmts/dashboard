@@ -159,19 +159,26 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                               <button
                                 id="nav-option-projects"
                                 type="button"
-                                className={`nav-drawer-projects-toggle ${projectsOpen ? "is-open" : ""}`}
+                                className={`nav-drawer-item nav-drawer-projects-toggle ${projectsOpen ? "is-open" : ""}`}
                                 onClick={() => setProjectsOpen((prev) => !prev)}
                                 aria-expanded={projectsOpen}
                                 aria-controls="nav-projects-list"
                               >
-                                <span className="nav-drawer-projects-icon">
-                                  <Folder size={17} aria-hidden="true" />
-                                </span>
-                                <span className="nav-drawer-projects-label">
-                                  <strong>Projects</strong>
-                                  <span className="nav-drawer-badge">{PROJECT_ITEMS.length}</span>
-                                </span>
-                                <ChevronDown size={17} className="nav-drawer-projects-chevron" aria-hidden="true" />
+                                <div className="nav-drawer-item-icon">
+                                  <Folder size={19} aria-hidden="true" />
+                                </div>
+                                <div className="nav-drawer-item-body">
+                                  <div className="nav-drawer-item-top">
+                                    <strong>Projects</strong>
+                                    <span className="nav-drawer-badge">{PROJECT_ITEMS.length}</span>
+                                  </div>
+                                  <p>Meus projetos em produção e experimentos, abra para ver a lista</p>
+                                </div>
+                                <ChevronDown
+                                  size={17}
+                                  className="nav-drawer-projects-chevron"
+                                  aria-hidden="true"
+                                />
                               </button>
 
                               <AnimatePresence initial={false}>
