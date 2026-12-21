@@ -2,26 +2,25 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Compass, ExternalLink, Folder, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
-import { PROJECT_MENU_ITEMS as PROJECT_ITEMS } from "../lib/projects.js";
+import { getProjectMenuItems } from "../lib/projects.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 const MENU_ITEMS = [
   {
     id: "github",
     title: "GitHub Dashboard",
-    badge: "ENGENHARIA",
-    subtitle: "Telemetria de perfil, distribuição de linguagens, idiomas e proficiência",
     Icon: Terminal
   },
   {
     id: "streaming",
     title: "My Streaming",
-    badge: "CONTEÚDO",
-    subtitle: "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
     Icon: PlaySquare
   }
 ];
 
 export function HamburgerMenu({ activeView, onSelectView }) {
+  const { t, lang } = useI18n();
+  const PROJECT_ITEMS = getProjectMenuItems(lang);
   const [isOpen, setIsOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
 
@@ -48,7 +47,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
         type="button"
         className={`hamburger-trigger ${isOpen ? "is-open" : ""}`}
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"}
+        aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
         aria-expanded={isOpen}
         aria-controls="main-navigation-drawer"
       >
@@ -63,7 +62,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
         createPortal(
           <AnimatePresence>
             {isOpen && (
-              <div className="nav-drawer-root" role="dialog" aria-modal="true" aria-label="Menu principal">
+              <div className="nav-drawer-root" role="dialog" aria-modal="true" aria-label={t("nav.mainLabel")}>
                 <motion.div
                   className="nav-drawer-backdrop"
                   initial={{ opacity: 0 }}
@@ -83,21 +82,21 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                 >
                   <div className="nav-drawer-header">
                     <div>
-                      <span className="nav-drawer-kicker">NAVEGAÇÃO DO SISTEMA</span>
-                      <strong className="nav-drawer-title">Mikael · Intelligence Suite</strong>
+                      <span className="nav-drawer-kicker">{t("nav.kicker")}</span>
+                      <strong className="nav-drawer-title">{t("nav.title")}</strong>
                     </div>
                     <button
                       type="button"
                       className="nav-drawer-close"
                       onClick={() => setIsOpen(false)}
-                      aria-label="Fechar menu"
+                      aria-label={t("nav.close")}
                     >
                       <X size={17} aria-hidden="true" />
                     </button>
                   </div>
 
-                  <nav className="nav-drawer-list" aria-label="Ambientes do dashboard">
-                    {MENU_ITEMS.map(({ id, title, badge, subtitle, Icon }) => {
+                  <nav className="nav-drawer-list" aria-label={t("nav.listAria")}>
+                    {MENU_ITEMS.map(({ id, title, Icon }) => {
                       const isActive = activeView === id;
                       return (
                         <div key={id} className="nav-drawer-group">
@@ -114,9 +113,9 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                             <div className="nav-drawer-item-body">
                               <div className="nav-drawer-item-top">
                                 <strong>{title}</strong>
-                                <span className="nav-drawer-badge">{badge}</span>
+                                <span className="nav-drawer-badge">{t(`nav.${id}.badge`)}</span>
                               </div>
-                              <p>{subtitle}</p>
+                              <p>{t(`nav.${id}.subtitle`)}</p>
                             </div>
                             {isActive && (
                               <span className="nav-drawer-check" aria-hidden="true">
@@ -141,9 +140,9 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                                   <div className="nav-drawer-item-body">
                                     <div className="nav-drawer-item-top">
                                       <strong>My Projects</strong>
-                                      <span className="nav-drawer-badge">PÁGINA</span>
+                                      <span className="nav-drawer-badge">{t("nav.projects.badge")}</span>
                                     </div>
-                                    <p>Minha página dedicada aos projetos em produção e experimentos</p>
+                                    <p>{t("nav.projects.subtitle")}</p>
                                   </div>
                                   {activeView === "projects" && (
                                     <span className="nav-drawer-check" aria-hidden="true">
@@ -158,8 +157,8 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                                   onClick={() => setProjectsOpen((prev) => !prev)}
                                   aria-expanded={projectsOpen}
                                   aria-controls="nav-projects-list"
-                                  aria-label={projectsOpen ? "Recolher lista de projetos" : "Expandir lista de projetos"}
-                                  title={projectsOpen ? "Recolher lista de projetos" : "Expandir lista de projetos"}
+                                  aria-label={projectsOpen ? t("nav.collapseProjects") : t("nav.expandProjects")}
+                                  title={projectsOpen ? t("nav.collapseProjects") : t("nav.expandProjects")}
                                 >
                                   <ChevronDown
                                     size={18}
@@ -252,7 +251,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                       onClick={() => handlePick("intro")}
                     >
                       <Sparkles size={15} aria-hidden="true" />
-                      <span>Rever a página de introdução</span>
+                      <span>{t("nav.reviewIntro")}</span>
                     </button>
                     <button
                       id="nav-option-welcome"
@@ -261,11 +260,11 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                       onClick={() => handlePick("welcome")}
                     >
                       <Compass size={15} aria-hidden="true" />
-                      <span>Voltar à página de boas-vindas</span>
+                      <span>{t("nav.backWelcome")}</span>
                     </button>
                     <div className="nav-drawer-footnote">
                       <Sparkles size={12} aria-hidden="true" />
-                      <span>Dados globais &amp; IA sincronizados em tempo real</span>
+                      <span>{t("nav.footnote")}</span>
                     </div>
                   </div>
                 </motion.aside>

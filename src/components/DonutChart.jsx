@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { PieChart } from "lucide-react";
 import { formatBytes } from "../lib/github.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 const SVG_SIZE = 160;
 const STROKE_WIDTH = 24;
@@ -13,9 +14,11 @@ export function DonutChart({
   slices = [],
   totalLanguages = 0,
   totalBytes = 0,
-  chartNote = "Carregando...",
+  chartNote,
   variants
 }) {
+  const { t } = useI18n();
+  const resolvedChartNote = chartNote ?? t("donut.loading");
   const [activeIndex, setActiveIndex] = useState(null);
 
   const hasData = slices.length > 0 && totalLanguages > 0;
@@ -50,10 +53,10 @@ export function DonutChart({
       <div className="section-head">
         <div className="section-title-group">
           <PieChart size={16} className="section-icon" aria-hidden="true" />
-          <h2>Linguagens</h2>
+          <h2>{t("donut.title")}</h2>
         </div>
         <p id="chartNote" className="section-note">
-          {chartNote}
+          {resolvedChartNote}
         </p>
       </div>
 
@@ -67,9 +70,9 @@ export function DonutChart({
                 height={SVG_SIZE}
                 viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
                 role="img"
-                aria-label={`Distribuição de linguagens: ${slices
-                  .map((s) => `${s.name} ${s.percent}%`)
-                  .join(", ")}`}
+                aria-label={t("donut.aria", {
+                  list: slices.map((s) => `${s.name} ${s.percent}%`).join(", ")
+                })}
               >
                 <circle
                   cx={CENTER}
@@ -142,7 +145,7 @@ export function DonutChart({
                       {activeSlice ? `${activeSlice.percent}%` : `${totalLanguages}`}
                     </div>
                     <div className="donut-center-name">
-                      {activeSlice ? activeSlice.name : "Linguagens"}
+                      {activeSlice ? activeSlice.name : t("donut.title")}
                     </div>
                     <div className="donut-center-meta">
                       {activeSlice ? formatBytes(activeSlice.bytes) : formatBytes(totalBytes)}
@@ -152,7 +155,7 @@ export function DonutChart({
               </div>
             </>
           ) : (
-            <p className="donut-empty">Sem dados</p>
+            <p className="donut-empty">{t("donut.empty")}</p>
           )}
         </div>
 

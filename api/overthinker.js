@@ -11,6 +11,69 @@ const PREFERRED_MODELS = [
 ].filter(Boolean);
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
+// Idioma da resposta do Overthinker: o site envia "en" para visitantes em inglês.
+const LANGUAGE_DIRECTIVES = {
+  pt: "\n\n## Idioma da resposta\n- Responda sempre em português do Brasil (pt-BR), a menos que o visitante escreva em outro idioma.",
+  en: "\n\n## Response language (mandatory)\n- The visitor's interface language is English (en-US). ALWAYS respond in English, even though these system instructions are written in Portuguese. If the visitor writes in a different language, you may answer in that language."
+};
+
+const API_COPY = {
+  pt: {
+    missingFieldsError: (fields) =>
+      `Faltam dados do visitante: ${fields.join(", ")}. Não registre. Pergunte ao visitante antes.`,
+    missingFieldsInstruction:
+      "NÃO diga que registrou. Pergunte ao visitante os dados que faltam e só registre depois da resposta.",
+    registeredMessage: "Solicitação registrada no hub myagent do Mikael.",
+    registeredReply:
+      "Solicitação registrada no hub do Mikael. Ele pode responder pelo contato que você informou.",
+    registerFail: "Falha ao registrar.",
+    unknownTool: "Ferramenta desconhecida.",
+    tooManyRegistrations:
+      "Muitos registros em pouco tempo. Peça para o visitante tentar novamente mais tarde.",
+    fieldName: "seu nome",
+    fieldContact: "um meio de contato (e-mail ou WhatsApp)",
+    fieldSummary: "um resumo do assunto",
+    missingPrompt: (fieldsList) =>
+      `Antes de registrar sua solicitação no hub do Mikael, preciso de ${fieldsList}. Pode me informar? Assim que você responder, eu registro.`,
+    couldNotSynth: "Analisei os dados, mas não consegui sintetizar a resposta agora.",
+    noWords:
+      "Pensei tanto nas possibilidades que fiquei sem palavras por um segundo. Pode reformular?",
+    needQuestion: "Envie ao menos uma pergunta do usuário.",
+    groqFailure: (status) => `Falha na API Groq (HTTP ${status || 502})`,
+    internalError: "Erro interno ao consultar o Overthinker.",
+    missingKey: "GROQ_API_KEY não configurada nas variáveis de ambiente do servidor.",
+    invalidJson: "JSON inválido na requisição.",
+    methodNotAllowed: "Método não permitido. Use POST."
+  },
+  en: {
+    missingFieldsError: (fields) =>
+      `Visitor data missing: ${fields.join(", ")}. Do not register. Ask the visitor first.`,
+    missingFieldsInstruction:
+      "DO NOT say it was registered. Ask the visitor for the missing data and only register after the answer.",
+    registeredMessage: "Request registered in Mikael's myagent hub.",
+    registeredReply:
+      "Request registered in Mikael's hub. He can reply through the contact you provided.",
+    registerFail: "Failed to register.",
+    unknownTool: "Unknown tool.",
+    tooManyRegistrations:
+      "Too many registrations in a short time. Ask the visitor to try again later.",
+    fieldName: "your name",
+    fieldContact: "a contact method (email or WhatsApp)",
+    fieldSummary: "a summary of the subject",
+    missingPrompt: (fieldsList) =>
+      `Before I register your request in Mikael's hub, I need ${fieldsList}. Could you tell me? As soon as you answer, I will register it.`,
+    couldNotSynth: "I analysed the data, but I could not synthesise the answer right now.",
+    noWords:
+      "I thought so hard about the possibilities that I was speechless for a second. Could you rephrase?",
+    needQuestion: "Send at least one user question.",
+    groqFailure: (status) => `Groq API failure (HTTP ${status || 502})`,
+    internalError: "Internal error while querying Overthinker.",
+    missingKey: "GROQ_API_KEY is not configured in the server environment variables.",
+    invalidJson: "Invalid JSON in the request.",
+    methodNotAllowed: "Method not allowed. Use POST."
+  }
+};
+
 let githubOverviewCache = {
   timestamp: 0,
   data: null
@@ -232,7 +295,8 @@ const ECOSYSTEM_PROMPT = `## Ecossistema Overthinker (obrigatório reforçar)
 - Nunca invente dados de contato. Depois de um registro confirmado, diga que a solicitação ficou registrada no hub do Mikael e que ele pode responder pelo canal informado.
 - Se a ferramenta retornar erro, avise que o registro direto está indisponível agora e oriente o visitante a usar o Overthinker completo em https://myagent-mikael.vercel.app/.`;
 
-function buildSystemPrompt(liveGithub, clientContext) {
+function buildSystemPrompt(liveGithub, clientContext, language = "pt") {
+  const languageDirective = LANGUAGE_DIRECTIVES[language] || LANGUAGE_DIRECTIVES.pt;
   const activeView = clientContext?.activeView || "github";
   const isWorldMode = activeView === "world";
 
@@ -284,7 +348,7 @@ ${ECOSYSTEM_PROMPT}
 Regras:
 - Base suas respostas EXCLUSIVAMENTE nos dados do worldAnalysisSnapshot acima.
 - Seja analítico, imparcial e conciso (2 a 6 frases ou tópicos, exceto quando análise profunda for pedida).
-- Mantenha o foco em análise global; contato e agendamento só entram quando o visitante puxar o assunto.`;
+- Mantenha o foco em análise global; contato e agendamento só entram quando o visitante puxar o assunto.${languageDirective}`;
   }
 
   return `Você é o **Overthinker**, assistente de IA residente no **GitHub Dashboard** de **Mikael F. de Matos (@mikaeldmts)**.
@@ -328,7 +392,7 @@ ${liveGithubText}
 ${ECOSYSTEM_PROMPT}
 
 Regras:
-- Seja conciso (2 a 6 frases ou tópicos, exceto quando análise detalhada for pedida).`;
+- Seja conciso (2 a 6 frases ou tópicos, exceto quando análise detalhada for pedida).${languageDirective}`;
 }
 
 const FETCH_REPO_TOOL = {
@@ -523,22 +587,20 @@ function sanitizeConversation(rawMessages) {
 }
 
 export default async function handler(req, res) {
+  const headerLang = String(req.headers?.["accept-language"] || "")
+    .toLowerCase()
+    .startsWith("pt")
+    ? "pt"
+    : String(req.headers?.["accept-language"] || "")
+        .toLowerCase()
+        .startsWith("en")
+      ? "en"
+      : "pt";
+
   if (req.method !== "POST") {
     res.statusCode = 405;
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ error: "Método não permitido. Use POST." }));
-    return;
-  }
-
-  const apiKey = (process.env.GROQ_API_KEY || "").trim();
-  if (!apiKey) {
-    res.statusCode = 500;
-    res.setHeader("Content-Type", "application/json");
-    res.end(
-      JSON.stringify({
-        error: "GROQ_API_KEY não configurada nas variáveis de ambiente do servidor."
-      })
-    );
+    res.end(JSON.stringify({ error: API_COPY[headerLang].methodNotAllowed }));
     return;
   }
 
@@ -548,7 +610,18 @@ export default async function handler(req, res) {
   } catch {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ error: "JSON inválido na requisição." }));
+    res.end(JSON.stringify({ error: API_COPY[headerLang].invalidJson }));
+    return;
+  }
+
+  const language = body?.language === "en" ? "en" : "pt";
+  const copy = API_COPY[language];
+
+  const apiKey = (process.env.GROQ_API_KEY || "").trim();
+  if (!apiKey) {
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: copy.missingKey }));
     return;
   }
 
@@ -556,7 +629,7 @@ export default async function handler(req, res) {
   if (!history.length || history[history.length - 1].role !== "user") {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ error: "Envie ao menos uma pergunta do usuário." }));
+    res.end(JSON.stringify({ error: copy.needQuestion }));
     return;
   }
 
@@ -569,7 +642,7 @@ export default async function handler(req, res) {
     const isWorldMode = body?.dashboardContext?.activeView === "world";
     const mode = isWorldMode ? "world" : "github";
     const modeTools = TOOLS_BY_MODE[mode];
-    const systemPrompt = buildSystemPrompt(liveGithub, body?.dashboardContext || null);
+    const systemPrompt = buildSystemPrompt(liveGithub, body?.dashboardContext || null, language);
     const baseMessages = [{ role: "system", content: systemPrompt }, ...history];
 
     let activeModel = candidateModels[0] || "openai/gpt-oss-120b";
@@ -602,7 +675,7 @@ export default async function handler(req, res) {
     if (!completion || !completion.ok) {
       const apiErrMsg =
         completion?.data?.error?.message ||
-        `Falha na API Groq (HTTP ${completion?.status || 502})`;
+        copy.groqFailure(completion?.status);
       res.statusCode = 502;
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ error: apiErrMsg }));
@@ -652,14 +725,14 @@ export default async function handler(req, res) {
               ok: false,
               code: "missing_fields",
               missingFields,
-              error: `Faltam dados do visitante: ${missingFields.join(", ")}. Não registre. Pergunte ao visitante antes.`
+              error: copy.missingFieldsError(missingFields)
             };
           } else {
             const ip = getClientIp(req);
             if (!rateLimit(`myagent:${ip}`, 5, 10 * 60_000)) {
               registration = {
                 ok: false,
-                error: "Muitos registros em pouco tempo. Peça para o visitante tentar novamente mais tarde."
+                error: copy.tooManyRegistrations
               };
             } else {
               registration = await registerPortfolioContact({
@@ -684,15 +757,15 @@ export default async function handler(req, res) {
                     ok: true,
                     kind: registration.kind,
                     id: registration.id,
-                    message: "Solicitação registrada no hub myagent do Mikael."
+                    message: copy.registeredMessage
                   }
                 : {
                     ok: false,
-                    error: registration?.error || "Falha ao registrar.",
+                    error: registration?.error || copy.registerFail,
                     missingFields: registration?.missingFields || undefined,
                     instruction:
                       registration?.code === "missing_fields"
-                        ? "NÃO diga que registrou. Pergunte ao visitante os dados que faltam e só registre depois da resposta."
+                        ? copy.missingFieldsInstruction
                         : undefined
                   }
             )
@@ -704,7 +777,7 @@ export default async function handler(req, res) {
           role: "tool",
           tool_call_id: call.id,
           name: toolName || "desconhecida",
-          content: JSON.stringify({ error: "Ferramenta desconhecida." })
+          content: JSON.stringify({ error: copy.unknownTool })
         });
       }
 
@@ -712,20 +785,21 @@ export default async function handler(req, res) {
       // responde pedindo as informações em vez de deixar o modelo afirmar sucesso.
       if (pendingMissingFields.length > 0 && !usedMyagentTool) {
         const fieldLabels = pendingMissingFields.map((field) => {
-          if (field === "nome") return "seu nome";
-          if (field === "contato") return "um meio de contato (e-mail ou WhatsApp)";
-          if (field === "resumo") return "um resumo do assunto";
+          if (field === "nome") return copy.fieldName;
+          if (field === "contato") return copy.fieldContact;
+          if (field === "resumo") return copy.fieldSummary;
           return field;
         });
+        const conjunction = language === "en" ? " and " : " e ";
         const fieldsList =
           fieldLabels.length > 1
-            ? `${fieldLabels.slice(0, -1).join(", ")} e ${fieldLabels[fieldLabels.length - 1]}`
+            ? `${fieldLabels.slice(0, -1).join(", ")}${conjunction}${fieldLabels[fieldLabels.length - 1]}`
             : fieldLabels[0];
         res.statusCode = 200;
         res.setHeader("Content-Type", "application/json");
         res.end(
           JSON.stringify({
-            reply: `Antes de registrar sua solicitação no hub do Mikael, preciso de ${fieldsList}. Pode me informar? Assim que você responder, eu registro.`,
+            reply: copy.missingPrompt(fieldsList),
             model: activeModel,
             usedGithubTool,
             usedMyagentTool: false
@@ -743,9 +817,7 @@ export default async function handler(req, res) {
       if (secondPass.ok) {
         const finalReply =
           secondPass.data?.choices?.[0]?.message?.content?.trim() ||
-          (usedMyagentTool
-            ? "Solicitação registrada no hub do Mikael. Ele pode responder pelo contato que você informou."
-            : "Analisei os dados, mas não consegui sintetizar a resposta agora.");
+          (usedMyagentTool ? copy.registeredReply : copy.couldNotSynth);
         res.statusCode = 200;
         res.setHeader("Content-Type", "application/json");
         res.end(
@@ -761,8 +833,7 @@ export default async function handler(req, res) {
     }
 
     const reply =
-      assistantMessage?.content?.trim() ||
-      "Pensei tanto nas possibilidades que fiquei sem palavras por um segundo. Pode reformular?";
+      assistantMessage?.content?.trim() || copy.noWords;
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
@@ -779,7 +850,7 @@ export default async function handler(req, res) {
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
-        error: error?.message || "Erro interno ao consultar o Overthinker."
+        error: error?.message || copy.internalError
       })
     );
   }

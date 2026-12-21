@@ -1,10 +1,15 @@
 // Cliente do board público "My Streaming" (API em /api/streaming).
 
-async function getJson(url) {
+async function getJson(url, lang = "pt") {
   const response = await fetch(url, { headers: { Accept: "application/json" } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data?.error || `Falha ao carregar conteúdos (${response.status})`);
+    const error = new Error(
+      (lang === "pt" && data?.error) ||
+        (lang === "en"
+          ? `Failed to load content (${response.status})`
+          : `Falha ao carregar conteúdos (${response.status})`)
+    );
     error.code = data?.code;
     error.status = response.status;
     throw error;
@@ -12,7 +17,7 @@ async function getJson(url) {
   return data;
 }
 
-export async function fetchStreamingFeed({ type, category, q, limit } = {}, signal) {
+export async function fetchStreamingFeed({ type, category, q, limit, lang = "pt" } = {}, signal) {
   const params = new URLSearchParams({ resource: "posts" });
   if (type) params.set("type", type);
   if (category) params.set("category", category);
@@ -25,7 +30,12 @@ export async function fetchStreamingFeed({ type, category, q, limit } = {}, sign
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data?.error || "Não foi possível carregar a biblioteca.");
+    const error = new Error(
+      (lang === "pt" && data?.error) ||
+        (lang === "en"
+          ? "Could not load the library."
+          : "Não foi possível carregar a biblioteca.")
+    );
     error.code = data?.code;
     throw error;
   }

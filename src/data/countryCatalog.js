@@ -306,3 +306,61 @@ export const STRATEGIC_COUNTRY_COORDS = {
   LB: [35.9, 33.9],
   YE: [48.5, 15.6]
 };
+
+// -------------------------------------------------------------------- i18n ----
+// Nomes de países e regiões exibidos conforme o idioma do site.
+const REGION_LABELS_EN = {
+  "América Central": "Central America",
+  "América do Norte": "North America",
+  "América do Sul": "South America",
+  "Atlântico Sul": "South Atlantic",
+  "Caribe": "Caribbean",
+  "Cáucaso": "Caucasus",
+  "Europa": "Europe",
+  "Europa / Mediterrâneo": "Europe / Mediterranean",
+  "Europa Báltica": "Baltic Europe",
+  "Europa Nórdica": "Nordic Europe",
+  "Europa Oriental": "Eastern Europe",
+  "Eurásia": "Eurasia",
+  "Eurásia / Oriente Médio": "Eurasia / Middle East",
+  "Leste Asiático": "East Asia",
+  "Norte da África": "North Africa",
+  "Norte da África / Oriente Médio": "North Africa / Middle East",
+  "Oceania": "Oceania",
+  "Oceano Índico": "Indian Ocean",
+  "Oriente Médio": "Middle East",
+  "Polar": "Polar",
+  "Sudeste Asiático": "Southeast Asia",
+  "Sul da Ásia": "South Asia",
+  "África Austral": "Southern Africa",
+  "África Ocidental": "West Africa",
+  "África Oriental": "East Africa",
+  "África Subsaariana": "Sub-Saharan Africa",
+  "Ártico": "Arctic",
+  "Ásia Central": "Central Asia",
+  "Ásia Central & Sul": "Central & South Asia",
+  "Mediterrâneo": "Mediterranean",
+  "Global": "Global"
+};
+
+export function getCountryName(country, lang = "pt") {
+  if (!country) return "";
+  if (lang === "en") return country.nameEn || country.namePt || "";
+  return country.namePt || country.nameEn || "";
+}
+
+export function getCountryRegion(country, lang = "pt") {
+  const region = typeof country === "string" ? country : country?.region;
+  if (!region) return "";
+  if (lang === "en") return REGION_LABELS_EN[region] || region;
+  return region;
+}
+
+export function localizeCountry(country, lang = "pt") {
+  if (!country) return country;
+  return {
+    ...country,
+    displayName: getCountryName(country, lang),
+    displayRegion: getCountryRegion(country, lang)
+  };
+}

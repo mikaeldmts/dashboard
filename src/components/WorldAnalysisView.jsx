@@ -13,7 +13,13 @@ import {
   Sparkles,
   X
 } from "lucide-react";
-import { searchCountries, STRATEGIC_COUNTRY_COORDS } from "../data/countryCatalog.js";
+import {
+  getCountryName,
+  getCountryRegion,
+  searchCountries,
+  STRATEGIC_COUNTRY_COORDS
+} from "../data/countryCatalog.js";
+import { useI18n } from "../lib/i18n.jsx";
 import { seedOf } from "../lib/telemetry.js";
 import { useAnalysisHistory } from "../hooks/useAnalysisHistory.js";
 import {
@@ -32,35 +38,27 @@ import {
 import { LiveIngestRail, SignalAcquisitionSuite } from "./SignalAcquisitionSuite.jsx";
 import { WorldMonidPanel } from "./WorldMonidPanel.jsx";
 
-const DOMAIN_FILTERS = [
-  { id: "all", label: "Todos os Domínios" },
-  { id: "conflict", label: "Conflitos & Geopolítica" },
-  { id: "tech", label: "Tecnologia & IA" },
-  { id: "economy", label: "Economia & Mercados" },
-  { id: "climate", label: "Clima & Sísmico" }
-];
+const DOMAIN_FILTER_IDS = ["all", "conflict", "tech", "economy", "climate"];
 
 const DOMAIN_BADGE = {
-  conflict: { label: "Geopolítica", color: "#f87171" },
-  tech: { label: "Tecnologia", color: "#d4d4d4" },
-  economy: { label: "Economia", color: "#fbbf24" },
-  climate: { label: "Clima", color: "#34d399" },
-  society: { label: "Sociedade", color: "#b0b0b0" }
+  conflict: { color: "#f87171" },
+  tech: { color: "#d4d4d4" },
+  economy: { color: "#fbbf24" },
+  climate: { color: "#34d399" },
+  society: { color: "#b0b0b0" }
 };
 
-function formatRelativeTime(isoDate) {
-  if (!isoDate) return "Agora";
+function formatRelativeTime(isoDate, t) {
+  if (!isoDate) return t("world.relative.now");
   const diffMs = Date.now() - new Date(isoDate).getTime();
-  if (Number.isNaN(diffMs) || diffMs < 60_000) return "Agora";
+  if (Number.isNaN(diffMs) || diffMs < 60_000) return t("world.relative.now");
   const mins = Math.floor(diffMs / 60_000);
-  if (mins < 60) return `há ${mins} min`;
+  if (mins < 60) return t("world.relative.min", { mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `há ${hours}h`;
+  if (hours < 24) return t("world.relative.hour", { hours });
   const days = Math.floor(hours / 24);
-  return `há ${days}d`;
+  return t("world.relative.day", { days });
 }
-
-const BRIEF_FALLBACK = "Aguardando consolidação dos sinais em tempo real.";
 
 /**
  * Bloco da síntese executiva em formato de terminal. O texto chega em fluxo,
@@ -68,12 +66,13 @@ const BRIEF_FALLBACK = "Aguardando consolidação dos sinais em tempo real.";
  * própria barra de histórico — o visitante pode voltar sem perder a leitura.
  */
 function IntelBriefTerminal({ card, scopeLabel, history }) {
+  const { t } = useI18n();
   const seed = useMemo(
     () => seedOf(`${scopeLabel}|${card?.id || "live"}`),
     [scopeLabel, card?.id]
   );
   const pulse = useAcquisitionPulse({ seed });
-  const body = card?.brief || BRIEF_FALLBACK;
+  const body = card?.brief || t("world.briefFallback");
   const { text, done } = useTypewriter(body, {
     charsPerSecond: 300,
     minDurationMs: 700,
@@ -103,7 +102,7 @@ function IntelBriefTerminal({ card, scopeLabel, history }) {
             </span>
             <span className={`intel-term-state${done ? " is-synced" : ""}`}>
               <i aria-hidden="true" />
-              {done ? "sincronizado" : "recebendo sinais"}
+              {done ? t("world.brief.synced") : t("world.brief.receiving")}
             </span>
           </div>
 
@@ -115,7 +114,11 @@ function IntelBriefTerminal({ card, scopeLabel, history }) {
               <i style={{ width: `${34 + pulse.stageIndex * 15}%` }} />
             </span>
             <span className="intel-term-stage-read">
-              {pulse.signals} sinais · {pulse.sources} fontes · {pulse.latency}ms
+              {t("world.brief.read", {
+                signals: pulse.signals,
+                sources: pulse.sources,
+                latency: pulse.latency
+              })}
             </span>
           </div>
 
@@ -126,13 +129,13 @@ function IntelBriefTerminal({ card, scopeLabel, history }) {
 
           <div className="intel-term-footer" aria-hidden="true">
             <span>
-              CONFIANÇA <strong>{pulse.confidence}%</strong>
+              {t("world.brief.confidence")} <strong>{pulse.confidence}%</strong>
             </span>
             <span>
-              SINAIS <strong>{card?.articleCount ?? "--"}</strong>
+              {t("world.brief.signals")} <strong>{card?.articleCount ?? "--"}</strong>
             </span>
             <span>
-              ÍNDICE <strong>{card?.tension ?? "--"}</strong>
+              {t("world.brief.index")} <strong>{card?.tension ?? "--"}</strong>
             </span>
             <span className="intel-term-stamp">sync {pulse.stamp}</span>
           </div>
@@ -149,7 +152,7 @@ function IntelBriefTerminal({ card, scopeLabel, history }) {
                   >
                     <span className="intel-term-item-head" style={{ color: dMeta.color }}>
                       <i className="intel-term-tick" aria-hidden="true" />
-                      {dMeta.label}
+                      {t(`world.domain.${hl.domain in DOMAIN_BADGE ? hl.domain : "society"}`)}
                       <em>{String(idx + 1).padStart(2, "0")}</em>
                     </span>
                     <strong>{hl.title}</strong>
@@ -189,6 +192,7 @@ export function WorldAnalysisView({
   onSelectCountry,
   onClearCountry
 }) {
+  const { t, lang } = useI18n();
   const [domainFilter, setDomainFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -196,7 +200,8 @@ export function WorldAnalysisView({
 
   const searchResults = useMemo(() => searchCountries(searchQuery, 7), [searchQuery]);
 
-  const scopeLabel = selectedCountry ? selectedCountry.namePt : "Pulso Global";
+  const selectedCountryName = selectedCountry ? getCountryName(selectedCountry, lang) : "";
+  const scopeLabel = selectedCountryName || t("world.scope.global");
   const intel = activeIntel || globalData;
 
   const filteredArticles = useMemo(() => {
@@ -263,7 +268,7 @@ export function WorldAnalysisView({
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
       {/* Visually clear H1 + Command Telemetry Strip */}
-      <section className="world-command-bar" aria-label="Resumo da situação planetária">
+      <section className="world-command-bar" aria-label={t("world.analysis.aria")}>
         <div className="world-command-heading">
           <div className="world-heading-row">
             <h1>Realtime World Analysis</h1>
@@ -275,7 +280,7 @@ export function WorldAnalysisView({
                   onClick={onClearCountry}
                 >
                   <ArrowLeft size={14} aria-hidden="true" />
-                  <span>Voltar ao Pulso Global</span>
+                  <span>{t("world.analysis.backGlobal")}</span>
                 </button>
               )}
               <button
@@ -283,46 +288,47 @@ export function WorldAnalysisView({
                 className="world-save-report-btn"
                 onClick={handleExportReport}
                 disabled={!analysis.cards.length}
-                title="Abre a caixa de impressão — escolha 'Salvar como PDF' para guardar as análises do carrossel"
+                title={t("world.analysis.saveTitle")}
               >
                 <Download size={14} aria-hidden="true" />
-                <span>Salvar análises</span>
+                <span>{t("world.analysis.save")}</span>
               </button>
             </div>
           </div>
-          <p>
-            Monitoramento planetário ao vivo de geopolítica, conflitos, mercados, tecnologia,
-            sensores sísmicos e previsões por IA.
-          </p>
+          <p>{t("world.analysis.intro")}</p>
         </div>
 
         <div className="world-kpi-strip">
           <div className="world-kpi-tile">
-            <span>ÍNDICE DE INTENSIDADE</span>
+            <span>{t("world.kpi.tension")}</span>
             <strong style={{ color: tensionTone }}>
               {isLoadingCountry && !countryData ? "..." : `${tensionValue}/100`}
             </strong>
-            <small>{intel?.statusLabel || "Sincronizando telemetria..."}</small>
+            <small>{intel?.statusLabel || t("world.kpi.syncingTelemetry")}</small>
           </div>
 
           <div className="world-kpi-tile">
-            <span>ESCOPO ATIVO</span>
+            <span>{t("world.kpi.scope")}</span>
             <strong>
-              {selectedCountry ? `${selectedCountry.flag} ${selectedCountry.namePt}` : "🌐 Planeta Terra"}
+              {selectedCountry
+                ? `${selectedCountry.flag} ${selectedCountryName}`
+                : t("world.kpi.planetEarth")}
             </strong>
-            <small>{selectedCountry ? selectedCountry.region : "177 territórios clicáveis"}</small>
+            <small>
+              {selectedCountry ? getCountryRegion(selectedCountry, lang) : t("world.kpi.territories")}
+            </small>
           </div>
 
           <div className="world-kpi-tile">
-            <span>SISMOS 24H (USGS)</span>
-            <strong>{quakesCount} eventos</strong>
-            <small>Pico recente: M{maxQuakeMag ? maxQuakeMag.toFixed(1) : "--"}</small>
+            <span>{t("world.kpi.quakes")}</span>
+            <strong>{t("world.kpi.events", { count: quakesCount })}</strong>
+            <small>{t("world.kpi.peak", { mag: maxQuakeMag ? maxQuakeMag.toFixed(1) : "--" })}</small>
           </div>
 
           <div className="world-kpi-tile">
-            <span>FENÔMENOS ATIVOS (NASA)</span>
-            <strong>{activeNaturalCount} alertas</strong>
-            <small>Tempestades, vulcões &amp; focos</small>
+            <span>{t("world.kpi.natural")}</span>
+            <strong>{t("world.kpi.alerts", { count: activeNaturalCount })}</strong>
+            <small>{t("world.kpi.naturalSub")}</small>
           </div>
         </div>
       </section>
@@ -334,18 +340,18 @@ export function WorldAnalysisView({
       />
 
       {/* Filter Pills + Country Search Bar */}
-      <section className="world-toolbar" aria-label="Filtros de domínio e busca de países">
-        <div className="world-filter-pills" role="tablist" aria-label="Filtrar categoria de eventos">
-          {DOMAIN_FILTERS.map((f) => (
+      <section className="world-toolbar" aria-label={t("world.toolbar.aria")}>
+        <div className="world-filter-pills" role="tablist" aria-label={t("world.toolbar.filterAria")}>
+          {DOMAIN_FILTER_IDS.map((id) => (
             <button
-              key={f.id}
+              key={id}
               type="button"
               role="tab"
-              aria-selected={domainFilter === f.id}
-              className={`world-filter-pill ${domainFilter === f.id ? "active" : ""}`}
-              onClick={() => setDomainFilter(f.id)}
+              aria-selected={domainFilter === id}
+              className={`world-filter-pill ${domainFilter === id ? "active" : ""}`}
+              onClick={() => setDomainFilter(id)}
             >
-              {f.label}
+              {t(`world.filter.${id}`)}
             </button>
           ))}
         </div>
@@ -360,8 +366,8 @@ export function WorldAnalysisView({
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => window.setTimeout(() => setIsSearchFocused(false), 160)}
-              placeholder="Buscar país (ex: Brasil, Ucrânia, China, EUA)..."
-              aria-label="Buscar país para inspecionar no globo"
+              placeholder={t("world.search.placeholder")}
+              aria-label={t("world.search.aria")}
               autoComplete="off"
             />
             {searchQuery && (
@@ -369,7 +375,7 @@ export function WorldAnalysisView({
                 type="button"
                 className="world-search-clear"
                 onClick={() => setSearchQuery("")}
-                aria-label="Limpar busca"
+                aria-label={t("world.search.clear")}
               >
                 <X size={14} />
               </button>
@@ -377,7 +383,7 @@ export function WorldAnalysisView({
           </div>
 
           {isSearchFocused && searchResults.length > 0 && (
-            <div className="world-search-dropdown" role="listbox" aria-label="Países encontrados">
+            <div className="world-search-dropdown" role="listbox" aria-label={t("world.search.results")}>
               {searchResults.map((c) => (
                 <button
                   key={c.id}
@@ -390,8 +396,8 @@ export function WorldAnalysisView({
                   }}
                 >
                   <span className="world-search-flag">{c.flag}</span>
-                  <span className="world-search-name">{c.namePt}</span>
-                  <small>{c.region}</small>
+                  <span className="world-search-name">{getCountryName(c, lang)}</span>
+                  <small>{getCountryRegion(c, lang)}</small>
                 </button>
               ))}
             </div>
@@ -420,12 +426,14 @@ export function WorldAnalysisView({
           <div className="intel-console-header">
             <div className="intel-console-title-group">
               <span className="world-card-kicker">
-                {selectedCountry ? `DOSSIÊ NACIONAL · ISO ${selectedCountry.iso3}` : "BRIEFING PLANETÁRIO AO VIVO"}
+                {selectedCountry
+                  ? t("world.dossier.kicker", { iso: selectedCountry.iso3 })
+                  : t("world.briefing.kicker")}
               </span>
               <h2>
                 {selectedCountry
-                  ? `${selectedCountry.flag} ${selectedCountry.namePt}`
-                  : "Síntese Estratégica Mundial"}
+                  ? `${selectedCountry.flag} ${selectedCountryName}`
+                  : t("world.synthesis.title")}
               </h2>
             </div>
 
@@ -434,7 +442,7 @@ export function WorldAnalysisView({
                 type="button"
                 className="intel-reset-chip"
                 onClick={onClearCountry}
-                title="Fechar dossiê do país e voltar à visão mundial"
+                title={t("world.reset.title")}
               >
                 <Globe2 size={13} aria-hidden="true" />
                 <span>Global</span>
@@ -452,8 +460,9 @@ export function WorldAnalysisView({
             <div className="intel-loading-box">
               <Loader2 size={22} className="spin-icon" aria-hidden="true" />
               <p>
-                Coletando dados de agências internacionais e sensores para{" "}
-                <strong>{scopeLabel}</strong> e analisando com o motor Groq AI...
+                {t("world.loading.prefix")}
+                <strong>{scopeLabel}</strong>
+                {t("world.loading.suffix")}
               </p>
             </div>
           ) : (
@@ -471,11 +480,13 @@ export function WorldAnalysisView({
                   <div className="intel-hazard-strip">
                     <Flame size={14} aria-hidden="true" />
                     <span>
-                      Sensores regionais:{" "}
+                      {t("world.hazards.prefix")}
                       {countryData.nearbyQuakes?.length > 0 &&
-                        `${countryData.nearbyQuakes.length} sismo(s) M4.5+ na região `}
+                        t("world.hazards.quakes", { count: countryData.nearbyQuakes.length })}
                       {countryData.nearbyNatural?.length > 0 &&
-                        `· ${countryData.nearbyNatural.length} evento(s) natural(is) NASA ativo(s)`}
+                        t("world.hazards.naturals", {
+                          count: countryData.nearbyNatural.length
+                        })}
                     </span>
                   </div>
                 )}
@@ -483,7 +494,7 @@ export function WorldAnalysisView({
               <div className="intel-feed-header">
                 <div className="intel-feed-label">
                   <Newspaper size={14} aria-hidden="true" />
-                  <span>Acontecimentos Verificados ({filteredArticles.length})</span>
+                  <span>{t("world.feed.title", { count: filteredArticles.length })}</span>
                 </div>
                 {domainFilter !== "all" && (
                   <button
@@ -491,7 +502,7 @@ export function WorldAnalysisView({
                     className="intel-clear-filter-btn"
                     onClick={() => setDomainFilter("all")}
                   >
-                    Mostrar todos
+                    {t("world.feed.showAll")}
                   </button>
                 )}
               </div>
@@ -499,11 +510,12 @@ export function WorldAnalysisView({
               <div className="intel-news-list">
                 {filteredArticles.length === 0 ? (
                   <div className="intel-empty-feed">
-                    Nenhuma notícia recente nesta categoria específica. Tente alternar o filtro acima.
+                    {t("world.feed.empty")}
                   </div>
                 ) : (
                   filteredArticles.slice(0, 12).map((item, idx) => {
-                    const badge = DOMAIN_BADGE[item.domain] || DOMAIN_BADGE.society;
+                    const badgeKey = item.domain in DOMAIN_BADGE ? item.domain : "society";
+                    const badge = DOMAIN_BADGE[badgeKey];
                     return (
                       <a
                         key={`${item.url}-${idx}`}
@@ -514,11 +526,11 @@ export function WorldAnalysisView({
                       >
                         <div className="intel-news-meta">
                           <span className="intel-news-domain" style={{ color: badge.color }}>
-                            {badge.label}
+                            {t(`world.domain.${badgeKey}`)}
                           </span>
                           <span className="intel-news-source">{item.source}</span>
                           <span className="intel-news-time">
-                            {formatRelativeTime(item.publishedAt)}
+                            {formatRelativeTime(item.publishedAt, t)}
                           </span>
                         </div>
                         <div className="intel-news-title-row">
@@ -551,7 +563,7 @@ export function WorldAnalysisView({
       />
 
       {/* Charts & Strategic Predictions Deck */}
-      <section className="world-analytics-grid" aria-label="Gráficos analíticos">
+      <section className="world-analytics-grid" aria-label={t("world.analytics.aria")}>
         <IntelRadarChart
           dimensions={analysis.card?.dimensions || intel?.dimensions}
           scopeLabel={scopeLabel}
@@ -562,7 +574,7 @@ export function WorldAnalysisView({
           breakdown={intel?.breakdown || []}
           quakes={globalData?.quakes || []}
           macro={countryData?.macro || null}
-          countryName={selectedCountry?.namePt || ""}
+          countryName={selectedCountryName}
         />
       </section>
 

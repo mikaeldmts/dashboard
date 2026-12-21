@@ -13,6 +13,7 @@ import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
+import { useI18n } from "./lib/i18n.jsx";
 
 const KNOWN_VIEWS = ["intro", "welcome", "world", "github", "projects", "streaming"];
 
@@ -34,6 +35,7 @@ function syncLocation(view) {
 }
 
 export function App() {
+  const { t, lang } = useI18n();
   const [activeView, setActiveView] = useState(resolveInitialView);
 
   useEffect(() => {
@@ -87,12 +89,12 @@ export function App() {
   const isColdSkillsLoading = ghIsLoading && !hasReposData;
 
   const worldStatusText = worldIsBusy
-    ? "Sincronizando..."
+    ? t("app.status.syncing")
     : worldError
-      ? "Sinal parcial"
+      ? t("app.status.partial")
       : selectedCountry
-        ? `${selectedCountry.iso2 || "PAÍS"} · Ao vivo`
-        : "Planeta · Online";
+        ? t("app.status.countryLive", { iso: selectedCountry.iso2 || "PAÍS" })
+        : t("app.status.planetOnline");
 
   const worldStatusVariant = worldIsBusy
     ? "updating"
@@ -106,7 +108,11 @@ export function App() {
     const src = activeIntel || globalData;
     if (!src) return null;
     return {
-      scope: selectedCountry ? selectedCountry.namePt : "Global",
+      scope: selectedCountry
+        ? lang === "en"
+          ? selectedCountry.nameEn || selectedCountry.namePt
+          : selectedCountry.namePt
+        : "Global",
       tensionIndex: src.tensionIndex,
       statusLabel: src.statusLabel,
       executiveBrief: src.executiveBrief,
@@ -134,7 +140,7 @@ export function App() {
           }
         : null
     };
-  }, [activeIntel, globalData, selectedCountry, activeView]);
+  }, [activeIntel, globalData, selectedCountry, activeView, lang]);
 
   function handleNavigate(nextView) {
     setActiveView(nextView);
@@ -187,9 +193,9 @@ export function App() {
               onSelectView={handleNavigate}
               statusText={
                 activeView === "streaming"
-                  ? "Biblioteca · Online"
+                  ? t("app.status.libraryOnline")
                   : activeView === "projects"
-                    ? "Projetos · Online"
+                    ? t("app.status.projectsOnline")
                     : activeView === "world"
                       ? worldStatusText
                       : ghStatusText
@@ -247,7 +253,7 @@ export function App() {
                 isLoading={ghIsLoading}
                 hasReposData={hasReposData}
                 skills={isColdSkillsLoading ? [] : skills}
-                skillsCountNote={isColdSkillsLoading ? "Aguardando análise..." : skillsCountNote}
+                skillsCountNote={isColdSkillsLoading ? t("skills.waiting") : skillsCountNote}
                 languages={languages}
                 totalLanguagesCount={totalLanguagesCount}
                 totalBytes={totalBytes}

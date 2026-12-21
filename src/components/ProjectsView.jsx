@@ -1,8 +1,11 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ExternalLink } from "lucide-react";
-import { PROJECTS } from "../lib/projects.js";
+import { getProjects } from "../lib/projects.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 export function ProjectsView({ onSelectView }) {
+  const { t, lang } = useI18n();
+  const PROJECTS = getProjects(lang);
   const internalCount = PROJECTS.filter((project) => project.action.type === "view").length;
   const externalCount = PROJECTS.length - internalCount;
 
@@ -20,27 +23,23 @@ export function ProjectsView({ onSelectView }) {
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
       <header className="projects-hero">
-        <span className="projects-kicker">MY PROJECTS // PORTFÓLIO EM PRODUÇÃO</span>
-        <h1>Meus projetos</h1>
-        <p>
-          Reuni nesta página os projetos que eu construí e coloquei no ar. Alguns abrem dentro do
-          próprio datazeromi, como o meu observatório; os outros abrem em uma nova aba, prontos
-          para você testar.
-        </p>
-        <div className="projects-stats" aria-label="Resumo dos meus projetos">
+        <span className="projects-kicker">{t("projects.kicker")}</span>
+        <h1>{t("projects.title")}</h1>
+        <p>{t("projects.lead")}</p>
+        <div className="projects-stats" aria-label={t("projects.statsAria")}>
           <span>
-            <strong>{PROJECTS.length}</strong> projetos
+            <strong>{PROJECTS.length}</strong> {t("projects.statProjects")}
           </span>
           <span>
-            <strong>{internalCount}</strong> dentro do portfólio
+            <strong>{internalCount}</strong> {t("projects.statInside")}
           </span>
           <span>
-            <strong>{externalCount}</strong> em produção fora do portfólio
+            <strong>{externalCount}</strong> {t("projects.statOutside")}
           </span>
         </div>
       </header>
 
-      <section className="projects-grid" aria-label="Lista dos meus projetos">
+      <section className="projects-grid" aria-label={t("projects.listAria")}>
         {PROJECTS.map((project, index) => {
           const Icon = project.Icon;
           const isExternal = project.action.type === "href";
@@ -90,7 +89,7 @@ export function ProjectsView({ onSelectView }) {
                 ))}
               </ul>
 
-              <div className="projects-card-tech" aria-label={`Tecnologias de ${project.name}`}>
+              <div className="projects-card-tech" aria-label={t("projects.techAria", { name: project.name })}>
                 {project.tech.map((item) => (
                   <span key={item}>{item}</span>
                 ))}
@@ -124,9 +123,7 @@ export function ProjectsView({ onSelectView }) {
         })}
       </section>
 
-      <p className="projects-foot">
-        Meus projetos em produção e experimentos · atualizados sempre que entra algo novo no ar
-      </p>
+      <p className="projects-foot">{t("projects.foot")}</p>
     </motion.main>
   );
 }

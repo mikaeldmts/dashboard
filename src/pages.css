@@ -811,3 +811,11 @@
     padding: 18px 16px;
   }
 }
+
+.intro-rail-end,
+.welcome-rail-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

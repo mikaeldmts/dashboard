@@ -1,0 +1,85 @@
+// Mensagens do assistente Overthinker (chat, painel GitHub e widget World).
+export default {
+  pt: {
+    "overthinker.welcomeGithub":
+      "Olá! Eu sou o **Overthinker**, analista neural do portfólio de **Mikael F. de Matos**.\n\nAqui você pode me perguntar qualquer coisa sobre a trajetória profissional do Mikael — projetos, skills, linguagens, idiomas, experiência ou o que quiser saber.\n\nO Overthinker é um ecossistema: você também fala comigo no **Realtime World Analysis** e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use o **Overthinker** em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+    "overthinker.welcomeWorld":
+      "Olá! Eu sou o **Overthinker** — analista desta suite de inteligência global.\n\nEu analiso os dados em tempo real coletados pelo sistema desta página — geopolítica, economia, tecnologia, sismos e muito mais. Pergunte-me sobre qualquer acontecimento ou análise disponível aqui.\n\nO Overthinker é um ecossistema: você também fala comigo no **GitHub Dashboard** e no [Overthinker completo (myagent)](https://myagent-mikael.vercel.app/). Para falar com o Mikael, use o **Overthinker** em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+    "overthinker.quickGithub.1": "Quais são os principais projetos do Mikael no GitHub?",
+    "overthinker.quickGithub.2": "Quais tecnologias ele domina mais?",
+    "overthinker.quickGithub.3": "Quais idiomas o Mikael fala?",
+    "overthinker.quickGithub.4": "Por que contratar o Mikael?",
+    "overthinker.quickGithub.5": "Como agendar uma conversa com o Mikael?",
+    "overthinker.quickWorld.1": "Qual o índice de tensão global agora?",
+    "overthinker.quickWorld.2": "O que está acontecendo no Oriente Médio?",
+    "overthinker.quickWorld.3": "Quais são as previsões estratégicas de curto prazo?",
+    "overthinker.quickWorld.4": "Quais países estão em destaque hoje?",
+    "overthinker.quickWorld.5": "Como falar com o Mikael pelo Overthinker?",
+    "overthinker.toolGithubBadge": "Repositório consultado ao vivo na API do GitHub",
+    "overthinker.toolMyagentBadge": "Solicitação registrada no hub myagent do Mikael",
+    "overthinker.inputDefault": "Pergunte algo...",
+    "overthinker.reset": "Reiniciar conversa",
+    "overthinker.close": "Fechar",
+    "overthinker.ecosystemNote1": "Overthinker é um ecossistema: World Analysis, GitHub Dashboard e",
+    "overthinker.ecosystemLink": "Overthinker completo (myagent)",
+    "overthinker.ecosystemNote2":
+      ". Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+    "overthinker.noReply": "Sem resposta disponível no momento.",
+    "overthinker.connectError": "Não foi possível conectar ao Overthinker agora.",
+    "overthinker.thinkingGithub": "processando portfólio & github",
+    "overthinker.thinkingWorld": "processando inteligência global",
+    "overthinker.inputAria": "Mensagem para o Overthinker",
+    "overthinker.sendAria": "Enviar pergunta",
+    "overthinker.github.placeholder": "Pergunte qualquer coisa sobre o dashboard...",
+    "overthinker.github.statusSubtitle": "Analista neural do portfólio & GitHub ao vivo",
+    "overthinker.github.heroTitle": "Como posso ajudar com o dashboard?",
+    "overthinker.github.heroSubtitle":
+      "Pergunte sobre o portfólio, as skills, os projetos e os idiomas do Mikael — respondo com os dados coletados pelo sistema na API do GitHub. Quer falar com o Mikael ou agendar uma conversa? Eu registro sua solicitação.",
+    "overthinker.world.placeholder": "Pergunte sobre geopolítica, economia, conflitos, previsões...",
+    "overthinker.world.statusSubtitle": "Analista de inteligência global ao vivo",
+    "overthinker.triggerOpen": "Abrir assistente IA Overthinker — World Intel",
+    "overthinker.triggerClose": "Fechar assistente Overthinker",
+    "overthinker.panelAria": "Overthinker — Analista de Inteligência Global"
+  },
+  en: {
+    "overthinker.welcomeGithub":
+      "Hello! I am **Overthinker**, the neural analyst of **Mikael F. de Matos**'s portfolio.\n\nHere you can ask me anything about Mikael's professional path — projects, skills, programming languages, spoken languages, experience or whatever you want to know.\n\nOverthinker is an ecosystem: you also talk to me in **Realtime World Analysis** and in the [full Overthinker (myagent)](https://myagent-mikael.vercel.app/). To talk to Mikael, use **Overthinker** anywhere — and if you want to schedule a conversation, I register your request.",
+    "overthinker.welcomeWorld":
+      "Hello! I am **Overthinker** — analyst for this global intelligence suite.\n\nI analyse the real-time data collected by this page's system — geopolitics, economy, technology, earthquakes and much more. Ask me about any event or analysis available here.\n\nOverthinker is an ecosystem: you also talk to me in the **GitHub Dashboard** and in the [full Overthinker (myagent)](https://myagent-mikael.vercel.app/). To talk to Mikael, use **Overthinker** anywhere — and if you want to schedule a conversation, I register your request.",
+    "overthinker.quickGithub.1": "What are Mikael's main projects on GitHub?",
+    "overthinker.quickGithub.2": "Which technologies is he strongest in?",
+    "overthinker.quickGithub.3": "Which languages does Mikael speak?",
+    "overthinker.quickGithub.4": "Why hire Mikael?",
+    "overthinker.quickGithub.5": "How can I schedule a conversation with Mikael?",
+    "overthinker.quickWorld.1": "What is the global tension index right now?",
+    "overthinker.quickWorld.2": "What is happening in the Middle East?",
+    "overthinker.quickWorld.3": "What are the short-term strategic forecasts?",
+    "overthinker.quickWorld.4": "Which countries stand out today?",
+    "overthinker.quickWorld.5": "How can I talk to Mikael through Overthinker?",
+    "overthinker.toolGithubBadge": "Repository fetched live from the GitHub API",
+    "overthinker.toolMyagentBadge": "Request registered in Mikael's myagent hub",
+    "overthinker.inputDefault": "Ask something...",
+    "overthinker.reset": "Restart conversation",
+    "overthinker.close": "Close",
+    "overthinker.ecosystemNote1": "Overthinker is an ecosystem: World Analysis, GitHub Dashboard and",
+    "overthinker.ecosystemLink": "full Overthinker (myagent)",
+    "overthinker.ecosystemNote2":
+      ". To talk to Mikael, use Overthinker anywhere — and if you want to schedule a conversation, I register your request.",
+    "overthinker.noReply": "No response available right now.",
+    "overthinker.connectError": "Could not connect to Overthinker right now.",
+    "overthinker.thinkingGithub": "processing portfolio & github",
+    "overthinker.thinkingWorld": "processing global intelligence",
+    "overthinker.inputAria": "Message to Overthinker",
+    "overthinker.sendAria": "Send question",
+    "overthinker.github.placeholder": "Ask anything about the dashboard...",
+    "overthinker.github.statusSubtitle": "Neural analyst for the portfolio & live GitHub",
+    "overthinker.github.heroTitle": "How can I help you with the dashboard?",
+    "overthinker.github.heroSubtitle":
+      "Ask about Mikael's portfolio, skills, projects and spoken languages — I answer with the data collected by the system from the GitHub API. Want to talk to Mikael or schedule a conversation? I register your request.",
+    "overthinker.world.placeholder": "Ask about geopolitics, economy, conflicts, forecasts...",
+    "overthinker.world.statusSubtitle": "Live global intelligence analyst",
+    "overthinker.triggerOpen": "Open the Overthinker AI assistant — World Intel",
+    "overthinker.triggerClose": "Close Overthinker assistant",
+    "overthinker.panelAria": "Overthinker — Global Intelligence Analyst"
+  }
+};

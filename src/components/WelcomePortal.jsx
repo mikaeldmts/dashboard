@@ -3,31 +3,27 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Compass, Cpu, Folder, Play, PlaySquare, Radio, ShieldAlert, Terminal } from "lucide-react";
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
 import { FALLBACK_PROFILE } from "../lib/constants.js";
+import { useI18n } from "../lib/i18n.jsx";
+import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 
 const SAAS_PRODUCTS = [
   {
     id: "6point",
     name: "6Point",
     url: "https://6point.vercel.app",
-    host: "6point.vercel.app",
-    title: "6Point — meu SaaS em produção",
-    frameTitle: "Preview do meu SaaS 6Point"
+    host: "6point.vercel.app"
   },
   {
     id: "ferreraz",
     name: "Ferreraz",
     url: "https://ferreraz.vercel.app",
-    host: "ferreraz.vercel.app",
-    title: "Ferreraz — meu SaaS em produção",
-    frameTitle: "Preview do meu SaaS Ferreraz"
+    host: "ferreraz.vercel.app"
   },
   {
     id: "myagent",
     name: "Overthinker",
     url: "https://myagent-mikael.vercel.app/",
-    host: "myagent-mikael.vercel.app",
-    title: "Overthinker (myagent) — meu agente de IA em produção",
-    frameTitle: "Preview do meu agente Overthinker"
+    host: "myagent-mikael.vercel.app"
   }
 ];
 
@@ -46,6 +42,8 @@ function formatUtcClock(date) {
 }
 
 export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnterStreaming }) {
+  const { t, lang } = useI18n();
+  const locale = lang === "en" ? "en-US" : "pt-BR";
   const ghProfile = profile?.avatar_url ? profile : FALLBACK_PROFILE;
   const canvasRef = useRef(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
@@ -237,19 +235,22 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
   const activeGreeting = GREETINGS[greetingIndex];
 
   return (
-    <section className="welcome-stage" aria-label="Boas-vindas ao Observatório">
+    <section className="welcome-stage" aria-label={t("welcome.ariaLabel")}>
       <canvas ref={canvasRef} className="welcome-horizon-canvas" aria-hidden="true" />
 
       <div className="welcome-shell">
         <header className="welcome-rail">
           <div className="welcome-rail-brand">
-            <span className="welcome-rail-code">OBSERVATÓRIO // COMMAND SUITE</span>
+            <span className="welcome-rail-code">{t("welcome.railCode")}</span>
             <span className="welcome-rail-sep" aria-hidden="true">/</span>
-            <span className="welcome-rail-sub">WORLD INTEL &amp; SOFTWARE TELEMETRY</span>
+            <span className="welcome-rail-sub">{t("welcome.railSub")}</span>
           </div>
-          <div className="welcome-rail-clock" aria-live="off">
-            <Radio size={13} aria-hidden="true" />
-            <span>{formatUtcClock(now)}</span>
+          <div className="welcome-rail-end">
+            <LanguageSwitcher />
+            <div className="welcome-rail-clock" aria-live="off">
+              <Radio size={13} aria-hidden="true" />
+              <span>{formatUtcClock(now)}</span>
+            </div>
           </div>
         </header>
 
@@ -260,12 +261,12 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             href={ghProfile.html_url || "https://github.com/mikaeldmts"}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Perfil de ${ghProfile.login} no GitHub`}
+            aria-label={t("welcome.profileAria", { login: ghProfile.login })}
           >
             <img
               className="welcome-profile-avatar"
               src={ghProfile.avatar_url}
-              alt={`Foto de perfil de ${ghProfile.login} no GitHub`}
+              alt={t("welcome.avatarAlt", { login: ghProfile.login })}
               loading="lazy"
               width="56"
               height="56"
@@ -279,7 +280,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             target="_blank"
             rel="noreferrer"
           >
-            visite meu SaaS
+            {t("welcome.visitSaas")}
             <ArrowUpRight size={12} aria-hidden="true" />
           </a>
         </div>
@@ -291,7 +292,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="welcome-polyglot-bar" role="tablist" aria-label="Saudações por idioma">
+            <div className="welcome-polyglot-bar" role="tablist" aria-label={t("welcome.greetingsAria")}>
               {GREETINGS.map((item, idx) => (
                 <button
                   key={item.lang}
@@ -323,16 +324,14 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               </AnimatePresence>
             </div>
 
-            <h1 className="welcome-headline">
-              Bem vindo ao meu observatório
-            </h1>
+            <h1 className="welcome-headline">{t("welcome.headline")}</h1>
 
             <span className="welcome-user-handle">datazeromi</span>
 
             {featured && (
               <div className="welcome-featured">
                 <div className="welcome-featured-head">
-                  <span>Último vídeo publicado</span>
+                  <span>{t("welcome.featuredHead")}</span>
                   <span>{featured.category?.name || "My Streaming"}</span>
                 </div>
 
@@ -354,14 +353,14 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                       poster={featured.coverUrl || undefined}
                     >
                       <source src={featured.mediaUrl} />
-                      Seu navegador não suporta a reprodução deste vídeo.
+                      {t("welcome.videoUnsupported")}
                     </video>
                   ) : (
                     <button
                       type="button"
                       className="welcome-featured-play"
                       onClick={() => setIsPlayingFeatured(true)}
-                      aria-label={`Reproduzir ${featured.title}`}
+                      aria-label={t("welcome.playAria", { title: featured.title })}
                     >
                       {featured.coverUrl ? (
                         <img src={featured.coverUrl} alt="" loading="lazy" />
@@ -376,9 +375,9 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 <div className="welcome-featured-info">
                   <span className="welcome-featured-title">{featured.title}</span>
                   <span className="welcome-featured-meta">
-                    {featured.provider === "upload" ? "Upload" : featured.provider || "Vídeo"}
+                    {featured.provider === "upload" ? "Upload" : featured.provider || t("welcome.video")}
                     {featured.publishedAt
-                      ? ` · ${new Date(featured.publishedAt).toLocaleDateString("pt-BR")}`
+                      ? ` · ${new Date(featured.publishedAt).toLocaleDateString(locale)}`
                       : ""}
                   </span>
                 </div>
@@ -388,7 +387,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   className="welcome-featured-link"
                   onClick={onEnterStreaming}
                 >
-                  Explorar My Streaming
+                  {t("welcome.exploreStreaming")}
                   <ArrowRight size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -398,7 +397,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               {SAAS_PRODUCTS.map((product) => (
                 <div key={product.id} className="welcome-saas-preview">
                   <div className="welcome-featured-head">
-                    <span>Preview · {product.name}</span>
+                    <span>{t("welcome.preview", { name: product.name })}</span>
                     <a href={product.url} target="_blank" rel="noreferrer">
                       {product.host}
                       <ArrowUpRight size={11} aria-hidden="true" />
@@ -408,17 +407,17 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   <div className="welcome-saas-frame">
                     <iframe
                       src={product.url}
-                      title={product.frameTitle}
+                      title={t(`welcome.saas.${product.id}.frameTitle`)}
                       loading="lazy"
                       referrerPolicy="strict-origin-when-cross-origin"
                     />
                   </div>
 
                   <div className="welcome-featured-info">
-                    <span className="welcome-featured-title">{product.title}</span>
-                    <span className="welcome-featured-meta">
-                      Preview ao vivo · clique para abrir
+                    <span className="welcome-featured-title">
+                      {t(`welcome.saas.${product.id}.title`)}
                     </span>
+                    <span className="welcome-featured-meta">{t("welcome.previewLive")}</span>
                   </div>
                 </div>
               ))}
@@ -445,7 +444,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 whileTap={{ scale: 0.98 }}
               >
                 <Terminal size={18} aria-hidden="true" />
-                <span>Entrar no Dashboard</span>
+                <span>{t("welcome.enterDashboard")}</span>
                 <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
               </motion.button>
 
@@ -476,11 +475,11 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Módulos disponíveis na plataforma"
+            aria-label={t("welcome.specAria")}
           >
             <div className="welcome-spec-header">
-              <span>MÓDULOS DA SUITE</span>
-              <strong>02 AMBIENTES · ECOSSISTEMA OVERTHINKER</strong>
+              <span>{t("welcome.specKicker")}</span>
+              <strong>{t("welcome.specTitle")}</strong>
             </div>
 
             <div className="welcome-spec-list">
@@ -490,11 +489,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 </div>
                 <div>
                   <h2>Realtime World Analysis</h2>
-                  <p>
-                    Globo 3D com 177 países clicáveis, feeds de notícias ao vivo, sensores
-                    sísmicos da USGS, dados da NASA EONET e séries macroeconômicas do Banco
-                    Mundial em tempo real.
-                  </p>
+                  <p>{t("welcome.spec1.text")}</p>
                 </div>
               </div>
 
@@ -504,14 +499,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 </div>
                 <div>
                   <h2>GitHub Dashboard + Overthinker</h2>
-                  <p>
-                    Perfil profissional completo com métricas de código, linguagens, idiomas e
-                    assistente de IA dedicado a responder tudo sobre a minha trajetória técnica.
-                    O Overthinker é um ecossistema: você fala comigo por aqui, pelo Realtime World
-                    Analysis ou pelo Overthinker completo (myagent).
-                    Para falar comigo, use o Overthinker em qualquer lugar — e se quiser agendar uma
-                    conversa, eu registro sua solicitação.
-                  </p>
+                  <p>{t("welcome.spec2.text")}</p>
                 </div>
               </div>
 
@@ -520,11 +508,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   <ShieldAlert size={17} aria-hidden="true" />
                 </div>
                 <div>
-                  <h2>Previsões Estratégicas com IA</h2>
-                  <p>
-                    Motor Groq AI gerando sínteses executivas, probabilidades e gatilhos de
-                    risco para curto e médio prazo com base em dados ao vivo.
-                  </p>
+                  <h2>{t("welcome.spec3.title")}</h2>
+                  <p>{t("welcome.spec3.text")}</p>
                 </div>
               </div>
             </div>

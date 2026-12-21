@@ -8,6 +8,7 @@ import {
   ShoppingCart,
   TrendingUp
 } from "lucide-react";
+import { useI18n } from "../lib/i18n.jsx";
 
 const SECTION_ICON = {
   social: MessageSquare,
@@ -19,16 +20,16 @@ const SECTION_ICON = {
   blockchain: Coins
 };
 
-function formatRelativeTime(isoDate) {
-  if (!isoDate) return "Agora";
+function formatRelativeTime(isoDate, t) {
+  if (!isoDate) return t("world.relative.now");
   const diffMs = Date.now() - new Date(isoDate).getTime();
-  if (Number.isNaN(diffMs) || diffMs < 60_000) return "Agora";
+  if (Number.isNaN(diffMs) || diffMs < 60_000) return t("world.relative.now");
   const mins = Math.floor(diffMs / 60_000);
-  if (mins < 60) return `há ${mins} min`;
+  if (mins < 60) return t("world.relative.min", { mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `há ${hours}h`;
+  if (hours < 24) return t("world.relative.hour", { hours });
   const days = Math.floor(hours / 24);
-  return `há ${days}d`;
+  return t("world.relative.day", { days });
 }
 
 function formatCount(value) {
@@ -40,9 +41,9 @@ function formatCount(value) {
   return String(Math.round(num));
 }
 
-function formatMoney(value) {
+function formatMoney(value, nd = "N/D") {
   const num = Number(value);
-  if (!Number.isFinite(num)) return "N/D";
+  if (!Number.isFinite(num)) return nd;
   if (Math.abs(num) >= 1e12) return `$${(num / 1e12).toFixed(2)}T`;
   if (Math.abs(num) >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
   if (Math.abs(num) >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
@@ -74,13 +75,14 @@ function ExternalMark({ url }) {
 }
 
 function SocialRow({ item }) {
+  const { t } = useI18n();
   const metrics = item.metrics || {};
   return (
     <ItemWrap url={item.url} className="monid-item">
       <div className="monid-item-meta">
         <span className="monid-platform">{item.platform}</span>
         <span className="monid-item-author">{item.author}</span>
-        <span className="monid-item-time">{formatRelativeTime(item.publishedAt)}</span>
+        <span className="monid-item-time">{formatRelativeTime(item.publishedAt, t)}</span>
         <ExternalMark url={item.url} />
       </div>
       <strong className="monid-item-title">{item.title}</strong>
@@ -99,11 +101,12 @@ function SocialRow({ item }) {
 }
 
 function WebRow({ item }) {
+  const { t } = useI18n();
   return (
     <ItemWrap url={item.url} className="monid-item">
       <div className="monid-item-meta">
         <span className="monid-platform">{item.source || "Web"}</span>
-        <span className="monid-item-time">{formatRelativeTime(item.publishedAt)}</span>
+        <span className="monid-item-time">{formatRelativeTime(item.publishedAt, t)}</span>
         <ExternalMark url={item.url} />
       </div>
       <strong className="monid-item-title">{item.title}</strong>
@@ -113,12 +116,13 @@ function WebRow({ item }) {
 }
 
 function ProductRow({ item }) {
+  const { t } = useI18n();
   return (
     <ItemWrap url={item.url} className="monid-item">
       <div className="monid-item-meta">
         <span className="monid-platform">{item.source || "Marketplace"}</span>
         {item.rating != null && <span>★ {item.rating}</span>}
-        {item.reviews != null && <span>{formatCount(item.reviews)} avaliações</span>}
+        {item.reviews != null && <span>{t("monid.reviews", { count: formatCount(item.reviews) })}</span>}
         <span className="monid-item-time">
           <ExternalMark url={item.url} />
         </span>
@@ -130,8 +134,9 @@ function ProductRow({ item }) {
 }
 
 function CompanyRow({ item }) {
+  const { t } = useI18n();
   const facts = [];
-  if (item.employees != null) facts.push(`${formatCount(item.employees)} func.`);
+  if (item.employees != null) facts.push(t("monid.employees", { count: formatCount(item.employees) }));
   if (item.location) facts.push(item.location);
   return (
     <ItemWrap url={item.linkedin || item.website} className="monid-item">
@@ -150,6 +155,7 @@ function CompanyRow({ item }) {
 }
 
 function WeatherItem({ item }) {
+  const { t } = useI18n();
   return (
     <div className="monid-weather">
       <div className="monid-weather-main">
@@ -158,19 +164,22 @@ function WeatherItem({ item }) {
         </span>
         <div>
           <strong>{item.location}</strong>
-          <small>{item.condition || "Condições atuais"}</small>
+          <small>{item.condition || t("monid.conditions")}</small>
         </div>
       </div>
       <div className="monid-weather-meta">
-        {item.feelsLike != null && <span>Sensação {item.feelsLike}°</span>}
-        {item.humidity != null && <span>Umidade {item.humidity}%</span>}
-        {item.wind != null && <span>Vento {item.wind}</span>}
+        {item.feelsLike != null && <span>{t("monid.feels", { temp: item.feelsLike })}</span>}
+        {item.humidity != null && (
+          <span>{t("monid.humidity", { value: item.humidity })}</span>
+        )}
+        {item.wind != null && <span>{t("monid.wind", { value: item.wind })}</span>}
       </div>
     </div>
   );
 }
 
 function QuoteRow({ item }) {
+  const { t } = useI18n();
   const change = Number(item.changePercent);
   const hasChange = Number.isFinite(change);
   return (
@@ -180,7 +189,7 @@ function QuoteRow({ item }) {
         {item.symbol && item.symbol !== item.name && <small>{item.symbol}</small>}
       </div>
       <div className="monid-quote-values">
-        <strong>{formatMoney(item.value)}</strong>
+        <strong>{formatMoney(item.value, t("monid.nd"))}</strong>
         {hasChange && (
           <span className={`monid-change ${change >= 0 ? "up" : "down"}`}>
             {change > 0 ? "+" : ""}
@@ -217,8 +226,12 @@ function SectionBody({ section }) {
   );
 }
 
-export function WorldMonidPanel({ monid, scopeLabel = "Pulso Global" }) {
+export function WorldMonidPanel({ monid, scopeLabel }) {
+  const { t, lang } = useI18n();
   if (!monid?.enabled) return null;
+  const resolvedScope = scopeLabel || t("world.scope.global");
+  const sectionTitle = (section) =>
+    lang === "en" && section.id ? t(`monid.section.${section.id}`) || section.title : section.title;
 
   const sections = (monid.sections || []).filter((section) => section.items?.length);
   const stats = monid.stats || {};
@@ -227,14 +240,14 @@ export function WorldMonidPanel({ monid, scopeLabel = "Pulso Global" }) {
 
   if (!sections.length) {
     return (
-      <section className="monid-section" aria-label="Radar estendido via Monid API">
+      <section className="monid-section" aria-label={t("monid.aria")}>
         <div className="monid-head">
           <div>
-            <span className="world-card-kicker">MULTIFONTE · MONID API</span>
-            <h2>Radar Estendido · {scopeLabel}</h2>
+            <span className="world-card-kicker">{t("monid.kicker")}</span>
+            <h2>{t("monid.title", { scope: resolvedScope })}</h2>
           </div>
           <div className="monid-head-stats">
-            <span>Sincronizando conectores Monid...</span>
+            <span>{t("monid.syncing")}</span>
           </div>
         </div>
       </section>
@@ -242,24 +255,16 @@ export function WorldMonidPanel({ monid, scopeLabel = "Pulso Global" }) {
   }
 
   return (
-    <section className="monid-section" aria-label="Radar estendido via Monid API">
+    <section className="monid-section" aria-label={t("monid.aria")}>
       <div className="monid-head">
         <div>
-          <span className="world-card-kicker">MULTIFONTE · MONID API</span>
-          <h2>Radar Estendido · {scopeLabel}</h2>
+          <span className="world-card-kicker">{t("monid.kicker")}</span>
+          <h2>{t("monid.title", { scope: resolvedScope })}</h2>
         </div>
         <div className="monid-head-stats">
-          <span>
-            <strong>{totalSignals}</strong> dados
-          </span>
-          <span>
-            <strong>{sections.length}</strong> seções
-          </span>
-          {providerCount > 0 && (
-            <span>
-              <strong>{providerCount}</strong> conectores
-            </span>
-          )}
+          <span>{t("monid.items", { count: totalSignals })}</span>
+          <span>{t("monid.sections", { count: sections.length })}</span>
+          {providerCount > 0 && <span>{t("monid.providers", { count: providerCount })}</span>}
         </div>
       </div>
 
@@ -275,7 +280,7 @@ export function WorldMonidPanel({ monid, scopeLabel = "Pulso Global" }) {
                 <span className="monid-card-icon">
                   <Icon size={15} aria-hidden="true" />
                 </span>
-                <h3>{section.title}</h3>
+                <h3>{lang === "en" ? sectionTitle(section) : section.title}</h3>
                 <span className="monid-card-count">{section.items.length}</span>
               </header>
               <SectionBody section={section} />

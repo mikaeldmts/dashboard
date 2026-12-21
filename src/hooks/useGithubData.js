@@ -6,15 +6,16 @@ import {
   getRateLimitResetMs,
   readCachedDashboardSnapshot
 } from "../lib/github.js";
+import { translate, useI18n } from "../lib/i18n.jsx";
 
-function buildInitialState(username) {
+function buildInitialState(username, lang) {
   const cached = readCachedDashboardSnapshot(username);
   return {
     profile: cached.profile,
     repos: cached.repos,
-    statusText: "Conectando...",
+    statusText: translate(lang, "github.status.connecting"),
     statusVariant: "connecting",
-    syncedAt: cached.latestUpdatedAt ? formatDate(cached.latestUpdatedAt) : "-",
+    syncedAt: cached.latestUpdatedAt ? formatDate(cached.latestUpdatedAt, lang) : "-",
     error: null,
     isLoading: true,
     isFallback: cached.isFallback,
@@ -24,11 +25,12 @@ function buildInitialState(username) {
 }
 
 export function useGithubData(usernameOverride) {
+  const { lang } = useI18n();
   const runtimeConfig = resolveAppConfig();
   const username = usernameOverride || runtimeConfig.githubUsername;
   const refreshMs = runtimeConfig.refreshMs;
 
-  const [state, setState] = useState(() => buildInitialState(username));
+  const [state, setState] = useState(() => buildInitialState(username, lang));
 
   const activeControllerRef = useRef(null);
   const mountedRef = useRef(true);
@@ -55,9 +57,9 @@ export function useGithubData(usernameOverride) {
             ? cached.repos
             : prev.repos,
         statusText: force
-          ? "Atualizando dados do GitHub..."
+          ? translate(lang, "github.status.updating")
           : usernameChanged
-            ? "Conectando..."
+            ? translate(lang, "github.status.connecting")
             : prev.statusText,
         statusVariant: force
           ? "updating"
@@ -66,7 +68,7 @@ export function useGithubData(usernameOverride) {
             : prev.statusVariant,
         syncedAt: usernameChanged
           ? cached.latestUpdatedAt
-            ? formatDate(cached.latestUpdatedAt)
+            ? formatDate(cached.latestUpdatedAt, lang)
             : "-"
           : prev.syncedAt,
         error: usernameChanged ? null : prev.error,
@@ -79,7 +81,8 @@ export function useGithubData(usernameOverride) {
       try {
         const result = await fetchDashboardData(username, {
           force,
-          signal: controller.signal
+          signal: controller.signal,
+          lang
         });
 
         if (!mountedRef.current || controller.signal.aborted) {
@@ -107,7 +110,7 @@ export function useGithubData(usernameOverride) {
 
         setState((prev) => ({
           ...prev,
-          statusText: "Erro",
+          statusText: translate(lang, "github.status.error"),
           statusVariant: "error",
           error,
           isLoading: false,
@@ -116,8 +119,26 @@ export function useGithubData(usernameOverride) {
         return null;
       }
     },
-    [username]
+    [username, lang]
   );
+
+  // Quando o idioma muda, atualiza textos de status já exibidos.
+  useEffect(() => {
+    setState((prev) => {
+      if (prev.isLoading) {
+        return {
+          ...prev,
+          statusText: translate(
+            lang,
+            prev.statusVariant === "updating"
+              ? "github.status.updating"
+              : "github.status.connecting"
+          )
+        };
+      }
+      return prev;
+    });
+  }, [lang]);
 
   useEffect(() => {
     mountedRef.current = true;

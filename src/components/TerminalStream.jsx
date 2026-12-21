@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { clockStamp, drift, fingerprint, seedOf } from "../lib/telemetry.js";
 import { createRandom, organicDelay, useOrganicLoop } from "../lib/organic.js";
+import { translate, useI18n } from "../lib/i18n.jsx";
 
 /**
  * Vocabulário de estágios da malha de captação. Usado para dar a impressão
@@ -13,6 +14,19 @@ export const ACQUISITION_STAGES = [
   "correlação",
   "fusão"
 ];
+
+export const ACQUISITION_STAGE_KEYS = [
+  "world.stage.ingest",
+  "world.stage.normalize",
+  "world.stage.entities",
+  "world.stage.correlate",
+  "world.stage.fuse"
+];
+
+export function getAcquisitionStageLabel(stageIndex, lang = "pt") {
+  const key = ACQUISITION_STAGE_KEYS[stageIndex];
+  return key ? translate(lang, key) : ACQUISITION_STAGES[stageIndex] || "";
+}
 
 function prefersReducedMotion() {
   return (
@@ -80,14 +94,14 @@ export function useTypewriter(
   };
 }
 
-function samplePulse(now, seed, stageIndex) {
+function samplePulse(now, seed, stageIndex, lang = "pt") {
   const wobble = (salt, span) =>
     (fingerprint(seed, salt + Math.floor(now / 640)) * 2 - 1) * span;
 
   return {
     beat: Math.floor(now / 1000),
     stageIndex,
-    stage: ACQUISITION_STAGES[stageIndex],
+    stage: getAcquisitionStageLabel(stageIndex, lang),
     signals: Math.round(640 + drift(seed, now, 0.0021, 5) * 1720 + wobble(41, 26)),
     sources: 28 + Math.round(drift(seed, now, 0.0011, 17) * 26),
     latency: Math.round(38 + drift(seed, now, 0.0026, 23) * 74 + wobble(53, 7)),
@@ -105,12 +119,14 @@ function samplePulse(now, seed, stageIndex) {
  * estágios que às vezes se sustentam ou saltam — nada avança em uníssono.
  */
 export function useAcquisitionPulse({ seed = 0, intervalMs = 1300, active = true } = {}) {
+  const { lang } = useI18n();
   const [pulse, setPulse] = useState(() =>
     samplePulse(
       Date.now(),
       seed,
       Math.floor(fingerprint(seedOf(`pulse|${seed}`), 3) * ACQUISITION_STAGES.length) %
-        ACQUISITION_STAGES.length
+        ACQUISITION_STAGES.length,
+      lang
     )
   );
 
@@ -127,18 +143,22 @@ export function useAcquisitionPulse({ seed = 0, intervalMs = 1300, active = true
       const move = rand();
       const step = move < 0.18 ? 0 : move < 0.34 ? 2 : 1;
       stage = (stage + step) % ACQUISITION_STAGES.length;
-      setPulse(samplePulse(Date.now(), seed, stage));
+      setPulse(samplePulse(Date.now(), seed, stage, lang));
       timer = window.setTimeout(emit, organicDelay(intervalMs, 0.55, rand));
     };
 
-    setPulse(samplePulse(Date.now(), seed, stage));
+    setPulse(samplePulse(Date.now(), seed, stage, lang));
     timer = window.setTimeout(emit, organicDelay(intervalMs, 0.55, rand));
 
     return () => {
       stopped = true;
       if (timer) window.clearTimeout(timer);
     };
-  }, [seed, intervalMs, active]);
+  }, [seed, intervalMs, active, lang]);
+
+  useEffect(() => {
+    setPulse((prev) => ({ ...prev, stage: getAcquisitionStageLabel(prev.stageIndex, lang) }));
+  }, [lang]);
 
   return pulse;
 }

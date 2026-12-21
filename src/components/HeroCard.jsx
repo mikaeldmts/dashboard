@@ -1,13 +1,18 @@
 import { motion } from "framer-motion";
 import { ExternalLink, Radio, User } from "lucide-react";
 import { APP_CONFIG } from "../lib/constants.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 export function HeroCard({ profile, variants }) {
+  const { t } = useI18n();
   const login = profile?.login || APP_CONFIG.githubUsername;
-  const titleText = profile?.login ? `GitHub Profile: ${profile.login}` : "GitHub Profile";
-  const displayName = profile?.name || (profile ? "Sem nome" : "Carregando...");
+  const titleText = profile?.login
+    ? t("hero.titleLogin", { login: profile.login })
+    : t("hero.title");
+  const displayName = profile?.name || (profile ? t("hero.noName") : t("hero.loading"));
   const usernameHref = profile?.html_url || `https://github.com/${login}`;
-  const bioText = profile?.bio || (profile ? "Sem bio informada." : "Aguardando dados da API do GitHub...");
+  const bioText =
+    profile?.bio || (profile ? t("hero.noBio") : t("hero.waitingBio"));
 
   return (
     <motion.section
@@ -20,12 +25,10 @@ export function HeroCard({ profile, variants }) {
         <div>
           <p className="kicker">
             <Radio size={13} aria-hidden="true" />
-            GitHub Intelligence Panel
+            {t("hero.kicker")}
           </p>
           <h1 id="title">{titleText}</h1>
-          <p className="hero-text">
-            Monitoramento automático de métricas públicas e stack tecnológica em tempo quase real.
-          </p>
+          <p className="hero-text">{t("hero.subtitle")}</p>
         </div>
       </div>
 
@@ -39,12 +42,12 @@ export function HeroCard({ profile, variants }) {
             <img
               id="avatar"
               src={profile.avatar_url}
-              alt={`Avatar de ${login}`}
+              alt={t("hero.avatarAlt", { login })}
               width={82}
               height={82}
             />
           ) : (
-            <div className="avatar-placeholder" aria-label="Avatar carregando">
+            <div className="avatar-placeholder" aria-label={t("hero.avatarLoading")}>
               <User size={28} aria-hidden="true" />
             </div>
           )}

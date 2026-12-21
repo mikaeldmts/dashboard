@@ -14,9 +14,12 @@ import worldAtlas from "world-atlas/countries-110m.json";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import {
   getCountryByIso,
+  getCountryName,
+  getCountryRegion,
   resolveCountryFromFeature,
   STRATEGIC_COUNTRY_COORDS
 } from "../data/countryCatalog.js";
+import { useI18n } from "../lib/i18n.jsx";
 import { clockStamp, fingerprint, orbitalSubpoint } from "../lib/telemetry.js";
 import { createSizeTracker, getPerfProfile, startFrameLoop } from "../lib/performance.js";
 
@@ -54,6 +57,7 @@ export function InteractiveGlobe({
   eonet = [],
   activeDomainFilter = "all"
 }) {
+  const { t, lang } = useI18n();
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -767,14 +771,14 @@ export function InteractiveGlobe({
     <div className="globe-card">
       <div className="globe-topbar">
         <div>
-          <span className="globe-kicker">SENSORES PLANETÁRIOS 3D</span>
-          <h2 className="globe-title">Globo Interativo em Tempo Real</h2>
+          <span className="globe-kicker">{t("globe.kicker")}</span>
+          <h2 className="globe-title">{t("globe.title")}</h2>
         </div>
 
         <div className="globe-controls">
-          <span className="globe-acquisition-chip" title="Segmento orbital sincronizado">
+          <span className="globe-acquisition-chip" title={t("globe.orbitTitle")}>
             <i />
-            <span>AQUISIÇÃO ATIVA</span>
+            <span>{t("globe.activeAcquisition")}</span>
             <em>{clockStamp(new Date(acquisitionTick))}</em>
           </span>
 
@@ -782,19 +786,19 @@ export function InteractiveGlobe({
             type="button"
             className="globe-ctrl-btn"
             onClick={() => setAutoRotate((v) => !v)}
-            title={autoRotate ? "Pausar rotação automática" : "Ativar rotação automática"}
-            aria-label={autoRotate ? "Pausar rotação automática" : "Ativar rotação automática"}
+            title={autoRotate ? t("globe.pauseRotation") : t("globe.startRotation")}
+            aria-label={autoRotate ? t("globe.pauseRotation") : t("globe.startRotation")}
           >
             {autoRotate ? <Pause size={14} /> : <Play size={14} />}
-            <span>{autoRotate ? "Pausar giro" : "Girar"}</span>
+            <span>{autoRotate ? t("globe.pauseSpin") : t("globe.spin")}</span>
           </button>
 
           <button
             type="button"
             className="globe-ctrl-btn"
             onClick={handleResetGlobe}
-            title="Centralizar visão global"
-            aria-label="Centralizar visão global"
+            title={t("globe.centerTitle")}
+            aria-label={t("globe.centerTitle")}
           >
             <RotateCcw size={14} />
             <span>Global</span>
@@ -812,7 +816,7 @@ export function InteractiveGlobe({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerLeave}
-          aria-label="Globo mundial interativo. Arraste para girar e clique em um país para analisar acontecimentos em tempo real."
+          aria-label={t("globe.canvasAria")}
         />
 
         <div className="globe-telemetry-hud" aria-hidden="true">
@@ -836,47 +840,47 @@ export function InteractiveGlobe({
             <div className="globe-hover-pill">
               <span className="globe-flag">{hoveredCountry.flag}</span>
               <div>
-                <strong>{hoveredCountry.namePt}</strong>
-                <span>{hoveredCountry.region} · Clique para analisar ao vivo</span>
+                <strong>{getCountryName(hoveredCountry, lang)}</strong>
+                <span>
+                  {t("globe.hoverHint", { region: getCountryRegion(hoveredCountry, lang) })}
+                </span>
               </div>
             </div>
           ) : selectedCountry ? (
             <div className="globe-hover-pill is-selected">
               <span className="globe-flag">{selectedCountry.flag}</span>
               <div>
-                <strong>{selectedCountry.namePt}</strong>
+                <strong>{getCountryName(selectedCountry, lang)}</strong>
                 <span>
-                  {selectedCountry.region} · Inspecionando país em tempo real
+                  {t("globe.selectedHint", { region: getCountryRegion(selectedCountry, lang) })}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="globe-hint-pill">
-              Arraste o globo em 360° e toque em qualquer país para abrir o dossiê ao vivo
-            </div>
+            <div className="globe-hint-pill">{t("globe.dragHint")}</div>
           )}
         </div>
       </div>
 
       {/* Legend + Quick Active Hotspots */}
       <div className="globe-footer">
-        <div className="globe-legend" aria-label="Legenda de sinais no globo">
+        <div className="globe-legend" aria-label={t("globe.legendAria")}>
           <span>
-            <i style={{ background: "#f87171" }} /> Conflitos
+            <i style={{ background: "#f87171" }} /> {t("globe.legendConflict")}
           </span>
           <span>
-            <i style={{ background: "#d4d4d4" }} /> Tecnologia/IA
+            <i style={{ background: "#d4d4d4" }} /> {t("globe.legendTech")}
           </span>
           <span>
-            <i style={{ background: "#fbbf24" }} /> Economia / Sismos
+            <i style={{ background: "#fbbf24" }} /> {t("globe.legendEconomy")}
           </span>
           <span>
-            <i style={{ background: "#34d399" }} /> Clima (NASA)
+            <i style={{ background: "#34d399" }} /> {t("globe.legendClimate")}
           </span>
         </div>
 
         {hotspots.length > 0 && (
-          <div className="globe-hotspots-strip" aria-label="Focos globais em destaque">
+          <div className="globe-hotspots-strip" aria-label={t("globe.hotspotsAria")}>
             {hotspots.slice(0, 6).map((h) => {
               const countryMeta = getCountryByIso(h.iso2);
               if (!countryMeta) return null;
@@ -895,7 +899,7 @@ export function InteractiveGlobe({
                   }
                 >
                   <span>{countryMeta.flag}</span>
-                  <span>{countryMeta.namePt}</span>
+                  <span>{getCountryName(countryMeta, lang)}</span>
                 </button>
               );
             })}

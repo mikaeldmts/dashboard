@@ -4,6 +4,7 @@ import {
   MAX_ANALYSIS_CARDS,
   composeAnalysisCard
 } from "../lib/worldAnalysis.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 /**
  * Histórico em memória das análises do World.
@@ -20,13 +21,14 @@ export function useAnalysisHistory({
   intervalMs = ANALYSIS_INTERVAL_MS,
   maxCards = MAX_ANALYSIS_CARDS
 } = {}) {
+  const { lang } = useI18n();
   const [cards, setCards] = useState([]);
   const [index, setIndex] = useState(0);
   const [follow, setFollow] = useState(true);
   const [nextAt, setNextAt] = useState(() => Date.now() + intervalMs);
 
   const snapshotRef = useRef({});
-  snapshotRef.current = { intel, globalData, scopeLabel };
+  snapshotRef.current = { intel, globalData, scopeLabel, lang };
   const followRef = useRef(true);
   followRef.current = follow;
   const cardsRef = useRef(cards);
@@ -47,7 +49,8 @@ export function useAnalysisHistory({
       scopeLabel: snapshot.scopeLabel,
       cycle: cycleRef.current,
       intervalMs,
-      now
+      now,
+      lang: snapshot.lang
     });
     if (!card) return false;
 

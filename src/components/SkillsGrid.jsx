@@ -17,6 +17,7 @@ import {
   Terminal
 } from "lucide-react";
 import { getSkillMeta, hexToRgb } from "../lib/github.js";
+import { useI18n } from "../lib/i18n.jsx";
 
 function SkillIconGlyph({ skillName, color }) {
   const meta = getSkillMeta(skillName);
@@ -96,27 +97,28 @@ const cardVariants = {
 
 export function SkillsGrid({
   skills = [],
-  skillsCountNote = "Aguardando análise...",
+  skillsCountNote,
   isLoading = false,
   hasReposData = true,
   error = null,
   variants
 }) {
+  const { t } = useI18n();
   const showLoading = isLoading && (!hasReposData || skills.length === 0);
   const displayedSkills = showLoading ? [] : skills;
   const noteText =
     error && displayedSkills.length === 0
-      ? "Falha ao analisar"
+      ? t("skills.failed")
       : showLoading
-        ? "Aguardando análise..."
-        : skillsCountNote;
+        ? t("skills.waiting")
+        : skillsCountNote ?? t("skills.waiting");
 
   return (
     <motion.section className="card skills-card" variants={variants}>
       <div className="section-head">
         <div className="section-title-group">
           <Cpu size={16} className="section-icon" aria-hidden="true" />
-          <h2>Top Skills</h2>
+          <h2>{t("skills.title")}</h2>
         </div>
         <p id="skillsCountNote" className="section-note">
           {noteText}
@@ -126,7 +128,7 @@ export function SkillsGrid({
       {showLoading && (
         <div id="skillsLoading" className="skills-loading">
           <div className="loader-dot" />
-          <p>Analisando repositórios e montando matriz de skills...</p>
+          <p>{t("skills.loadingText")}</p>
         </div>
       )}
 
@@ -139,7 +141,7 @@ export function SkillsGrid({
       >
         {!showLoading && displayedSkills.length === 0 ? (
           <article className="skill-card empty">
-            <p className="label">Nao foi possivel calcular skills com os dados atuais.</p>
+            <p className="label">{t("skills.empty")}</p>
           </article>
         ) : (
           displayedSkills.map((skill, index) => {
@@ -168,8 +170,8 @@ export function SkillsGrid({
                 </div>
 
                 <div className="skill-level">
-                  <span className="skill-level-label">Proficiencia</span>
-                  <div className="skill-stars" aria-label={`${skill.stars} de 5 estrelas`}>
+                  <span className="skill-level-label">{t("skills.proficiency")}</span>
+                  <div className="skill-stars" aria-label={t("skills.starsAria", { count: skill.stars })}>
                     {[1, 2, 3, 4, 5].map((starIndex) => {
                       const isFilled = starIndex <= skill.stars;
                       return (
