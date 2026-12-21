@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
-import { ChatWidget } from "./components/ChatWidget.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
 import { IntroPage } from "./components/IntroPage.jsx";
 import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
@@ -274,7 +273,6 @@ export function App() {
         />
       )}
 
-      <ChatWidget />
     </MotionConfig>
   );
 }

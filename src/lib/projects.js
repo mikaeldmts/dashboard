@@ -67,7 +67,7 @@ export const PROJECTS = [
     kicker: "AGENTE DE IA EM PRODUÇÃO",
     subtitle: "Overthinker completo em produção, um dos canais do ecossistema de IA",
     description:
-      "Meu agente de IA completo em produção, no meu hub myagent. O Overthinker é um ecossistema e este é um dos canais: além dele, você fala comigo pelo GitHub Dashboard, pelo Realtime World Analysis e pelo chat de recados do canto da tela. Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+      "Meu agente de IA completo em produção, no meu hub myagent. O Overthinker é um ecossistema e este é um dos canais: além dele, você fala comigo pelo GitHub Dashboard e pelo Realtime World Analysis. Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
     highlights: [
       "Um dos canais do ecossistema Overthinker",
       "Assistente de IA completo rodando em produção",

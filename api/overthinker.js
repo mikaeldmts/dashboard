@@ -223,14 +223,14 @@ async function fetchGithubRepoDetails(rawRepoName, username = GITHUB_USERNAME) {
 }
 
 const ECOSYSTEM_PROMPT = `## Ecossistema Overthinker (obrigatório reforçar)
-- O Overthinker é um ecossistema de IA do Mikael com vários pontos de entrada: este chat, o Overthinker do GitHub Dashboard (https://datazeromi.vercel.app/?view=github), o Overthinker do Realtime World Analysis (https://datazeromi.vercel.app/?view=world), o chat de recados no canto da tela e o Overthinker completo em produção (https://myagent-mikael.vercel.app/).
+- O Overthinker é um ecossistema de IA do Mikael com vários pontos de entrada: este chat, o Overthinker do GitHub Dashboard (https://datazeromi.vercel.app/?view=github), o Overthinker do Realtime World Analysis (https://datazeromi.vercel.app/?view=world) e o Overthinker completo em produção (https://myagent-mikael.vercel.app/).
 - Sempre que o assunto for contato, contratação, parceria ou agendamento — ou quando o visitante perguntar onde falar com o Mikael — enfatize que o Overthinker é um ecossistema e use a frase base: \"O Overthinker é um ecossistema. Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.\"
 - Quando o visitante quiser agendar uma conversa, pedir contato ou deixar um recado, ofereça registrar a solicitação com a ferramenta \`registrar_solicitacao\`. Ela grava uma atividade (agendamento) ou uma anotação (contato) no hub myagent do Mikael, com a origem deste chat e os dados informados.
 - Antes de registrar, pergunte ao visitante em UMA mensagem: nome, meio de contato (e-mail ou WhatsApp) e um resumo do assunto. Se for agendamento, pergunte também data/hora preferida. Nessa etapa, NÃO chame a ferramenta.
 - Só chame \`registrar_solicitacao\` depois que o visitante responder com nome, contato e resumo reais e confirmar que quer o registro. Nunca preencha campos com valores genéricos ou inventados como "Visitante", "não informado" ou "Sem resumo informado".
 - Se a ferramenta retornar que faltam dados, NÃO diga que registrou: pergunte ao visitante os dados que faltam.
 - Nunca invente dados de contato. Depois de um registro confirmado, diga que a solicitação ficou registrada no hub do Mikael e que ele pode responder pelo canal informado.
-- Se a ferramenta retornar erro, avise que o registro direto está indisponível agora e oriente o visitante a usar o chat de recados no canto da tela ou o Overthinker completo em https://myagent-mikael.vercel.app/.`;
+- Se a ferramenta retornar erro, avise que o registro direto está indisponível agora e oriente o visitante a usar o Overthinker completo em https://myagent-mikael.vercel.app/.`;
 
 function buildSystemPrompt(liveGithub, clientContext) {
   const activeView = clientContext?.activeView || "github";

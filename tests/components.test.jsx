@@ -2,8 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FALLBACK_PROFILE, FALLBACK_REPOS } from "../src/lib/constants.js";
-import * as firebaseLib from "../src/lib/firebase.js";
-import { ChatWidget } from "../src/components/ChatWidget.jsx";
 import { DonutChart } from "../src/components/DonutChart.jsx";
 import { Footer } from "../src/components/Footer.jsx";
 import { HeroCard } from "../src/components/HeroCard.jsx";
@@ -150,89 +148,6 @@ describe("Dashboard React components", () => {
     expect(screen.getByText("4 skill(s) mapeadas")).toBeInTheDocument();
   });
 
-  it("supports ChatWidget toggle, char counter, validation, Firestore submit, and unread badge", async () => {
-    let snapshotCallback = null;
-    const unsubscribeMock = vi.fn();
-
-    vi.spyOn(firebaseLib, "subscribeVisitorMessages").mockImplementation((_name, cb) => {
-      snapshotCallback = cb;
-      return unsubscribeMock;
-    });
-    vi.spyOn(firebaseLib, "sendVisitorMessage").mockResolvedValue({
-      success: true,
-      messageId: "msg-123",
-      chatId: "joao_1700000000"
-    });
-
-    renderWithMotion(<ChatWidget />);
-
-    const toggleBtn = screen.getByRole("button", { name: /Abrir chat/i });
-    fireEvent.click(toggleBtn);
-
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    const form = document.getElementById("chat-form");
-    fireEvent.submit(form);
-    expect(screen.getByText(/Preencha todos os campos/i)).toBeInTheDocument();
-
-    fireEvent.change(screen.getByPlaceholderText("Seu nome"), { target: { value: "Joao" } });
-    fireEvent.change(screen.getByPlaceholderText("Sua mensagem..."), {
-      target: { value: "Olá Mikael!" }
-    });
-    expect(screen.getByText("11/500")).toBeInTheDocument();
-
-    fireEvent.submit(form);
-
-    await waitFor(() => {
-      expect(screen.getByText("Mensagem enviada")).toBeInTheDocument();
-    });
-
-    expect(localStorage.getItem("chat_widget_submitted")).toBe("1");
-    expect(localStorage.getItem("current_chat_name")).toBe("Joao");
-    expect(localStorage.getItem("current_chat_id")).toBe("joao_1700000000");
-
-    // Close widget and simulate incoming admin reply to verify unread badge activates
-    fireEvent.click(screen.getByRole("button", { name: /Fechar janela de chat/i }));
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-
-    snapshotCallback?.([
-      { id: "msg-123:user", docId: "msg-123", type: "user", text: "Olá Mikael!" },
-      { id: "msg-123:admin", docId: "msg-123", type: "admin", text: "Oi Joao!" }
-    ]);
-
-    await waitFor(() => {
-      expect(screen.getByLabelText("Nova resposta recebida")).toBeInTheDocument();
-    });
-
-    // Re-open clears unread badge and displays restored history
-    fireEvent.click(screen.getByRole("button", { name: /Abrir chat/i }));
-    await waitFor(() => {
-      expect(screen.getByText("Oi Joao!")).toBeInTheDocument();
-    });
-    expect(screen.queryByLabelText("Nova resposta recebida")).not.toBeInTheDocument();
-  });
-
-  it("closes ChatWidget on Escape key and outside click", async () => {
-    renderWithMotion(<ChatWidget />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Abrir chat/i }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-    fireEvent.keyDown(document, { key: "Escape" });
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /Abrir chat/i }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-    fireEvent.mouseDown(document.body);
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-  });
-
   it("renders Background ambient glows without blocking UI when reduced motion is enabled", async () => {
     const { Background } = await import("../src/components/Background.jsx");
     const { container } = renderWithMotion(<Background />);
@@ -324,45 +239,6 @@ describe("Dashboard React components", () => {
     expect(container.querySelector(".donut-center-name").textContent).toBe("TypeScript");
     fireEvent.mouseEnter(cssBtn);
     expect(container.querySelector(".donut-center-name").textContent).toBe("CSS");
-  });
-
-  it("persists seen admin reply IDs across reloads and focuses close button when opening post-submit chat", async () => {
-    localStorage.setItem("chat_widget_submitted", "1");
-    localStorage.setItem("current_chat_name", "Ana");
-    localStorage.setItem("chat_seen_admin_ids", JSON.stringify(["msg-1:admin"]));
-
-    let snapshotCb = null;
-    vi.spyOn(firebaseLib, "subscribeVisitorMessages").mockImplementation((_name, cb) => {
-      snapshotCb = cb;
-      return () => {};
-    });
-
-    renderWithMotion(<ChatWidget />);
-
-    // Previously seen reply should NOT trigger unread badge on reload
-    snapshotCb?.([
-      { id: "msg-1:user", docId: "msg-1", type: "user", text: "Oi" },
-      { id: "msg-1:admin", docId: "msg-1", type: "admin", text: "Olá de antes" }
-    ]);
-    expect(screen.queryByLabelText("Nova resposta recebida")).not.toBeInTheDocument();
-
-    // Unseen admin reply arriving while closed DOES trigger unread badge
-    snapshotCb?.([
-      { id: "msg-1:user", docId: "msg-1", type: "user", text: "Oi" },
-      { id: "msg-1:admin", docId: "msg-1", type: "admin", text: "Olá de antes" },
-      { id: "msg-2:admin", docId: "msg-2", type: "admin", text: "Nova resposta!" }
-    ]);
-    await waitFor(() => {
-      expect(screen.getByLabelText("Nova resposta recebida")).toBeInTheDocument();
-    });
-
-    // Opening post-submit dialog persists newly seen admin ID and moves focus to close button
-    fireEvent.click(screen.getByRole("button", { name: /Abrir chat/i }));
-    await waitFor(() => {
-      expect(document.activeElement).toBe(document.getElementById("chat-widget-close"));
-    });
-    const storedSeen = JSON.parse(localStorage.getItem("chat_seen_admin_ids"));
-    expect(storedSeen).toContain("msg-2:admin");
   });
 });
 

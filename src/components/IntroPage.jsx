@@ -86,11 +86,10 @@ const GUIDE_STEPS = [
   {
     id: "06",
     Icon: MessageSquare,
-    title: "Overthinker e o chat de recados — fale comigo",
-    body: "O Overthinker é um ecossistema: você também fala comigo no GitHub Dashboard, no Realtime World Analysis, no chat de recados do canto da tela e no Overthinker completo (myagent). Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação. Antes de qualquer registro, o Overthinker pergunta seu nome, um meio de contato (e-mail ou WhatsApp) e um resumo do assunto; nada é enviado sem esses dados. No canto inferior direito da tela, o botão do chat de recados abre uma conversa direta: escreva seu nome, envie sua mensagem e acompanhe a resposta por ali mesmo.",
+    title: "Overthinker — fale comigo",
+    body: "O Overthinker é um ecossistema: você também fala comigo no GitHub Dashboard, no Realtime World Analysis e no Overthinker completo (myagent). Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação. Antes de qualquer registro, o Overthinker pergunta seu nome, um meio de contato (e-mail ou WhatsApp) e um resumo do assunto; nada é enviado sem esses dados.",
     tips: [
-      "Se quiser agendar uma entrevista ou conversa, diga o assunto e responda as perguntas do Overthinker.",
-      "O chat de recados guarda seu nome no navegador para você continuar a conversa depois."
+      "Se quiser agendar uma entrevista ou conversa, diga o assunto e responda as perguntas do Overthinker."
     ]
   },
   {
@@ -107,8 +106,7 @@ const GUIDE_STEPS = [
 const QUICK_TIPS = [
   "O indicador de status no topo mostra se os dados ao vivo estão online, em atualização ou em modo parcial; o botão ao lado atualiza os dados do ambiente atual.",
   "O datazeromi funciona no computador e no celular: o globo, os cartões e os filtros se ajustam à tela.",
-  "Pressione Esc para fechar o menu hamburguer e o chat de recados.",
-  "No chat de recados, seu nome fica salvo no navegador para você continuar a conversa depois.",
+  "Pressione Esc para fechar o menu hamburguer.",
   "Você pode rever este guia quando quiser: ele fica no menu hamburguer, em \"Rever a página de introdução\"."
 ];
 
