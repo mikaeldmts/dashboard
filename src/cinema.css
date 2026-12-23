@@ -386,7 +386,7 @@
 }
 
 .mascot-overlay-slot .mascot-figure-btn {
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .mascot-overlay-slot .mascot-bubble {
