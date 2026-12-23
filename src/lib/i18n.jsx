@@ -6,13 +6,13 @@ import worldMessages from "./i18n/messages/world.js";
 import streamingMessages from "./i18n/messages/streaming.js";
 import leakMessages from "./i18n/messages/leak.js";
 
-// Idioma padrão do site (português) e suporte completo a inglês.
-export const DEFAULT_LANGUAGE = "pt";
+// Idioma padrão do site (inglês); português fica como idioma secundário.
+export const DEFAULT_LANGUAGE = "en";
 export const LANGUAGE_STORAGE_KEY = "datazeromi_language";
 
 export const SUPPORTED_LANGUAGES = [
-  { code: "pt", label: "PT", htmlLang: "pt-BR" },
-  { code: "en", label: "EN", htmlLang: "en" }
+  { code: "en", label: "EN", htmlLang: "en" },
+  { code: "pt", label: "PT", htmlLang: "pt-BR" }
 ];
 
 const MESSAGE_SOURCES = [
@@ -46,7 +46,7 @@ export function translate(lang, key, vars) {
 }
 
 export function normalizeLanguage(value) {
-  return String(value || "").toLowerCase().startsWith("en") ? "en" : DEFAULT_LANGUAGE;
+  return String(value || "").toLowerCase().startsWith("pt") ? "pt" : DEFAULT_LANGUAGE;
 }
 
 function detectInitialLanguage() {
@@ -64,15 +64,8 @@ function detectInitialLanguage() {
   } catch {
     // URL inválida
   }
-  // Visitantes estrangeiros: navegador fora de português recebe inglês por padrão.
-  const browserLanguages =
-    typeof navigator !== "undefined"
-      ? Array.isArray(navigator.languages) && navigator.languages.length
-        ? navigator.languages
-        : [navigator.language]
-      : [];
-  const first = String(browserLanguages[0] || "").toLowerCase();
-  if (first && !first.startsWith("pt")) return "en";
+  // Sem escolha salva nem ?lang=, o visitante recebe inglês por padrão.
+  // Português só entra quando o visitante troca no seletor ou usa ?lang=pt.
   return DEFAULT_LANGUAGE;
 }
 

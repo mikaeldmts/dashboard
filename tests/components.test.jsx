@@ -34,7 +34,7 @@ describe("Dashboard React components", () => {
 
     expect(screen.getByText("GitHub Intelligence")).toBeInTheDocument();
     expect(screen.getByText("Online")).toBeInTheDocument();
-    const refreshButton = screen.getByRole("button", { name: /Atualizar dados do GitHub/i });
+    const refreshButton = screen.getByRole("button", { name: /Refresh GitHub data/i });
     fireEvent.click(refreshButton);
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
@@ -97,14 +97,14 @@ describe("Dashboard React components", () => {
       </>
     );
 
-    expect(screen.getByText("Português")).toBeInTheDocument();
-    expect(screen.getByText("Nativo")).toBeInTheDocument();
-    expect(screen.getByText("Inglês")).toBeInTheDocument();
-    expect(screen.getByText("Francês")).toBeInTheDocument();
-    expect(screen.getByText("Mandarim")).toBeInTheDocument();
-    expect(screen.getByText("Hebraico")).toBeInTheDocument();
+    expect(screen.getByText("Portuguese")).toBeInTheDocument();
+    expect(screen.getByText("Native")).toBeInTheDocument();
+    expect(screen.getByText("English")).toBeInTheDocument();
+    expect(screen.getByText("French")).toBeInTheDocument();
+    expect(screen.getByText("Mandarin")).toBeInTheDocument();
+    expect(screen.getByText("Hebrew")).toBeInTheDocument();
     expect(
-      screen.getByText("GitHub Realtime Dashboard · Sincronizado via GitHub REST API")
+      screen.getByText("GitHub Realtime Dashboard · Synced via GitHub REST API")
     ).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
@@ -191,7 +191,7 @@ describe("Dashboard React components", () => {
     );
 
     expect(document.getElementById("skillsLoading")).toBeInTheDocument();
-    expect(document.getElementById("skillsCountNote").textContent).toBe("Aguardando análise...");
+    expect(document.getElementById("skillsCountNote").textContent).toBe("Waiting for analysis...");
     expect(document.querySelectorAll(".skill-card")).toHaveLength(0);
   });
 

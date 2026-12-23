@@ -1,6 +1,6 @@
 import { SUPPORTED_LANGUAGES, useI18n } from "../lib/i18n.jsx";
 
-/** Alterna o idioma do site entre português (padrão) e inglês. */
+/** Alterna o idioma do site entre inglês (padrão) e português. */
 export function LanguageSwitcher({ className = "" }) {
   const { lang, setLang, t } = useI18n();
 
