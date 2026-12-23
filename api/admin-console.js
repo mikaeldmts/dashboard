@@ -7,6 +7,7 @@ import {
   verifyAdminCredentials
 } from "./_lib/auth.js";
 import { dbQuery, newId, toIso } from "./_lib/db.js";
+import { listWelcomeProjects, saveWelcomeProjects } from "./_lib/welcomeProjects.js";
 import {
   CLAIM_WINDOW_SECONDS,
   getThreadMessages,
@@ -433,6 +434,19 @@ export default async function handler(req, res) {
       return sendJson(res, 200, detail);
     }
 
+    if (resource === "welcome") {
+      if (req.method === "GET") {
+        return sendJson(res, 200, { projects: await listWelcomeProjects() });
+      }
+      if (req.method === "PUT" || req.method === "POST") {
+        const body = await readJsonBody(req);
+        const saved = await saveWelcomeProjects(body?.projects);
+        if (saved.error) return sendError(res, 400, saved.error);
+        return sendJson(res, 200, { projects: saved.projects });
+      }
+      return methodNotAllowed(res, ["GET", "PUT", "POST"]);
+    }
+
     if (req.method === "GET" && resource === "metrics") {
       // Limpa sessões antigas de presença para manter a tabela pequena.
       await dbQuery(`DELETE FROM presence_sessions WHERE last_seen < now() - interval '2 days'`);
@@ -454,7 +468,7 @@ export default async function handler(req, res) {
     return sendError(
       res,
       400,
-      "Recurso inválido. Use chats, messages, pending, claim, reply, threads, thread, metrics, login, logout ou session."
+      "Recurso inválido. Use chats, messages, pending, claim, reply, threads, thread, metrics, welcome, login, logout ou session."
     );
   } catch (error) {
     const status = error.statusCode || 500;

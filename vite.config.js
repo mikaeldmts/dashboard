@@ -87,7 +87,8 @@ export default defineConfig(({ mode }) => {
           main: resolve(__dirname, "index.html"),
           login: resolve(__dirname, "login.html"),
           adminChat: resolve(__dirname, "admin-chat.html"),
-          adminStreaming: resolve(__dirname, "admin-streaming.html")
+          adminStreaming: resolve(__dirname, "admin-streaming.html"),
+          adminWelcome: resolve(__dirname, "admin-welcome.html")
         },
         output: {
           manualChunks(id) {

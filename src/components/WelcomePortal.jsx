@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
+  Bot,
   Compass,
   Cpu,
   Folder,
@@ -20,28 +21,47 @@ import { FALLBACK_PROFILE } from "../lib/constants.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 
-const SAAS_PRODUCTS = [
+// Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
+// Quais aparecem e em que ordem vem de /api/chat?action=welcome e é editado
+// no painel admin (página Boas-vindas).
+const PROJECT_CATALOG = [
   {
     id: "6point",
     name: "6Point",
     url: "https://6point.vercel.app",
-    host: "6point.vercel.app"
+    host: "6point.vercel.app",
+    preview: true
   },
   {
     id: "ferreraz",
     name: "Ferreraz",
     url: "https://ferreraz.vercel.app",
-    host: "ferreraz.vercel.app"
+    host: "ferreraz.vercel.app",
+    preview: true
   },
   {
     id: "myagent",
-    name: "Leak",
+    name: "Leak & Muza",
     url: "https://myagent-mikael.vercel.app/",
-    host: "myagent-mikael.vercel.app"
+    host: "myagent-mikael.vercel.app",
+    // O myagent bloqueia iframe (frame-ancestors 'none'): usa visual próprio.
+    preview: false
   }
 ];
 
-const SAAS_URL = SAAS_PRODUCTS[0].url;
+const MYAGENT_URL = "https://myagent-mikael.vercel.app/";
+
+function resolveProjects(remote) {
+  if (!Array.isArray(remote)) return null;
+  const byId = new Map(PROJECT_CATALOG.map((project) => [project.id, project]));
+  const resolved = [];
+  for (const item of remote) {
+    const id = typeof item === "string" ? item : item?.id;
+    const base = byId.get(id);
+    if (base && !resolved.some((project) => project.id === id)) resolved.push(base);
+  }
+  return resolved;
+}
 
 const GREETINGS = [
   { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
@@ -74,6 +94,7 @@ const TOOLS = ["React", "Node.js", "Python", "Groq AI", "Firebase", "Vercel", "d
 const DOCK_SECTIONS = [
   { id: "welcome-top", key: "welcome.dockHome" },
   { id: "intro-o-que-e", key: "welcome.dockAbout" },
+  { id: "welcome-agents", key: "welcome.dockAgents" },
   { id: "welcome-suite", key: "welcome.dockSuite" },
   { id: "intro-como-usar", key: "welcome.dockGuide" },
   { id: "intro-dicas", key: "welcome.dockTips" }
@@ -91,6 +112,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [featured, setFeatured] = useState(null);
+  const [products, setProducts] = useState(PROJECT_CATALOG);
   const [isPlayingFeatured, setIsPlayingFeatured] = useState(false);
   const [activeSection, setActiveSection] = useState("welcome-top");
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -105,6 +127,25 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
       .catch(() => {});
     return () => controller.abort();
   }, []);
+
+  // Projetos visíveis na seção "O que está no ar agora" (definidos no admin).
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/chat?action=welcome", {
+      signal: controller.signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" }
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const resolved = resolveProjects(data?.projects);
+        if (resolved) setProducts(resolved);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const saasUrl = products[0]?.url || PROJECT_CATALOG[0].url;
 
   useEffect(() => {
     const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
@@ -372,7 +413,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             <a
               id="welcome-saas-link"
               className="welcome-profile-saas"
-              href={SAAS_URL}
+              href={saasUrl}
               target="_blank"
               rel="noreferrer"
             >
@@ -508,6 +549,15 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   {t("intro.tocWhat")}
                 </a>
                 <a
+                  href="#welcome-agents"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goToSection("welcome-agents");
+                  }}
+                >
+                  {t("welcome.tocAgents")}
+                </a>
+                <a
                   href="#welcome-suite"
                   onClick={(event) => {
                     event.preventDefault();
@@ -560,12 +610,16 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   </div>
                 </div>
 
-                <div className="welcome-spec-item">
+                <div className="welcome-spec-item welcome-spec-item--agents">
                   <div className="welcome-spec-icon">
                     <Cpu size={17} aria-hidden="true" />
                   </div>
                   <div>
-                    <h2>GitHub Dashboard + Leak &amp; Muza</h2>
+                    <div className="welcome-spec-title-row">
+                      <h2>Leak &amp; Muza</h2>
+                      <span className="welcome-agent-mini is-leak">Leak</span>
+                      <span className="welcome-agent-mini is-muza">Muza</span>
+                    </div>
                     <p>{t("welcome.spec2.text")}</p>
                   </div>
                 </div>
@@ -609,6 +663,88 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
         </section>
 
         <section
+          id="welcome-agents"
+          className="intro-section welcome-section welcome-agents"
+          aria-labelledby="welcome-agents-title"
+        >
+          <div className="intro-section-head">
+            <span className="intro-kicker">{t("welcome.agentsKicker")}</span>
+            <h2 id="welcome-agents-title">{t("welcome.agentsTitle")}</h2>
+            <p>{t("welcome.agentsLead")}</p>
+          </div>
+
+          <div className="welcome-agents-grid">
+            <motion.article
+              className="welcome-agent-card welcome-agent-card--leak"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="welcome-agent-head">
+                <span className="welcome-agent-avatar" aria-hidden="true">
+                  <Bot size={20} />
+                </span>
+                <div>
+                  <h3>Leak</h3>
+                  <span className="welcome-agent-role">{t("welcome.agentsLeakRole")}</span>
+                </div>
+              </div>
+              <p className="welcome-agent-text">{t("welcome.agentsLeakText")}</p>
+              <ul className="welcome-agent-tags">
+                <li>{t("welcome.agentsLeakTag1")}</li>
+                <li>{t("welcome.agentsLeakTag2")}</li>
+                <li>{t("welcome.agentsLeakTag3")}</li>
+              </ul>
+            </motion.article>
+
+            <motion.article
+              className="welcome-agent-card welcome-agent-card--muza"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="welcome-agent-head">
+                <span className="welcome-agent-avatar" aria-hidden="true">
+                  <Sparkles size={20} />
+                </span>
+                <div>
+                  <h3>Muza</h3>
+                  <span className="welcome-agent-role">{t("welcome.agentsMuzaRole")}</span>
+                </div>
+              </div>
+              <p className="welcome-agent-text">{t("welcome.agentsMuzaText")}</p>
+              <ul className="welcome-agent-tags">
+                <li>{t("welcome.agentsMuzaTag1")}</li>
+                <li>{t("welcome.agentsMuzaTag2")}</li>
+                <li>{t("welcome.agentsMuzaTag3")}</li>
+              </ul>
+            </motion.article>
+          </div>
+
+          <p className="welcome-agents-flow">{t("welcome.agentsFlow")}</p>
+
+          <div className="welcome-agents-actions">
+            <button type="button" className="welcome-primary-btn" onClick={onEnterGithub}>
+              <MessageSquare size={17} aria-hidden="true" />
+              <span>{t("welcome.agentsCtaLeak")}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            <a
+              className="welcome-secondary-btn"
+              href={MYAGENT_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Sparkles size={15} aria-hidden="true" />
+              <span>{t("welcome.agentsCtaMyagent")}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        <section
           id="welcome-suite"
           className="intro-section welcome-section welcome-suite"
           aria-labelledby="welcome-suite-title"
@@ -622,9 +758,11 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           <div className="welcome-deck">
             {featured && (
               <div className="welcome-featured">
-                <div className="welcome-featured-head">
-                  <span>{t("welcome.featuredHead")}</span>
-                  <span>{featured.category?.name || "My Streaming"}</span>
+                <div className="welcome-card-top">
+                  <span className="welcome-card-badge">{t("welcome.featuredHead")}</span>
+                  <span className="welcome-card-source">
+                    {featured.category?.name || "My Streaming"}
+                  </span>
                 </div>
 
                 <div className="welcome-featured-media">
@@ -664,7 +802,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   )}
                 </div>
 
-                <div className="welcome-featured-info">
+                <div className="welcome-card-body">
                   <span className="welcome-featured-title">{featured.title}</span>
                   <span className="welcome-featured-meta">
                     {featured.provider === "upload" ? "Upload" : featured.provider || t("welcome.video")}
@@ -685,35 +823,89 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               </div>
             )}
 
-            <div className="welcome-saas-grid">
-              {SAAS_PRODUCTS.map((product) => (
-                <div key={product.id} className="welcome-saas-preview">
-                  <div className="welcome-featured-head">
-                    <span>{t("welcome.preview", { name: product.name })}</span>
-                    <a href={product.url} target="_blank" rel="noreferrer">
-                      {product.host}
-                      <ArrowUpRight size={11} aria-hidden="true" />
-                    </a>
-                  </div>
+            {products.length > 0 && (
+              <div className="welcome-saas-grid" data-count={products.length}>
+                {products.map((product) => (
+                  <article
+                    key={product.id}
+                    className={`welcome-saas-preview welcome-saas-preview--${product.id}`}
+                  >
+                    <div className="welcome-saas-chrome">
+                      <span className="welcome-saas-dots" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <a className="welcome-saas-host" href={product.url} target="_blank" rel="noreferrer">
+                        {product.host}
+                        <ArrowUpRight size={11} aria-hidden="true" />
+                      </a>
+                    </div>
 
-                  <div className="welcome-saas-frame">
-                    <iframe
-                      src={product.url}
-                      title={t(`welcome.saas.${product.id}.frameTitle`)}
-                      loading="lazy"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                  </div>
+                    <div className="welcome-saas-frame">
+                      {product.preview ? (
+                        <>
+                          <iframe
+                            src={product.url}
+                            title={t(`welcome.saas.${product.id}.frameTitle`)}
+                            loading="lazy"
+                            tabIndex={-1}
+                            referrerPolicy="strict-origin-when-cross-origin"
+                          />
+                          <a
+                            className="welcome-saas-open"
+                            href={product.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={t("welcome.previewOpenAria", { name: product.name })}
+                          >
+                            <ArrowUpRight size={13} aria-hidden="true" />
+                            <span>{t("welcome.previewOpenTab")}</span>
+                          </a>
+                        </>
+                      ) : (
+                        <a
+                          className="welcome-saas-showcase"
+                          href={product.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={t("welcome.previewOpenAria", { name: product.name })}
+                        >
+                          <span className="welcome-saas-showcase-glow" aria-hidden="true" />
+                          <span className="welcome-saas-showcase-agents">
+                            <span className="welcome-saas-agent is-leak">Leak</span>
+                            <span className="welcome-saas-agent is-muza">Muza</span>
+                          </span>
+                          <span className="welcome-saas-showcase-name">{product.name}</span>
+                          <span className="welcome-saas-showcase-cta">
+                            {t("welcome.previewOpen")}
+                            <ArrowUpRight size={13} aria-hidden="true" />
+                          </span>
+                        </a>
+                      )}
+                    </div>
 
-                  <div className="welcome-featured-info">
-                    <span className="welcome-featured-title">
-                      {t(`welcome.saas.${product.id}.title`)}
-                    </span>
-                    <span className="welcome-featured-meta">{t("welcome.previewLive")}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                    <div className="welcome-saas-foot">
+                      <div className="welcome-card-body">
+                        <span className="welcome-featured-title">
+                          {t(`welcome.saas.${product.id}.title`)}
+                        </span>
+                        <span className="welcome-featured-meta">{t("welcome.previewLive")}</span>
+                      </div>
+                      <a
+                        className="welcome-saas-arrow"
+                        href={product.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={t("welcome.previewOpenAria", { name: product.name })}
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="welcome-tools-block">

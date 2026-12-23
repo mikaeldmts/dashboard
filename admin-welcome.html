@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin · Boas-vindas</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e5e5e5' stroke-opacity='0.35' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23e5e5e5' stroke-width='6' stroke-dasharray='64 36' transform='rotate(-90 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2334d399'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <link rel="stylesheet" href="assets/css/admin-streaming.css" />
+  </head>
+  <body>
+    <header class="admin-topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M3 9h18" />
+            <path d="M7 6.5h.01M10 6.5h.01" />
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-kicker">Admin Console</span>
+          <span class="brand-title">Boas-vindas</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav" aria-label="Seções do painel">
+        <a href="admin-chat.html">Chats</a>
+        <a href="admin-streaming.html">My Streaming</a>
+        <a href="admin-welcome.html" class="active" aria-current="page">Boas-vindas</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="user-chip">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="user-email">Carregando...</span>
+        </div>
+        <button class="btn-ghost" id="logout-btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="m16 17 5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <main class="stream-admin-main welcome-admin-main">
+      <section class="stream-admin-hero">
+        <div>
+          <span class="stream-kicker">Página de boas-vindas</span>
+          <h1>Projetos em destaque</h1>
+          <p>
+            Escolha quais projetos aparecem na seção <strong>O que está no ar agora</strong> da
+            página de boas-vindas. Use as setas para mudar a ordem dos cards.
+          </p>
+        </div>
+        <a class="stream-public-link" href="index.html" target="_blank" rel="noopener">
+          Ver página pública
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </section>
+
+      <section class="panel welcome-admin-panel" aria-labelledby="welcome-projects-title">
+        <div class="panel-head">
+          <h2 id="welcome-projects-title">Projetos da seção</h2>
+          <span class="welcome-admin-count" id="welcome-visible-count">—</span>
+        </div>
+
+        <div class="welcome-proj-list" id="welcome-proj-list">
+          <div class="empty-state">
+            <p>Carregando projetos...</p>
+          </div>
+        </div>
+
+        <div class="welcome-admin-actions">
+          <p class="welcome-admin-status" id="welcome-admin-status" role="status"></p>
+          <button class="welcome-save-btn" id="welcome-save-btn" type="button">
+            Salvar alterações
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="assets/js/admin-welcome.js"></script>
+  </body>
+</html>

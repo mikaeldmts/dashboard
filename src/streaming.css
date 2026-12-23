@@ -965,3 +965,319 @@
     animation: none;
   }
 }
+
+/* ================================================================
+   Welcome — "O que está no ar agora" redesenhado
+   ================================================================ */
+.welcome-deck {
+  align-items: stretch;
+}
+
+.welcome-featured {
+  max-width: none;
+  background: linear-gradient(170deg, rgba(26, 26, 26, 0.86), rgba(13, 13, 13, 0.92));
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.82);
+}
+
+.welcome-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.welcome-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.welcome-card-source {
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.welcome-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.welcome-featured-title {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.welcome-saas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin: 0;
+  max-width: none;
+  align-items: stretch;
+}
+
+.welcome-saas-grid[data-count="1"] {
+  grid-template-columns: minmax(0, 340px);
+}
+
+.welcome-saas-grid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.welcome-saas-grid .welcome-saas-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  max-width: none;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: linear-gradient(170deg, rgba(26, 26, 26, 0.86), rgba(13, 13, 13, 0.92));
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.82);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.welcome-saas-grid .welcome-saas-preview:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-2px);
+  box-shadow: 0 28px 58px -30px rgba(0, 0, 0, 0.9);
+}
+
+.welcome-saas-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.welcome-saas-dots {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.welcome-saas-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.welcome-saas-dots i:nth-child(1) {
+  background: rgba(248, 113, 113, 0.62);
+}
+
+.welcome-saas-dots i:nth-child(2) {
+  background: rgba(251, 191, 36, 0.62);
+}
+
+.welcome-saas-dots i:nth-child(3) {
+  background: rgba(52, 211, 153, 0.62);
+}
+
+.welcome-saas-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.welcome-saas-host:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.welcome-saas-frame {
+  aspect-ratio: 16 / 10;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: #050505;
+}
+
+.welcome-saas-frame iframe {
+  pointer-events: none;
+}
+
+.welcome-saas-open {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 12px 10px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.84));
+  color: #f2f2f2;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0.94;
+  transition: opacity 180ms ease;
+}
+
+.welcome-saas-open:hover {
+  opacity: 1;
+}
+
+.welcome-saas-showcase {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(52, 211, 153, 0.16), transparent 58%),
+    radial-gradient(120% 120% at 50% 100%, rgba(251, 191, 36, 0.14), transparent 60%),
+    #080808;
+}
+
+.welcome-saas-showcase-glow {
+  position: absolute;
+  inset: 18% 22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.14), transparent);
+  filter: blur(18px);
+}
+
+.welcome-saas-showcase-agents {
+  display: flex;
+  gap: 8px;
+}
+
+.welcome-saas-agent {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.welcome-saas-agent.is-leak {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+}
+
+.welcome-saas-agent.is-muza {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+}
+
+.welcome-saas-showcase-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.welcome-saas-showcase-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+.welcome-saas-showcase:hover .welcome-saas-showcase-cta {
+  color: #ffffff;
+}
+
+.welcome-saas-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.welcome-saas-arrow {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.welcome-saas-arrow:hover {
+  color: #0a0a0a;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .welcome-saas-grid,
+  .welcome-saas-grid[data-count="2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-saas-grid[data-count="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-saas-grid .welcome-saas-preview {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,5 +1,9 @@
 import { dbQuery, newId, toIso } from "./_lib/db.js";
 import { getPublicPendingStatus } from "./_lib/leakThreads.js";
+import {
+  listPublicWelcomeProjects,
+  WELCOME_PROJECTS
+} from "./_lib/welcomeProjects.js";
 import { registerVisitorMessage } from "./_lib/myagent.js";
 import {
   cleanText,
@@ -168,6 +172,31 @@ async function handleStatus(req, res) {
   });
 }
 
+// Projetos visíveis na seção "O que está no ar agora" das boas-vindas.
+// Sem banco ou com falha na leitura, devolve o catálogo padrão inteiro.
+async function handleWelcome(req, res) {
+  const ip = getClientIp(req);
+  if (!rateLimit(`welcome:${ip}`, 120, 60_000)) {
+    return sendError(res, 429, "Muitas consultas em sequência. Aguarde um instante.");
+  }
+
+  let projects;
+  try {
+    projects = await listPublicWelcomeProjects();
+  } catch {
+    projects = WELCOME_PROJECTS.map(({ id, name, url, host, preview }) => ({
+      id,
+      name,
+      url,
+      host,
+      preview
+    }));
+  }
+
+  noStore(res);
+  return sendJson(res, 200, { projects });
+}
+
 function resolveAction(req, params) {
   return String(params.get("action") || "").trim();
 }
@@ -185,9 +214,21 @@ export default async function handler(req, res) {
       return await handleStatus(req, res);
     }
 
+    if (action === "welcome") {
+      if (req.method !== "GET") {
+        res.setHeader("Allow", "GET");
+        return sendError(res, 405, "Método não permitido. Use GET.");
+      }
+      return await handleWelcome(req, res);
+    }
+
     if (req.method === "GET") {
       if (action !== "thread") {
-        return sendError(res, 400, "Ação GET inválida. Use action=thread ou action=status.");
+        return sendError(
+          res,
+          400,
+          "Ação GET inválida. Use action=thread, action=status ou action=welcome."
+        );
       }
       return await handleThread(req, res, params);
     }

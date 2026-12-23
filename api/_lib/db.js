@@ -121,7 +121,14 @@ export const SCHEMA_STATEMENTS = [
      atualizado_em timestamptz NOT NULL DEFAULT now()
    )`,
   `CREATE INDEX IF NOT EXISTS streaming_posts_status_idx ON streaming_posts (status, publicado_em DESC)`,
-  `CREATE INDEX IF NOT EXISTS streaming_posts_type_idx ON streaming_posts (tipo, status)`
+  `CREATE INDEX IF NOT EXISTS streaming_posts_type_idx ON streaming_posts (tipo, status)`,
+  // Projetos em destaque na seção "O que está no ar agora" das boas-vindas.
+  `CREATE TABLE IF NOT EXISTS welcome_projects (
+     project_id text PRIMARY KEY,
+     visible boolean NOT NULL DEFAULT true,
+     position integer NOT NULL DEFAULT 0,
+     atualizado_em timestamptz NOT NULL DEFAULT now()
+   )`
 ];
 
 /** Cria as tabelas na primeira chamada de cada instância (idempotente). */
