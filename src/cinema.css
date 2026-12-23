@@ -385,8 +385,12 @@
 }
 
 .mascot-overlay-slot .mascot-cameo {
-  pointer-events: auto;
+  pointer-events: none;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+}
+
+.mascot-overlay-slot .mascot-figure-btn {
+  pointer-events: auto;
 }
 
 .mascot-overlay-slot .mascot-bubble {
