@@ -276,11 +276,7 @@
   color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 180ms var(--ease-out), filter 180ms ease;
-}
-
-.mascot-cameo.is-hovered .mascot-figure-btn {
-  transform: translateY(-4px) scale(1.04);
+  transition: filter 180ms ease;
 }
 
 .mascot-cameo--leak.is-hovered .mascot-figure-btn {
@@ -450,16 +446,37 @@
 .mascot-porter-cta:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.44);
-  transform: translateX(2px);
 }
 
 .mascot-porter-cta:active {
-  transform: translateX(1px) scale(0.98);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .mascot-porter-cta:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.72);
   outline-offset: 3px;
+}
+
+/* ---------- Avatar com queda para iniciais ---------- */
+.avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2b2b2e, #111113 72%);
+  color: #f0f0ef;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.welcome-profile-avatar.avatar-fallback {
+  font-size: 1.15rem;
+}
+
+.welcome-identity-avatar.avatar-fallback {
+  font-size: 0.68rem;
 }
 
 /* ---------- Integração nas seções existentes ---------- */

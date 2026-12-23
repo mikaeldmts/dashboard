@@ -109,6 +109,35 @@ function pickPorters() {
   }));
 }
 
+// Avatar do GitHub com queda para iniciais quando a imagem não carrega.
+function ProfileAvatar({ className, src, alt, login, size }) {
+  const [failed, setFailed] = useState(false);
+  if (failed || !src) {
+    const initials = String(login || "mikael").replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase();
+    return (
+      <span
+        className={`${className} avatar-fallback`}
+        role="img"
+        aria-label={alt}
+        style={{ width: size, height: size }}
+      >
+        {initials}
+      </span>
+    );
+  }
+  return (
+    <img
+      className={className}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      width={size}
+      height={size}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 const QUICK_TIP_KEYS = ["intro.tip1", "intro.tip2", "intro.tip3", "intro.tip4"];
 
 const TOOLS = ["React", "Node.js", "Python", "Groq AI", "Firebase", "Vercel", "d3-geo", "REST APIs"];
@@ -281,13 +310,12 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               rel="noreferrer"
               aria-label={t("welcome.profileAria", { login: ghProfile.login })}
             >
-              <img
+              <ProfileAvatar
                 className="welcome-profile-avatar"
                 src={ghProfile.avatar_url}
                 alt={t("welcome.avatarAlt", { login: ghProfile.login })}
-                loading="lazy"
-                width="56"
-                height="56"
+                login={ghProfile.login}
+                size={88}
               />
               <span className="welcome-profile-user">{ghProfile.login}</span>
             </a>
@@ -349,13 +377,12 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               <span className="welcome-user-handle">datazeromi</span>
 
               <div className="welcome-identity">
-                <img
+                <ProfileAvatar
                   className="welcome-identity-avatar"
                   src={ghProfile.avatar_url}
                   alt={t("intro.avatarAlt", { login: ghProfile.login })}
-                  loading="lazy"
-                  width="40"
-                  height="40"
+                  login={ghProfile.login}
+                  size={40}
                 />
                 <span className="welcome-identity-name">Mikael F. de Matos · @{ghProfile.login}</span>
               </div>
