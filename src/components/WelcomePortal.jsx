@@ -35,7 +35,7 @@ const SAAS_PRODUCTS = [
   },
   {
     id: "myagent",
-    name: "Overthinker",
+    name: "Leak",
     url: "https://myagent-mikael.vercel.app/",
     host: "myagent-mikael.vercel.app"
   }
@@ -565,7 +565,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                     <Cpu size={17} aria-hidden="true" />
                   </div>
                   <div>
-                    <h2>GitHub Dashboard + Overthinker</h2>
+                    <h2>GitHub Dashboard + Leak &amp; Muza</h2>
                     <p>{t("welcome.spec2.text")}</p>
                   </div>
                 </div>

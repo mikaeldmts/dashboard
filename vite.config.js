@@ -8,6 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Rotas de API servidas pelo Vite em desenvolvimento (mesma assinatura das
 // funções serverless da Vercel em /api).
 const API_ROUTES = {
+  "/api/leak": "./api/leak.js",
   "/api/overthinker": "./api/overthinker.js",
   "/api/world-intel": "./api/world-intel.js",
   "/api/github": "./api/github.js",

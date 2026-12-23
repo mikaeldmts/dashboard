@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
-import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
+import { LeakChat } from "./components/LeakChat.jsx";
 import { ProjectsView } from "./components/ProjectsView.jsx";
 import { StreamingView } from "./components/StreamingView.jsx";
 import { Topbar } from "./components/Topbar.jsx";
@@ -105,7 +105,7 @@ export function App() {
       ? "offline"
       : "online";
 
-  // Minimal world context snapshot passed to Overthinker (World view mode only)
+  // Minimal world context snapshot passed to Leak (World view mode only)
   const worldSnapshot = useMemo(() => {
     if (activeView !== "world") return null;
     const src = activeIntel || globalData;
@@ -265,9 +265,9 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Overthinker: World mode = world analyst; GitHub mode = renders as inline chat in GitHubDashboardView */}
+      {/* Leak + Muza: World mode = floating chat; GitHub mode = inline chat in GitHubDashboardView */}
       {activeView === "world" && (
-        <OverthinkerChat
+        <LeakChat
           activeView="world"
           worldSnapshot={worldSnapshot}
           profile={null}

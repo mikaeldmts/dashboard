@@ -2181,3 +2181,132 @@ h2 {
   outline: 2px solid #34d399;
   outline-offset: 1px;
 }
+
+/* ================================================================
+   Agentes Leak e Muza — mascotes e comandos (ecossistema myagent)
+   ================================================================ */
+.leak-mascot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.leak-mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.38));
+}
+
+.leak-mascot-muza svg {
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.42));
+}
+
+.leak-mascot.is-active .ot-bot-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leak-bot-ping 1.6s ease-out infinite;
+}
+
+.leak-mascot.is-active .ot-bot-ping-2 {
+  animation-delay: 0.8s;
+}
+
+@keyframes leak-bot-ping {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.leak-trigger-mascot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leak-hero-mascot {
+  background: rgba(52, 211, 153, 0.06);
+  border-color: rgba(52, 211, 153, 0.25);
+  overflow: visible;
+}
+
+.overthinker-header-orb.leak-header-mascot {
+  overflow: visible;
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.overthinker-header-orb.leak-header-mascot-muza {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+/* Linhas de comando entre agentes (@muza, @leak, @mikael) */
+.leak-command-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 12px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  color: #34d399;
+}
+
+.leak-command-line.leak-command-muza {
+  color: #fbbf24;
+}
+
+.leak-command-prompt {
+  color: rgba(240, 240, 240, 0.42);
+}
+
+.leak-command-prompt b {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.leak-command-line.leak-command-muza .leak-command-prompt b {
+  color: #fbbf24;
+}
+
+.leak-command-text {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* Muza em primeiro plano */
+.overthinker-msg.muza .ot-msg-prompt b {
+  color: #fbbf24;
+}
+
+.overthinker-msg.muza {
+  border-color: rgba(251, 191, 36, 0.22);
+}
+
+.overthinker-chip.is-muza {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.leak-badge-muza {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(251, 191, 36, 0.07);
+}
+
+.ot-terminal.leak-agent-muza .overthinker-header {
+  border-bottom-color: rgba(251, 191, 36, 0.22);
+}
+
+.ot-terminal.leak-agent-muza .overthinker-msg.assistant {
+  border-color: rgba(251, 191, 36, 0.26);
+}

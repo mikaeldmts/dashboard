@@ -32,14 +32,14 @@ const PROJECT_DEFINITIONS = [
   },
   {
     id: "saas-myagent",
-    name: "Overthinker",
+    name: "Leak & Muza",
     Icon: Sparkles,
     action: {
       type: "href",
       href: "https://myagent-mikael.vercel.app/",
       host: "myagent-mikael.vercel.app"
     },
-    tech: ["IA", "Overthinker", "myagent", "Vercel"]
+    tech: ["IA", "Leak", "Muza", "myagent", "Vercel"]
   }
 ];
 
@@ -49,11 +49,11 @@ const PROJECT_COPY = {
       kicker: "OBSERVATÓRIO INTERATIVO · AO VIVO",
       subtitle: "Globo 3D interativo, acontecimentos globais ao vivo e previsões com IA",
       description:
-        "Meu observatório planetário em tempo real. Num globo 3D com 177 países clicáveis eu reúno notícias verificadas, sensores sísmicos da USGS, eventos naturais da NASA e séries macroeconômicas do Banco Mundial. O Overthinker no modo World analisa o painel comigo e o motor Groq AI gera previsões e cenários.",
+        "Meu observatório planetário em tempo real. Num globo 3D com 177 países clicáveis eu reúno notícias verificadas, sensores sísmicos da USGS, eventos naturais da NASA e séries macroeconômicas do Banco Mundial. O Leak no modo World analisa o painel comigo e o motor Groq AI gera previsões e cenários.",
       highlights: [
         "Globo 3D com 177 países clicáveis e busca por país",
         "Feeds ao vivo, sismos USGS, NASA EONET e Banco Mundial",
-        "Overthinker modo World, previsões Groq AI e relatório em PDF"
+        "Leak modo World, previsões Groq AI e relatório em PDF"
       ],
       actionLabel: "Abrir observatório"
     },
@@ -85,16 +85,16 @@ const PROJECT_COPY = {
     },
     "saas-myagent": {
       kicker: "AGENTE DE IA EM PRODUÇÃO",
-      subtitle: "Overthinker completo em produção, um dos canais do ecossistema de IA",
+      subtitle: "Leak e Muza completos em produção, os dois agentes do meu ecossistema de IA",
       description:
-        "Meu agente de IA completo em produção, no meu hub myagent. O Overthinker é um ecossistema e este é um dos canais: além dele, você fala comigo pelo GitHub Dashboard e pelo Realtime World Analysis. Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+        "Meu ecossistema de IA completo em produção, no meu hub myagent. O Leak é o primeiro agente e o meu agente pessoal e social: recebe visitantes, registra conversas e cuida da minha agenda. A Muza é a segunda agente e um segundo Mikael: controla todo o meu ecossistema automatizado e só é chamada pelo Leak com o comando @muza, em assuntos específicos e complexos. Além deles, você fala comigo pelo GitHub Dashboard e pelo Realtime World Analysis.",
       highlights: [
-        "Um dos canais do ecossistema Overthinker",
+        "Leak, o agente pessoal e social, e Muza, a segunda agente",
         "Assistente de IA completo rodando em produção",
         "Abre em nova aba"
       ],
-      tech: ["IA", "Overthinker", "myagent", "Vercel"],
-      actionLabel: "Abrir Overthinker"
+      tech: ["IA", "Leak", "Muza", "myagent", "Vercel"],
+      actionLabel: "Abrir Leak & Muza"
     }
   },
   en: {
@@ -102,11 +102,11 @@ const PROJECT_COPY = {
       kicker: "INTERACTIVE OBSERVATORY · LIVE",
       subtitle: "Interactive 3D globe, live global events and AI forecasts",
       description:
-        "My real-time planetary observatory. On a 3D globe with 177 clickable countries I bring together verified news, USGS seismic sensors, NASA natural events and World Bank macroeconomic series. Overthinker in World mode analyses the panel with me and the Groq AI engine generates forecasts and scenarios.",
+        "My real-time planetary observatory. On a 3D globe with 177 clickable countries I bring together verified news, USGS seismic sensors, NASA natural events and World Bank macroeconomic series. Leak in World mode analyses the panel with me and the Groq AI engine generates forecasts and scenarios.",
       highlights: [
         "3D globe with 177 clickable countries and country search",
         "Live feeds, USGS earthquakes, NASA EONET and World Bank",
-        "Overthinker World mode, Groq AI forecasts and PDF report"
+        "Leak World mode, Groq AI forecasts and PDF report"
       ],
       actionLabel: "Open observatory"
     },
@@ -138,16 +138,16 @@ const PROJECT_COPY = {
     },
     "saas-myagent": {
       kicker: "AI AGENT IN PRODUCTION",
-      subtitle: "Full Overthinker in production, one of the channels of my AI ecosystem",
+      subtitle: "Full Leak and Muza in production, the two agents of my AI ecosystem",
       description:
-        "My full AI agent in production, at my myagent hub. Overthinker is an ecosystem and this is one of its channels: besides it, you talk to me through GitHub Dashboard and Realtime World Analysis. To talk to Mikael, use Overthinker anywhere — and if you want to schedule a conversation, I register your request.",
+        "My full AI ecosystem in production, at my myagent hub. Leak is the first agent and my personal and social agent: he welcomes visitors, registers conversations and handles my schedule. Muza is the second agent and a second Mikael: she controls my whole automated ecosystem and is only called by Leak with the @muza command, for specific and complex matters. Besides them, you talk to me through GitHub Dashboard and Realtime World Analysis.",
       highlights: [
-        "One of the Overthinker ecosystem channels",
+        "Leak, the personal and social agent, and Muza, the second agent",
         "Full AI assistant running in production",
         "Opens in a new tab"
       ],
-      tech: ["AI", "Overthinker", "myagent", "Vercel"],
-      actionLabel: "Open Overthinker"
+      tech: ["AI", "Leak", "Muza", "myagent", "Vercel"],
+      actionLabel: "Open Leak & Muza"
     }
   }
 };

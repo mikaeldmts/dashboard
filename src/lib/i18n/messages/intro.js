@@ -32,7 +32,7 @@ export default {
       "O datazeromi também é um observatório: eu acompanho geopolítica, economia, tecnologia, clima e sensores sísmicos em tempo real num globo 3D, com análises e previsões geradas por IA.",
     "intro.about3.title": "Meu hub de conteúdo, projetos e IA",
     "intro.about3.text":
-      "Aqui também ficam minha biblioteca de vídeos e textos (My Streaming), meus projetos em produção (My Projects) e o Overthinker, meu ecossistema de IA que conversa com você em vários pontos do site.",
+      "Aqui também ficam minha biblioteca de vídeos e textos (My Streaming), meus projetos em produção (My Projects) e o Leak e a Muza, meu ecossistema de IA que conversa com você em vários pontos do site.",
     "intro.sec2Kicker": "03 · INSTRUÇÕES",
     "intro.sec2Title": "Como usar o datazeromi",
     "intro.sec2Lead": "Sete passos rápidos para você circular por todos os ambientes sem se perder.",
@@ -44,11 +44,11 @@ export default {
       "Use o botão de atualizar para buscar dados novos do GitHub ou da inteligência global; ele pausa quando a API pede uma pausa temporária.",
     "intro.step2.title": "GitHub Dashboard — meu perfil ao vivo",
     "intro.step2.body":
-      "É a minha página principal de engenharia. No topo, o Overthinker responde suas perguntas sobre a minha trajetória, meus projetos, skills, linguagens e idiomas — com os dados ao vivo do meu perfil no GitHub. Abaixo ficam os cartões: meu perfil, a telemetria com a data da última sincronização, o gráfico das linguagens que uso nos meus repositórios, os cinco idiomas que falo e o meu Top 4 de skills.",
+      "É a minha página principal de engenharia. No topo, o Leak responde suas perguntas sobre a minha trajetória, meus projetos, skills, linguagens e idiomas — com os dados ao vivo do meu perfil no GitHub. Em assuntos específicos e complexos, ele chama a Muza com o comando @muza. Abaixo ficam os cartões: meu perfil, a telemetria com a data da última sincronização, o gráfico das linguagens que uso nos meus repositórios, os cinco idiomas que falo e o meu Top 4 de skills.",
     "intro.step2.tip1":
       "Passe o mouse nas fatias e na legenda do gráfico de linguagens para ver a porcentagem de cada uma.",
     "intro.step2.tip2":
-      "Pergunte ao Overthinker por um repositório específico: ele consulta os detalhes direto na API do GitHub.",
+      "Pergunte ao Leak por um repositório específico: ele consulta os detalhes direto na API do GitHub.",
     "intro.step3.title": "Realtime World Analysis — meu observatório",
     "intro.step3.body":
       "É o meu observatório interativo. Gire e clique em qualquer um dos 177 países do globo 3D, ou use a busca para encontrar um país pelo nome. Filtre os acontecimentos por domínio — Conflitos & Geopolítica, Tecnologia & IA, Economia & Mercados, Clima & Sísmico — e acompanhe o índice de intensidade, os sismos das últimas 24 horas (USGS), os fenômenos naturais ativos (NASA) e o radar estendido de múltiplas fontes. O painel mostra a síntese estratégica em tempo real, gráficos de vetores, barras, PIB e inflação do país selecionado, além das previsões e cenários gerados por IA.",
@@ -57,7 +57,7 @@ export default {
     "intro.step3.tip2":
       "O botão \"Salvar análises\" abre a caixa de impressão do navegador para guardar as análises em PDF.",
     "intro.step3.tip3":
-      "No canto inferior esquerdo, o Overthinker do modo World responde usando os dados do painel como contexto — pergunte, por exemplo, o que está acontecendo no Oriente Médio.",
+      "No canto inferior esquerdo, o Leak do modo World responde usando os dados do painel como contexto — pergunte, por exemplo, o que está acontecendo no Oriente Médio.",
     "intro.step4.title": "My Streaming — minha biblioteca de conteúdos",
     "intro.step4.body":
       "É a minha biblioteca pessoal de conteúdos. Reúno ali vídeos, uploads, aulas e textos que eu publico ou seleciono, organizados por categoria. Use os filtros de formato (Tudo, Vídeos, Uploads, Textos & Aulas), as categorias e a busca por título ou descrição para encontrar um conteúdo; clique em um card para abrir os detalhes e assistir ou ler.",
@@ -65,15 +65,15 @@ export default {
     "intro.step4.tip2": "A busca por texto filtra depois de uma pequena pausa na digitação.",
     "intro.step5.title": "My Projects — meus projetos reunidos",
     "intro.step5.body":
-      "Reuni nessa página todos os meus projetos em produção e experimentos: o Realtime World Analysis, o 6Point, o Ferreraz e o Overthinker. Cada card explica o que o projeto faz, seus destaques e as tecnologias. O observatório abre dentro do datazeromi; os outros projetos abrem em uma nova aba.",
+      "Reuni nessa página todos os meus projetos em produção e experimentos: o Realtime World Analysis, o 6Point, o Ferreraz e o Leak & Muza (myagent). Cada card explica o que o projeto faz, seus destaques e as tecnologias. O observatório abre dentro do datazeromi; os outros projetos abrem em uma nova aba.",
     "intro.step5.tip1":
       "Você chega à página My Projects pelo botão da página de boas-vindas ou pelo menu hamburguer.",
     "intro.step5.tip2": "Os mesmos projetos aparecem na lista rápida do menu hamburguer.",
-    "intro.step6.title": "Overthinker — fale comigo",
+    "intro.step6.title": "Leak e Muza — fale comigo",
     "intro.step6.body":
-      "O Overthinker é um ecossistema: você também fala comigo no GitHub Dashboard, no Realtime World Analysis e no Overthinker completo (myagent). Para falar com o Mikael, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação. Antes de qualquer registro, o Overthinker pergunta seu nome, um meio de contato (e-mail ou WhatsApp) e um resumo do assunto; nada é enviado sem esses dados.",
+      "O Leak é o primeiro agente e o meu agente pessoal e social: ele recepciona você, registra recados e agenda conversas. A Muza é a segunda agente e um segundo Mikael: controla todo o meu ecossistema automatizado (trabalho, estudos, saúde, finanças, robôs físicos e virtuais) e só é chamada pelo Leak, com o comando @muza, em assuntos específicos e complexos — por isso responde mais devagar. Leak e Muza são o ecossistema de IA do Mikael: você também fala comigo no GitHub Dashboard, no Realtime World Analysis e no site completo (myagent). Para falar com o Mikael, use o Leak em qualquer lugar — e se quiser agendar uma conversa, peça: o Leak pergunta seu nome, um meio de contato (e-mail ou WhatsApp), o assunto e a data/hora preferida antes de registrar.",
     "intro.step6.tip1":
-      "Se quiser agendar uma entrevista ou conversa, diga o assunto e responda as perguntas do Overthinker.",
+      "Se quiser agendar uma entrevista ou conversa, diga o assunto e responda as perguntas do Leak.",
     "intro.step7.title": "Boas-vindas — a porta de entrada",
     "intro.step7.body":
       "A página de boas-vindas é o portal principal do datazeromi — e você está nela agora: aqui ficam os três botões de acesso rápido — Entrar no Dashboard (abre o GitHub Dashboard), My Projects (abre a minha página de projetos) e My Streaming (abre a minha biblioteca) — além de uma prévia dos meus SaaS, do último vídeo que publiquei e deste guia completo.",
@@ -127,14 +127,14 @@ export default {
     "welcome.saas.6point.frameTitle": "Preview do meu SaaS 6Point",
     "welcome.saas.ferreraz.title": "Ferreraz — meu SaaS em produção",
     "welcome.saas.ferreraz.frameTitle": "Preview do meu SaaS Ferreraz",
-    "welcome.saas.myagent.title": "Overthinker (myagent) — meu agente de IA em produção",
-    "welcome.saas.myagent.frameTitle": "Preview do meu agente Overthinker",
+    "welcome.saas.myagent.title": "Leak & Muza (myagent) — meu ecossistema de IA em produção",
+    "welcome.saas.myagent.frameTitle": "Preview do meu ecossistema Leak & Muza",
     "welcome.enterDashboard": "Entrar no Dashboard",
     "welcome.specAria": "Módulos disponíveis na plataforma",
     "welcome.specKicker": "MÓDULOS DA SUITE",
-    "welcome.specTitle": "02 AMBIENTES · ECOSSISTEMA OVERTHINKER",
+    "welcome.specTitle": "02 AMBIENTES · ECOSSISTEMA LEAK & MUZA",
     "welcome.spec1.text": "Globo 3D com 177 países clicáveis, feeds de notícias ao vivo, sensores sísmicos da USGS, dados da NASA EONET e séries macroeconômicas do Banco Mundial em tempo real.",
-    "welcome.spec2.text": "Perfil profissional completo com métricas de código, linguagens, idiomas e assistente de IA dedicado a responder tudo sobre a minha trajetória técnica. O Overthinker é um ecossistema: você fala comigo por aqui, pelo Realtime World Analysis ou pelo Overthinker completo (myagent). Para falar comigo, use o Overthinker em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
+    "welcome.spec2.text": "Perfil profissional completo com métricas de código, linguagens, idiomas e o Leak, meu primeiro agente e agente pessoal e social, dedicado a responder tudo sobre a minha trajetória técnica. Em assuntos específicos e complexos, o Leak chama a Muza, a segunda agente e um segundo Mikael que controla todo o meu ecossistema automatizado. Leak e Muza são o ecossistema de IA do Mikael: você fala comigo por aqui, pelo Realtime World Analysis e pelo site completo (myagent). Para falar comigo, use o Leak em qualquer lugar — e se quiser agendar uma conversa, eu registro sua solicitação.",
     "welcome.spec3.title": "Previsões Estratégicas com IA",
     "welcome.spec3.text": "Motor Groq AI gerando sínteses executivas, probabilidades e gatilhos de risco para curto e médio prazo com base em dados ao vivo.",
 
@@ -218,7 +218,7 @@ export default {
       "datazeromi is also an observatory: I follow geopolitics, economy, technology, climate and seismic sensors in real time on a 3D globe, with analyses and forecasts generated by AI.",
     "intro.about3.title": "My hub for content, projects and AI",
     "intro.about3.text":
-      "This is also where my library of videos and texts (My Streaming), my production projects (My Projects) and Overthinker live — my AI ecosystem that talks to you in several parts of the site.",
+      "This is also where my library of videos and texts (My Streaming), my production projects (My Projects) and Leak and Muza live — my AI ecosystem that talks to you in several parts of the site.",
     "intro.sec2Kicker": "03 · INSTRUCTIONS",
     "intro.sec2Title": "How to use datazeromi",
     "intro.sec2Lead": "Seven quick steps so you can move through every area without getting lost.",
@@ -230,11 +230,11 @@ export default {
       "Use the refresh button to fetch new GitHub or global intelligence data; it pauses when the API asks for a temporary pause.",
     "intro.step2.title": "GitHub Dashboard — my live profile",
     "intro.step2.body":
-      "It is my main engineering page. At the top, Overthinker answers your questions about my career, projects, skills, programming languages and spoken languages — using live data from my GitHub profile. Below are the cards: my profile, telemetry with the last sync date, the chart of languages I use in my repositories, the five languages I speak and my Top 4 skills.",
+      "It is my main engineering page. At the top, Leak answers your questions about my career, projects, skills, programming languages and spoken languages — using live data from my GitHub profile. For specific and complex matters, he calls Muza with the @muza command. Below are the cards: my profile, telemetry with the last sync date, the chart of languages I use in my repositories, the five languages I speak and my Top 4 skills.",
     "intro.step2.tip1":
       "Hover over the slices and the legend of the language chart to see the percentage of each one.",
     "intro.step2.tip2":
-      "Ask Overthinker about a specific repository: it fetches the details straight from the GitHub API.",
+      "Ask Leak about a specific repository: it fetches the details straight from the GitHub API.",
     "intro.step3.title": "Realtime World Analysis — my observatory",
     "intro.step3.body":
       "It is my interactive observatory. Rotate and click any of the 177 countries on the 3D globe, or use search to find a country by name. Filter events by domain — Conflicts & Geopolitics, Technology & AI, Economy & Markets, Climate & Seismic — and follow the intensity index, earthquakes from the last 24 hours (USGS), active natural events (NASA) and the extended multi-source radar. The panel shows the real-time strategic synthesis, vector and bar charts, GDP and inflation for the selected country, plus AI-generated forecasts and scenarios.",
@@ -243,7 +243,7 @@ export default {
     "intro.step3.tip2":
       "The \"Save analyses\" button opens the browser print dialog so you can keep the analyses as a PDF.",
     "intro.step3.tip3":
-      "In the bottom-left corner, Overthinker in World mode answers using the panel data as context — for example, ask what is happening in the Middle East.",
+      "In the bottom-left corner, Leak in World mode answers using the panel data as context — for example, ask what is happening in the Middle East.",
     "intro.step4.title": "My Streaming — my content library",
     "intro.step4.body":
       "It is my personal content library. There I gather videos, uploads, classes and texts that I publish or select, organized by category. Use the format filters (All, Videos, Uploads, Texts & Classes), the categories and the search by title or description to find content; click a card to open the details and watch or read.",
@@ -251,15 +251,15 @@ export default {
     "intro.step4.tip2": "Text search filters after a short pause in typing.",
     "intro.step5.title": "My Projects — my projects in one place",
     "intro.step5.body":
-      "On this page I gathered all my production projects and experiments: Realtime World Analysis, 6Point, Ferreraz and Overthinker. Each card explains what the project does, its highlights and technologies. The observatory opens inside datazeromi; the other projects open in a new tab.",
+      "On this page I gathered all my production projects and experiments: Realtime World Analysis, 6Point, Ferreraz and Leak & Muza (myagent). Each card explains what the project does, its highlights and technologies. The observatory opens inside datazeromi; the other projects open in a new tab.",
     "intro.step5.tip1":
       "You reach the My Projects page from the welcome page button or from the hamburger menu.",
     "intro.step5.tip2": "The same projects appear in the quick list of the hamburger menu.",
-    "intro.step6.title": "Overthinker — talk to me",
+    "intro.step6.title": "Leak and Muza — talk to me",
     "intro.step6.body":
-      "Overthinker is an ecosystem: you can also talk to me in GitHub Dashboard, in Realtime World Analysis and in the full Overthinker (myagent). To talk to Mikael, use Overthinker anywhere — and if you want to schedule a conversation, I register your request. Before any registration, Overthinker asks for your name, a contact method (email or WhatsApp) and a summary of the subject; nothing is sent without this data.",
+      "Leak is the first agent and my personal and social agent: he welcomes you, registers messages and schedules conversations. Muza is the second agent and a second Mikael: she controls my whole automated ecosystem (work, studies, health, finances, physical and virtual robots) and is only called by Leak, with the @muza command, for specific and complex matters — so she answers more slowly. Leak and Muza are Mikael's AI ecosystem: you can also talk to me in GitHub Dashboard, in Realtime World Analysis and on the full site (myagent). To talk to Mikael, use Leak anywhere — and if you want to schedule a conversation, ask: Leak asks for your name, a contact method (email or WhatsApp), the subject and the preferred date/time before registering.",
     "intro.step6.tip1":
-      "If you want to schedule an interview or conversation, tell me the subject and answer Overthinker's questions.",
+      "If you want to schedule an interview or conversation, tell me the subject and answer Leak's questions.",
     "intro.step7.title": "Welcome — the entrance",
     "intro.step7.body":
       "The welcome page is the main datazeromi portal — and you are on it right now: it has the three quick access buttons — Enter the Dashboard (opens GitHub Dashboard), My Projects (opens my projects page) and My Streaming (opens my library) — plus a preview of my SaaS products, the last video I published and this full guide.",
@@ -313,14 +313,14 @@ export default {
     "welcome.saas.6point.frameTitle": "Preview of my SaaS 6Point",
     "welcome.saas.ferreraz.title": "Ferreraz — my SaaS in production",
     "welcome.saas.ferreraz.frameTitle": "Preview of my SaaS Ferreraz",
-    "welcome.saas.myagent.title": "Overthinker (myagent) — my AI agent in production",
-    "welcome.saas.myagent.frameTitle": "Preview of my Overthinker agent",
+    "welcome.saas.myagent.title": "Leak & Muza (myagent) — my AI ecosystem in production",
+    "welcome.saas.myagent.frameTitle": "Preview of my Leak & Muza ecosystem",
     "welcome.enterDashboard": "Enter the Dashboard",
     "welcome.specAria": "Modules available on the platform",
     "welcome.specKicker": "SUITE MODULES",
-    "welcome.specTitle": "02 AREAS · OVERTHINKER ECOSYSTEM",
+    "welcome.specTitle": "02 AREAS · LEAK & MUZA ECOSYSTEM",
     "welcome.spec1.text": "3D globe with 177 clickable countries, live news feeds, USGS seismic sensors, NASA EONET data and World Bank macroeconomic series in real time.",
-    "welcome.spec2.text": "Complete professional profile with code metrics, programming languages, spoken languages and an AI assistant dedicated to answering everything about my technical career. Overthinker is an ecosystem: you talk to me here, in Realtime World Analysis or in the full Overthinker (myagent). To talk to me, use Overthinker anywhere — and if you want to schedule a conversation, I register your request.",
+    "welcome.spec2.text": "Complete professional profile with code metrics, programming languages, spoken languages and Leak, my first agent and personal and social agent, dedicated to answering everything about my technical career. For specific and complex matters, Leak calls Muza, the second agent and a second Mikael who controls my whole automated ecosystem. Leak and Muza are Mikael's AI ecosystem: you talk to me here, in Realtime World Analysis and on the full site (myagent). To talk to me, use Leak anywhere — and if you want to schedule a conversation, I register your request.",
     "welcome.spec3.title": "Strategic Forecasts with AI",
     "welcome.spec3.text": "Groq AI engine generating executive syntheses, probabilities and risk triggers for the short and medium term based on live data.",
 

@@ -1,4 +1,4 @@
-// Métricas do painel admin — presença e perguntas ao Overthinker no Neon PostgreSQL.
+// Métricas do painel admin — presença e perguntas ao Leak no Neon PostgreSQL.
 import { AdminApi } from "./chat.js";
 
 export const ONLINE_WINDOW_MS = 90_000;

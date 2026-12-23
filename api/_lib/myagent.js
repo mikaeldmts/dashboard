@@ -3,8 +3,11 @@
 // criar anotação (POST /notes). Nunca apaga nem altera registros existentes.
 
 const DEFAULT_BASE_URL = "https://www.mikaeldmts.space/api/v1";
-const SOURCE = "datazeromi-portfolio";
+const SOURCE = "leak";
 const ALLOWED_PATHS = new Set(["/activities", "/notes"]);
+
+// Fuso do Mikael: todo horário sem offset é lido como Fortaleza (UTC-3).
+const FORTALEZA_OFFSET = "-03:00";
 
 function getMyagentBaseUrl() {
   const configured = String(process.env.MYAGENT_API_URL || "").trim();
@@ -26,13 +29,24 @@ function clampText(value, maxLength) {
     .slice(0, maxLength);
 }
 
-function normalizeIsoDate(value) {
-  if (!value) return null;
-  const raw = String(value).trim();
+/**
+ * Lê um ISO 8601 como horário de Fortaleza (UTC-3) quando não há offset.
+ * Valores com Z ou +hh:mm/-hh:mm mantêm o offset informado.
+ */
+export function parseLeakDate(value) {
+  const raw = String(value ?? "").trim();
   if (!raw) return null;
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toISOString();
+  let parsed = raw.replace(" ", "T");
+  const hasOffset = /(?:z|[+-]\d{2}:?\d{2})$/i.test(parsed);
+  if (!hasOffset) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(parsed)) parsed = `${parsed}T00:00:00${FORTALEZA_OFFSET}`;
+    else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(parsed)) {
+      parsed = `${parsed}${FORTALEZA_OFFSET}`;
+    }
+  }
+  const date = new Date(parsed);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
 }
 
 async function postToMyagent(path, payload, { timeoutMs = 8000 } = {}) {
@@ -104,7 +118,7 @@ export async function createMyagentActivity({
     priority: cleanPriority,
     source: clampText(source, 80) || SOURCE
   };
-  const isoDue = normalizeIsoDate(dueAt);
+  const isoDue = dueAt ? parseLeakDate(dueAt) : null;
   if (isoDue) payload.due_at = isoDue;
 
   const result = await postToMyagent("/activities", payload, { timeoutMs });
@@ -124,105 +138,155 @@ export async function createMyagentNote({ title, body, source = SOURCE, timeoutM
 }
 
 const ORIGIN_LABELS = {
-  world: "Realtime World Analysis (Overthinker)",
-  github: "GitHub Dashboard (Overthinker)",
+  world: "Leak — Realtime World Analysis (datazeromi)",
+  github: "Leak — GitHub Dashboard (datazeromi)",
   chat: "Chat de recados do site (canto da tela)"
 };
 
 export function describeOrigin(mode) {
-  return ORIGIN_LABELS[mode] || "Portfólio datazeromi";
+  return ORIGIN_LABELS[mode] || "Leak — portfólio datazeromi";
 }
 
-const GENERIC_VALUE_PATTERN = /^(visitante|não informado|nao informado|n\/a|na|null|undefined|-+|\.+)$/i;
-const EMPTY_SUMMARY_PATTERN = /^sem\s+(resumo|assunto|contato|nome|informa)/i;
+// Formata o prazo em pt-BR no horário de Fortaleza (America/Fortaleza, UTC-3),
+// como nas anotações e atividades do hub myagent.
+const FMT_FORTALEZA = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Fortaleza",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false
+});
 
-function isGenericValue(value) {
-  const clean = String(value ?? "").trim();
-  if (!clean) return true;
-  return GENERIC_VALUE_PATTERN.test(clean) || EMPTY_SUMMARY_PATTERN.test(clean);
+export function labelFortaleza(isoValue) {
+  if (!isoValue) return "não informado";
+  const date = new Date(isoValue);
+  if (Number.isNaN(date.getTime())) return "não informado";
+  return FMT_FORTALEZA.format(date).replace(",", "");
 }
 
-// Lista os dados obrigatórios que faltam (ou são genéricos) numa solicitação.
-// O registro só pode acontecer depois que o visitante informa nome, contato e resumo.
-export function getMissingContactFields({ name, contact, message }) {
-  const missing = [];
-  const cleanName = clampText(name, 80);
-  const cleanContact = clampText(contact, 160);
-  const cleanMessage = clampText(message, 700);
-  const contactAlnum = (cleanContact.match(/[a-z0-9]/gi) || []).length;
+const CONVERSATION_TYPES = ["agendamento", "entrevista", "mensagem", "outro"];
 
-  if (cleanName.length < 2 || isGenericValue(cleanName)) missing.push("nome");
-  if (cleanContact.length < 5 || contactAlnum < 4 || isGenericValue(cleanContact)) missing.push("contato");
-  if (cleanMessage.length < 5 || isGenericValue(cleanMessage)) missing.push("resumo");
-  return missing;
+function buildConversationNoteBody({
+  origin,
+  who,
+  contact,
+  tipo,
+  assunto,
+  whenIso,
+  resumo,
+  transcript
+}) {
+  const whenLabel = whenIso ? `${labelFortaleza(whenIso)} (horário de Fortaleza)` : "não informado";
+  return [
+    `Origem: ${origin}`,
+    `Nome: ${who}`,
+    `Contato: ${contact || "não informado"}`,
+    `Tipo: ${tipo}`,
+    `Assunto: ${assunto}`,
+    `Quando: ${whenLabel}`,
+    "",
+    "Resumo:",
+    resumo,
+    "",
+    "Conversa:",
+    transcript || "(sem histórico)",
+    "",
+    "Registrado automaticamente pelo Leak, o agente pessoal e social do Mikael (portfólio datazeromi)."
+  ]
+    .join("\n")
+    .slice(0, 8000);
 }
 
-// Registra uma solicitação de contato/agendamento feita pelo visitante no
-// ecossistema Overthinker do portfólio. Agendamentos viram atividade no hub;
-// contatos simples viram anotação. A origem do portfólio vai no registro.
-// Sem nome, contato e resumo reais, nada é registrado.
-export async function registerPortfolioContact({
+// Registra a conversa do visitante como o Leak faz no myagent: grava a
+// conversa nas anotações do hub (origem "leak") e, quando for agendamento ou
+// entrevista, marca também o horário pedido na agenda do Mikael. Sem resumo,
+// nada é registrado. Nome e contato são opcionais, como no myagent.
+export async function registerLeakConversation({
   mode = "github",
-  kind = "contato",
+  kind = "outro",
   name,
   contact,
   subject,
-  message,
-  preferredDate,
+  summary,
+  when,
+  priority,
+  transcript,
   timeoutMs
 }) {
-  const cleanName = clampText(name, 80);
-  const cleanContact = clampText(contact, 160);
-  const cleanSubject = clampText(subject, 160);
-  const cleanMessage = clampText(message, 700);
-  const missingFields = getMissingContactFields({
-    name: cleanName,
-    contact: cleanContact,
-    message: cleanMessage
-  });
-
-  if (missingFields.length > 0) {
+  const resumo = clampText(summary, 3000);
+  if (resumo.length < 5) {
     return {
       ok: false,
-      code: "missing_fields",
-      missingFields,
-      error: `Faltam dados do visitante: ${missingFields.join(", ")}. Pergunte ao visitante antes de registrar.`
+      code: "missing_summary",
+      error: "Informe o resumo da conversa."
     };
   }
 
-  const cleanSubjectResolved =
-    cleanSubject && !isGenericValue(cleanSubject) ? cleanSubject : "Contato pelo portfólio";
+  const cleanName = clampText(name, 120);
+  const cleanContact = clampText(contact, 200);
+  const cleanSubject = clampText(subject, 160) || "Contato de visitante";
+  const tipo = CONVERSATION_TYPES.includes(kind) ? kind : "outro";
+  const whenIso = when ? parseLeakDate(when) : null;
+  const who = cleanName || "Visitante";
   const origin = describeOrigin(mode);
-  const isScheduling = kind === "agendamento";
-  const isoDate = normalizeIsoDate(preferredDate);
 
-  const details = [
-    `Origem: ${origin}`,
-    `Nome: ${cleanName}`,
-    `Contato: ${cleanContact}`,
-    `Assunto: ${cleanSubjectResolved}`,
-    isoDate ? `Data preferida: ${isoDate}` : null,
-    `Resumo: ${cleanMessage}`,
-    "Registrado automaticamente pelo Overthinker do portfólio datazeromi."
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const noteTitle = clampText(`Conversa com ${who} — ${cleanSubject}`, 200);
+  const noteBody = buildConversationNoteBody({
+    origin,
+    who,
+    contact: cleanContact,
+    tipo,
+    assunto: cleanSubject,
+    whenIso,
+    resumo,
+    transcript
+  });
 
-  if (isScheduling) {
-    return createMyagentActivity({
-      title: `Agendamento — ${cleanName} (via portfólio)`,
-      description: details,
-      priority: isoDate ? "alta" : "media",
-      dueAt: isoDate,
+  const note = await createMyagentNote({ title: noteTitle, body: noteBody, timeoutMs });
+  if (!note.ok) return note;
+
+  let activity = null;
+  if (tipo === "agendamento" || tipo === "entrevista") {
+    const label = tipo === "entrevista" ? "Entrevista" : "Agendamento";
+    const activityTitle = clampText(`${label} com ${who} — ${cleanSubject}`, 200);
+    const cleanPriority = ["alta", "media", "baixa"].includes(priority)
+      ? priority
+      : tipo === "entrevista"
+        ? "alta"
+        : "media";
+    const whenLabel = whenIso ? `${labelFortaleza(whenIso)} (horário de Fortaleza)` : "não informado";
+    const description = clampText(
+      [
+        `Origem: ${origin}`,
+        "Pedido feito pelo Leak a um visitante.",
+        `Contato: ${cleanContact || "não informado"}`,
+        `Quando: ${whenLabel}`,
+        "",
+        resumo
+      ].join("\n"),
+      2000
+    );
+    const createdActivity = await createMyagentActivity({
+      title: activityTitle,
+      description,
+      priority: cleanPriority,
+      dueAt: whenIso,
       timeoutMs
     });
+    if (createdActivity.ok) {
+      activity = { id: createdActivity.id, title: activityTitle };
+    }
   }
 
-  return createMyagentNote({
-    title: `Contato via portfólio — ${cleanName}`,
-    body: details,
-    timeoutMs
-  });
+  return {
+    ok: true,
+    kind: "registro",
+    id: note.id,
+    title: noteTitle,
+    activity
+  };
 }
 
 // Registra no hub uma mensagem enviada pelo chat de recados do canto da tela.
@@ -235,7 +299,7 @@ export async function registerVisitorMessage({ name, message }) {
     `Origem: ${describeOrigin("chat")}`,
     `Nome: ${cleanName}`,
     `Mensagem: ${cleanMessage}`,
-    "Responder pelo próprio chat do site ou pelo Overthinker completo (myagent)."
+    "Responder pelo próprio chat do site ou pelo Leak (myagent)."
   ].join("\n");
 
   return createMyagentNote({

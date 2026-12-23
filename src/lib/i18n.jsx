@@ -4,7 +4,7 @@ import introMessages from "./i18n/messages/intro.js";
 import githubMessages from "./i18n/messages/github.js";
 import worldMessages from "./i18n/messages/world.js";
 import streamingMessages from "./i18n/messages/streaming.js";
-import overthinkerMessages from "./i18n/messages/overthinker.js";
+import leakMessages from "./i18n/messages/leak.js";
 
 // Idioma padrão do site (português) e suporte completo a inglês.
 export const DEFAULT_LANGUAGE = "pt";
@@ -21,7 +21,7 @@ const MESSAGE_SOURCES = [
   githubMessages,
   worldMessages,
   streamingMessages,
-  overthinkerMessages
+  leakMessages
 ];
 
 const MESSAGES = {};

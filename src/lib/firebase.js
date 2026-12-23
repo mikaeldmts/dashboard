@@ -248,8 +248,8 @@ export function startPresenceTracking() {
   return stop;
 }
 
-// Registra a pergunta feita ao Overthinker (alimenta o painel admin).
-export async function logOverthinkerQuestion({ mode = "github", question } = {}) {
+// Registra a pergunta feita ao Leak (alimenta o painel admin).
+export async function logLeakQuestion({ mode = "github", question } = {}) {
   const pergunta = String(question || "").trim().slice(0, 800);
   if (!pergunta) return { success: false, error: "Pergunta vazia." };
 

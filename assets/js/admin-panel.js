@@ -147,7 +147,7 @@ function renderQuestions(questions) {
   if (!questions.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.innerHTML = "<p>Nenhuma pergunta ao Overthinker ainda.</p>";
+    empty.innerHTML = "<p>Nenhuma pergunta ao Leak ainda.</p>";
     list.appendChild(empty);
     return;
   }

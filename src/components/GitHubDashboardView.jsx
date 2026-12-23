@@ -4,7 +4,7 @@ import { DonutChart } from "./DonutChart.jsx";
 import { Footer } from "./Footer.jsx";
 import { HeroCard } from "./HeroCard.jsx";
 import { LanguagesCard } from "./LanguagesCard.jsx";
-import { OverthinkerGitHubPanel } from "./OverthinkerChat.jsx";
+import { LeakPanel } from "./LeakChat.jsx";
 import { SkillsGrid } from "./SkillsGrid.jsx";
 import { TelemetryCard } from "./TelemetryCard.jsx";
 import { useI18n } from "../lib/i18n.jsx";
@@ -46,13 +46,13 @@ export function GitHubDashboardView({
       initial="hidden"
       animate="visible"
     >
-      {/* Chat-first page: Overthinker as the main surface (ChatGPT-style) */}
+      {/* Chat-first page: Leak + Muza as the main surface (ChatGPT-style) */}
       <motion.section
         className="github-chat-hero"
         variants={cardVariants}
         aria-label={t("dashboard.chatAria")}
       >
-        <OverthinkerGitHubPanel
+        <LeakPanel
           profile={profile}
           skills={skills}
           languages={languages}

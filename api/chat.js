@@ -134,6 +134,8 @@ async function handleQuestion(req, res) {
   const pergunta = cleanText(body?.pergunta, 800);
   if (!pergunta) return sendError(res, 400, "Pergunta vazia.");
 
+  // Tabela legada overthinker_questions: guarda as perguntas feitas ao Leak
+  // (o antigo Overthinker) para as métricas do painel admin.
   await dbQuery(
     `INSERT INTO overthinker_questions (id, pergunta, modo, sessao) VALUES ($1, $2, $3, $4)`,
     [
