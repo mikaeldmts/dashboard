@@ -20,6 +20,7 @@ import { FALLBACK_PROFILE } from "../lib/constants.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { StageBackdrop } from "./StageBackdrop.jsx";
+import { AgentBilling, AgentCallDemo, AgentMarquee } from "./AgentShowcase.jsx";
 import { MascotFigure, MascotPorter } from "./MascotCameo.jsx";
 
 // Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
@@ -446,6 +447,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 </a>
               </div>
 
+              <AgentBilling />
+
               <nav className="intro-toc welcome-toc" aria-label={t("intro.tocLabel")}>
                 <a
                   href="#intro-o-que-e"
@@ -547,6 +550,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           </div>
         </section>
 
+        <AgentMarquee />
+
         <section
           id="intro-o-que-e"
           className="intro-section welcome-section"
@@ -597,7 +602,10 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   <MascotFigure agent="leak" size={46} />
                 </span>
                 <div>
-                  <h3>Leak</h3>
+                  <div className="welcome-agent-title-row">
+                    <h3>Leak</h3>
+                    <span className="welcome-agent-tag is-leak">{t("mascot.leakTag")}</span>
+                  </div>
                   <span className="welcome-agent-role">{t("welcome.agentsLeakRole")}</span>
                 </div>
               </div>
@@ -621,7 +629,10 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   <MascotFigure agent="muza" size={46} />
                 </span>
                 <div>
-                  <h3>Muza</h3>
+                  <div className="welcome-agent-title-row">
+                    <h3>Muza</h3>
+                    <span className="welcome-agent-tag is-muza">{t("mascot.muzaTag")}</span>
+                  </div>
                   <span className="welcome-agent-role">{t("welcome.agentsMuzaRole")}</span>
                 </div>
               </div>
@@ -633,6 +644,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               </ul>
             </motion.article>
           </div>
+
+          <AgentCallDemo />
 
           <p className="welcome-agents-flow">{t("welcome.agentsFlow")}</p>
 
@@ -918,6 +931,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           </div>
         </section>
       </div>
+
+      <AgentMarquee reverse />
 
       <nav className="welcome-dock" aria-label={t("welcome.dockAria")}>
         {DOCK_SECTIONS.map(({ id, key }) => (

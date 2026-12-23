@@ -9,6 +9,7 @@ import {
   MascotOverlay,
   MascotPorter
 } from "../src/components/MascotCameo.jsx";
+import { AgentBilling, AgentCallDemo, AgentMarquee } from "../src/components/AgentShowcase.jsx";
 
 function withProviders(ui) {
   return (
@@ -96,6 +97,69 @@ describe("Mascot cameos", () => {
     for (const key of [...LEAK_LINE_KEYS, ...MUZA_LINE_KEYS]) {
       expect(translate("pt", key)).not.toBe(key);
       expect(translate("en", key)).not.toBe(key);
+    }
+  });
+});
+
+describe("Agent showcase", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("a cartela mostra o lockup e responde ao clique em cada personagem", () => {
+    const { container } = render(withProviders(<AgentBilling />));
+    expect(screen.getByText("Leak")).toBeInTheDocument();
+    expect(screen.getByText("Muza")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cutucar Leak" }));
+    expect(container.querySelector(".agent-billing")).toHaveClass("is-poked-leak");
+    expect(container.querySelector(".agent-billing-line").textContent).toContain("Leak:");
+
+    fireEvent.click(screen.getByRole("button", { name: "Cutucar Muza" }));
+    expect(container.querySelector(".agent-billing")).toHaveClass("is-poked-muza");
+    expect(container.querySelector(".agent-billing-line").textContent).toContain("Muza:");
+
+    act(() => {
+      vi.advanceTimersByTime(2700);
+    });
+    expect(container.querySelector(".agent-billing")).not.toHaveClass("is-poked");
+  });
+
+  it("a mesa de roteiro só mostra a Muza depois do @muza", () => {
+    const { container } = render(withProviders(<AgentCallDemo />));
+    expect(container.querySelector(".agent-call-msg.is-muza")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Chamar @muza/ }));
+    expect(container.querySelector(".agent-call-msg.is-leak")).toBeTruthy();
+    expect(container.querySelector(".agent-call-msg.is-muza")).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(container.querySelector(".agent-call-msg.is-muza")).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole("button", { name: /Chamar de novo/ })).toBeEnabled();
+  });
+
+  it("a marquesina é decorativa e repete o elenco", () => {
+    const { container } = render(withProviders(<AgentMarquee />));
+    expect(container.querySelector(".agent-marquee")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelectorAll(".agent-marquee-group")).toHaveLength(2);
+    expect(container.textContent).toContain("LEAK & MUZA");
+  });
+
+  it("tem textos da cartela em português e inglês", () => {
+    for (const key of ["welcome.billingLine", "welcome.callBtn", "welcome.callMuzaReply", "welcome.marqueeNow"]) {
+      expect(translate("pt", key)).not.toBe(key);
+      expect(translate("en", key)).not.toBe(key);
+      expect(translate("pt", key)).not.toBe(translate("en", key));
     }
   });
 });

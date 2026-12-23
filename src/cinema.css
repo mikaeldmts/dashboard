@@ -613,3 +613,631 @@
     transform: none;
   }
 }
+
+/* ================================================================
+   Cartela de estreia, marquesina e mesa de roteiro @muza
+   Monocromo em tudo; os acentos só aparecem nos dois personagens.
+   ================================================================ */
+
+/* ---------- Cartela de estreia (hero) ---------- */
+.agent-billing {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "lockup cast"
+    "line line";
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 18px;
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-cameo);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
+    rgba(8, 8, 9, 0.58);
+  overflow: hidden;
+}
+
+.agent-billing::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--leak) 18%,
+    rgba(255, 255, 255, 0.35) 50%,
+    var(--muza) 82%,
+    transparent 100%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.agent-billing-lockup {
+  grid-area: lockup;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.agent-billing-eyebrow {
+  flex-basis: 100%;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.agent-billing-names {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.22em;
+  font-family: var(--sans);
+  font-size: clamp(1.45rem, 2.9vw, 2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.agent-billing-name.is-leak {
+  color: var(--leak);
+}
+
+.agent-billing-name.is-muza {
+  color: var(--muza);
+}
+
+.agent-billing-amp {
+  font-weight: 500;
+  font-size: 0.72em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.agent-billing-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.agent-billing-site-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.agent-billing-cast {
+  grid-area: cast;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agent-billing-agent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 68px;
+  min-height: 44px;
+  padding: 2px 6px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-cameo);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.agent-billing-agent:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.agent-billing-agent:focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 2px;
+}
+
+.agent-billing-agent:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.agent-billing-agent .mascot-figure {
+  display: block;
+}
+
+.agent-billing-tag {
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.agent-billing-agent.is-leak .agent-billing-tag {
+  color: var(--leak);
+}
+
+.agent-billing-agent.is-muza .agent-billing-tag {
+  color: var(--muza);
+}
+
+.agent-billing.is-poked-leak .agent-billing-agent.is-leak .mascot-figure,
+.agent-billing.is-poked-muza .agent-billing-agent.is-muza .mascot-figure {
+  animation: agent-billing-poke 420ms var(--ease-out) 1;
+}
+
+@keyframes agent-billing-poke {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  40% {
+    transform: translateY(-9px) rotate(-5deg);
+  }
+  72% {
+    transform: translateY(-1px) rotate(3deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+.agent-billing-line {
+  grid-area: line;
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+  transition: color 200ms ease;
+}
+
+.agent-billing.is-poked .agent-billing-line {
+  color: var(--text-secondary);
+}
+
+/* ---------- Marquesina de pôster entre seções ---------- */
+.agent-marquee {
+  position: relative;
+  overflow: hidden;
+  margin: 22px 0 6px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 40%, rgba(255, 255, 255, 0.02)),
+    rgba(8, 8, 9, 0.5);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.agent-marquee::before,
+.agent-marquee::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.26) 0 7px,
+    transparent 7px 18px
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.agent-marquee::before {
+  top: 2px;
+}
+
+.agent-marquee::after {
+  bottom: 2px;
+}
+
+.agent-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: agent-marquee-scroll 44s linear infinite;
+  will-change: transform;
+}
+
+.agent-marquee.is-reverse .agent-marquee-track {
+  animation-direction: reverse;
+}
+
+.agent-marquee:hover .agent-marquee-track {
+  animation-play-state: paused;
+}
+
+.agent-marquee-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.agent-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.agent-marquee-item.tone-brand {
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.agent-marquee-item.tone-leak {
+  color: var(--leak);
+}
+
+.agent-marquee-item.tone-muza {
+  color: var(--muza);
+}
+
+.agent-marquee-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: rgba(255, 255, 255, 0.38);
+  transform: rotate(45deg);
+}
+
+.agent-marquee-item.tone-leak .agent-marquee-dot {
+  background: var(--leak);
+}
+
+.agent-marquee-item.tone-muza .agent-marquee-dot {
+  background: var(--muza);
+}
+
+@keyframes agent-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- Etiquetas de papel nas fichas dos agentes ---------- */
+.welcome-agent-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.welcome-agent-tag {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.welcome-agent-tag.is-leak {
+  color: var(--leak);
+}
+
+.welcome-agent-tag.is-muza {
+  color: var(--muza);
+}
+
+.welcome-agent-card--leak .welcome-agent-head h3 {
+  color: var(--leak);
+}
+
+.welcome-agent-card--muza .welcome-agent-head h3 {
+  color: var(--muza);
+}
+
+/* ---------- Mesa de roteiro: chamada @muza ---------- */
+.agent-call {
+  position: relative;
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius-cameo);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)),
+    rgba(8, 8, 9, 0.5);
+  overflow: hidden;
+}
+
+.agent-call-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.agent-call-title {
+  color: var(--text-secondary);
+}
+
+.agent-call-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.agent-call-state-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  transition: background-color 160ms ease;
+}
+
+.agent-call-state.is-live {
+  color: var(--text-secondary);
+}
+
+.agent-call-state.is-live .agent-call-state-dot {
+  background: var(--leak);
+  animation: agent-call-pulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes agent-call-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.agent-call-screen {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.agent-call-log {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 76px;
+}
+
+.agent-call-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.agent-call-prompt {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.agent-call-cmd {
+  padding-bottom: 1px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
+  color: var(--text-secondary);
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.agent-call-cmd.is-sent {
+  color: var(--muza);
+  border-bottom-color: transparent;
+}
+
+.agent-call-msg {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  animation: agent-call-in 240ms var(--ease-out) both;
+}
+
+.agent-call-avatar {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.agent-call-avatar.is-leak {
+  border-color: var(--leak);
+}
+
+.agent-call-avatar.is-muza {
+  border-color: var(--muza);
+}
+
+.agent-call-avatar .mascot-figure {
+  display: block;
+}
+
+.agent-call-who {
+  grid-column: 2;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agent-call-msg.is-leak .agent-call-who {
+  color: var(--leak);
+}
+
+.agent-call-msg.is-muza .agent-call-who {
+  color: var(--muza);
+}
+
+.agent-call-msg > span:last-child {
+  grid-column: 2;
+}
+
+@keyframes agent-call-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.agent-call-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.agent-call-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-cameo);
+  background: var(--text);
+  color: #0c0c0d;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 160ms ease,
+    background-color 160ms ease;
+}
+
+.agent-call-btn:hover:not(:disabled) {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.agent-call-btn:focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 2px;
+}
+
+.agent-call-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.agent-call-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.agent-call-hint {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 640px) {
+  .agent-billing {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "lockup"
+      "cast"
+      "line";
+    gap: 10px;
+  }
+
+  .agent-billing-cast {
+    justify-content: flex-start;
+  }
+
+  .agent-billing-lockup {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .agent-call-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-marquee-track {
+    animation: none;
+    transform: none;
+  }
+
+  .agent-marquee:hover .agent-marquee-track {
+    animation-play-state: running;
+  }
+
+  .agent-billing-agent,
+  .agent-billing.is-poked-leak .agent-billing-agent.is-leak .mascot-figure,
+  .agent-billing.is-poked-muza .agent-billing-agent.is-muza .mascot-figure,
+  .agent-call-msg,
+  .agent-call-state.is-live .agent-call-state-dot,
+  .agent-call-btn {
+    animation: none;
+    transition: none;
+  }
+
+  .agent-billing-agent:hover,
+  .agent-billing-agent:active,
+  .agent-call-btn:hover:not(:disabled),
+  .agent-call-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
