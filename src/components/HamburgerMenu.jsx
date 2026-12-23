@@ -33,10 +33,10 @@ export function HamburgerMenu({ activeView, onSelectView }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
 
-  function handlePick(viewId) {
+  function handlePick(viewId, anchor) {
     setIsOpen(false);
     if (typeof onSelectView === "function") {
-      onSelectView(viewId);
+      onSelectView(viewId, anchor);
     }
   }
 
@@ -248,7 +248,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                       id="nav-option-intro"
                       type="button"
                       className="nav-drawer-welcome-btn"
-                      onClick={() => handlePick("intro")}
+                      onClick={() => handlePick("welcome", "intro-o-que-e")}
                     >
                       <Sparkles size={15} aria-hidden="true" />
                       <span>{t("nav.reviewIntro")}</span>

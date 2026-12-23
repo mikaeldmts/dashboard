@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Compass, Cpu, Folder, Play, PlaySquare, Radio, ShieldAlert, Terminal } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Cpu,
+  Folder,
+  Globe2,
+  MessageSquare,
+  Play,
+  PlaySquare,
+  Radio,
+  ShieldAlert,
+  Sparkles,
+  Terminal
+} from "lucide-react";
 import { fetchFeaturedVideo } from "../lib/streamingClient.js";
 import { FALLBACK_PROFILE } from "../lib/constants.js";
 import { useI18n } from "../lib/i18n.jsx";
@@ -37,6 +51,34 @@ const GREETINGS = [
   { lang: "HE", word: "ברוכים הבאים למצפה העולמי", note: "ניתוח עולמי בזמן אמת" }
 ];
 
+const ABOUT_CARDS = [
+  { id: "about1", Icon: Cpu },
+  { id: "about2", Icon: Globe2 },
+  { id: "about3", Icon: Sparkles }
+];
+
+const GUIDE_STEPS = [
+  { id: "01", key: "step1", Icon: Compass, tipCount: 2 },
+  { id: "02", key: "step2", Icon: Terminal, tipCount: 2 },
+  { id: "03", key: "step3", Icon: Globe2, tipCount: 3 },
+  { id: "04", key: "step4", Icon: PlaySquare, tipCount: 2 },
+  { id: "05", key: "step5", Icon: Folder, tipCount: 2 },
+  { id: "06", key: "step6", Icon: MessageSquare, tipCount: 1 },
+  { id: "07", key: "step7", Icon: Sparkles, tipCount: 1 }
+];
+
+const QUICK_TIP_KEYS = ["intro.tip1", "intro.tip2", "intro.tip3", "intro.tip4"];
+
+const TOOLS = ["React", "Node.js", "Python", "Groq AI", "Firebase", "Vercel", "d3-geo", "REST APIs"];
+
+const DOCK_SECTIONS = [
+  { id: "welcome-top", key: "welcome.dockHome" },
+  { id: "intro-o-que-e", key: "welcome.dockAbout" },
+  { id: "welcome-suite", key: "welcome.dockSuite" },
+  { id: "intro-como-usar", key: "welcome.dockGuide" },
+  { id: "intro-dicas", key: "welcome.dockTips" }
+];
+
 function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
@@ -50,6 +92,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
   const [now, setNow] = useState(() => new Date());
   const [featured, setFeatured] = useState(null);
   const [isPlayingFeatured, setIsPlayingFeatured] = useState(false);
+  const [activeSection, setActiveSection] = useState("welcome-top");
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   // Prévia do último vídeo publicado no My Streaming.
   useEffect(() => {
@@ -70,6 +114,41 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
     return () => {
       window.clearInterval(clockTimer);
       window.clearInterval(greetTimer);
+    };
+  }, []);
+
+  // Seção ativa para o menu flutuante da jornada.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: 0 }
+    );
+    DOCK_SECTIONS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Barra de progresso da leitura no trilho superior.
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+      if (max > 0 && window.scrollY >= max - 120) setActiveSection("intro-dicas");
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
@@ -234,100 +313,313 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
 
   const activeGreeting = GREETINGS[greetingIndex];
 
+  function goToSection(id) {
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <section className="welcome-stage" aria-label={t("welcome.ariaLabel")}>
-      <canvas ref={canvasRef} className="welcome-horizon-canvas" aria-hidden="true" />
-
-      <div className="welcome-shell">
+      <div className="welcome-shell welcome-shell--journey">
         <header className="welcome-rail">
           <div className="welcome-rail-brand">
             <span className="welcome-rail-code">{t("welcome.railCode")}</span>
-            <span className="welcome-rail-sep" aria-hidden="true">/</span>
-            <span className="welcome-rail-sub">{t("welcome.railSub")}</span>
+            <span className="welcome-rail-sep" aria-hidden="true">
+              /
+            </span>
+            <span className="welcome-rail-sub">{t("intro.railSub")}</span>
           </div>
           <div className="welcome-rail-end">
+            <div className="welcome-rail-step">
+              <Sparkles size={12} aria-hidden="true" />
+              <span>{t("intro.railStep")}</span>
+            </div>
             <LanguageSwitcher />
             <div className="welcome-rail-clock" aria-live="off">
               <Radio size={13} aria-hidden="true" />
               <span>{formatUtcClock(now)}</span>
             </div>
           </div>
+          <span
+            className="welcome-rail-progress"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+            aria-hidden="true"
+          />
         </header>
 
-        <div className="welcome-profile">
-          <a
-            id="welcome-github-profile"
-            className="welcome-profile-identity"
-            href={ghProfile.html_url || "https://github.com/mikaeldmts"}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t("welcome.profileAria", { login: ghProfile.login })}
-          >
-            <img
-              className="welcome-profile-avatar"
-              src={ghProfile.avatar_url}
-              alt={t("welcome.avatarAlt", { login: ghProfile.login })}
-              loading="lazy"
-              width="56"
-              height="56"
-            />
-            <span className="welcome-profile-user">{ghProfile.login}</span>
-          </a>
-          <a
-            id="welcome-saas-link"
-            className="welcome-profile-saas"
-            href={SAAS_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t("welcome.visitSaas")}
-            <ArrowUpRight size={12} aria-hidden="true" />
-          </a>
-        </div>
+        <section id="welcome-top" className="welcome-hero" aria-label={t("welcome.ariaLabel")}>
+          <canvas ref={canvasRef} className="welcome-horizon-canvas" aria-hidden="true" />
 
-        <div className="welcome-main">
-          <motion.div
-            className="welcome-copy"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="welcome-polyglot-bar" role="tablist" aria-label={t("welcome.greetingsAria")}>
-              {GREETINGS.map((item, idx) => (
-                <button
-                  key={item.lang}
+          <div className="welcome-profile">
+            <a
+              id="welcome-github-profile"
+              className="welcome-profile-identity"
+              href={ghProfile.html_url || "https://github.com/mikaeldmts"}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("welcome.profileAria", { login: ghProfile.login })}
+            >
+              <img
+                className="welcome-profile-avatar"
+                src={ghProfile.avatar_url}
+                alt={t("welcome.avatarAlt", { login: ghProfile.login })}
+                loading="lazy"
+                width="56"
+                height="56"
+              />
+              <span className="welcome-profile-user">{ghProfile.login}</span>
+            </a>
+            <a
+              id="welcome-saas-link"
+              className="welcome-profile-saas"
+              href={SAAS_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("welcome.visitSaas")}
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="welcome-main">
+            <motion.div
+              className="welcome-copy"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="welcome-polyglot-bar" role="tablist" aria-label={t("welcome.greetingsAria")}>
+                {GREETINGS.map((item, idx) => (
+                  <button
+                    key={item.lang}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === greetingIndex}
+                    className={`welcome-lang-tab ${idx === greetingIndex ? "active" : ""}`}
+                    onClick={() => setGreetingIndex(idx)}
+                  >
+                    {item.lang}
+                  </button>
+                ))}
+              </div>
+
+              <div className="welcome-salutation-slot">
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={activeGreeting.lang}
+                    className="welcome-salutation"
+                    dir={activeGreeting.lang === "HE" ? "rtl" : "ltr"}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.24 }}
+                  >
+                    <span>{activeGreeting.word}</span>
+                    <small>{activeGreeting.note}</small>
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+
+              <span className="welcome-kicker">{t("intro.kicker")}</span>
+
+              <h1 className="welcome-headline">{t("welcome.headline")}</h1>
+
+              <span className="welcome-user-handle">datazeromi</span>
+
+              <div className="welcome-identity">
+                <img
+                  className="welcome-identity-avatar"
+                  src={ghProfile.avatar_url}
+                  alt={t("intro.avatarAlt", { login: ghProfile.login })}
+                  loading="lazy"
+                  width="40"
+                  height="40"
+                />
+                <span className="welcome-identity-name">Mikael F. de Matos · @{ghProfile.login}</span>
+              </div>
+
+              <h2 className="welcome-subhead">{t("intro.title")}</h2>
+              <p className="welcome-lead">
+                {t("intro.lead1a")}
+                <strong>Mikael F. de Matos</strong>
+                {t("intro.lead1b")}
+                <strong>datazeromi</strong>
+                {t("intro.lead1c")}
+              </p>
+              <p className="welcome-lead welcome-lead-secondary">{t("intro.lead2")}</p>
+
+              <div className="welcome-cta-row">
+                <motion.button
+                  id="enter-dashboard-btn"
                   type="button"
-                  role="tab"
-                  aria-selected={idx === greetingIndex}
-                  className={`welcome-lang-tab ${idx === greetingIndex ? "active" : ""}`}
-                  onClick={() => setGreetingIndex(idx)}
+                  className="welcome-primary-btn"
+                  onClick={onEnterGithub}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  {item.lang}
+                  <Terminal size={18} aria-hidden="true" />
+                  <span>{t("welcome.enterDashboard")}</span>
+                  <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
+                </motion.button>
+
+                <button
+                  id="enter-projects-btn"
+                  type="button"
+                  className="welcome-secondary-btn"
+                  onClick={onEnterProjects}
+                >
+                  <Folder size={14} aria-hidden="true" />
+                  <span>My Projects</span>
                 </button>
-              ))}
-            </div>
 
-            <div className="welcome-salutation-slot">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={activeGreeting.lang}
-                  className="welcome-salutation"
-                  dir={activeGreeting.lang === "HE" ? "rtl" : "ltr"}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24 }}
+                <button
+                  id="enter-streaming-btn"
+                  type="button"
+                  className="welcome-secondary-btn"
+                  onClick={onEnterStreaming}
                 >
-                  <span>{activeGreeting.word}</span>
-                  <small>{activeGreeting.note}</small>
-                </motion.p>
-              </AnimatePresence>
-            </div>
+                  <PlaySquare size={14} aria-hidden="true" />
+                  <span>My Streaming</span>
+                </button>
+              </div>
 
-            <h1 className="welcome-headline">{t("welcome.headline")}</h1>
+              <div className="welcome-hero-actions">
+                <a
+                  className="intro-toc-link"
+                  href="#intro-o-que-e"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goToSection("intro-o-que-e");
+                  }}
+                >
+                  <span>{t("intro.tocCta")}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              </div>
 
-            <span className="welcome-user-handle">datazeromi</span>
+              <nav className="intro-toc welcome-toc" aria-label={t("intro.tocLabel")}>
+                <a
+                  href="#intro-o-que-e"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goToSection("intro-o-que-e");
+                  }}
+                >
+                  {t("intro.tocWhat")}
+                </a>
+                <a
+                  href="#welcome-suite"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goToSection("welcome-suite");
+                  }}
+                >
+                  {t("welcome.tocSuite")}
+                </a>
+                <a
+                  href="#intro-como-usar"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goToSection("intro-como-usar");
+                  }}
+                >
+                  {t("intro.tocHow")}
+                </a>
+                <a
+                  href="#intro-dicas"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goToSection("intro-dicas");
+                  }}
+                >
+                  {t("intro.tocTips")}
+                </a>
+              </nav>
+            </motion.div>
 
+            <motion.aside
+              className="welcome-spec-panel"
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              aria-label={t("welcome.specAria")}
+            >
+              <div className="welcome-spec-header">
+                <span>{t("welcome.specKicker")}</span>
+                <strong>{t("welcome.specTitle")}</strong>
+              </div>
+
+              <div className="welcome-spec-list">
+                <div className="welcome-spec-item">
+                  <div className="welcome-spec-icon">
+                    <Compass size={17} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2>Realtime World Analysis</h2>
+                    <p>{t("welcome.spec1.text")}</p>
+                  </div>
+                </div>
+
+                <div className="welcome-spec-item">
+                  <div className="welcome-spec-icon">
+                    <Cpu size={17} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2>GitHub Dashboard + Overthinker</h2>
+                    <p>{t("welcome.spec2.text")}</p>
+                  </div>
+                </div>
+
+                <div className="welcome-spec-item">
+                  <div className="welcome-spec-icon">
+                    <ShieldAlert size={17} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2>{t("welcome.spec3.title")}</h2>
+                    <p>{t("welcome.spec3.text")}</p>
+                  </div>
+                </div>
+              </div>
+            </motion.aside>
+          </div>
+        </section>
+
+        <section
+          id="intro-o-que-e"
+          className="intro-section welcome-section"
+          aria-labelledby="intro-o-que-e-title"
+        >
+          <div className="intro-section-head">
+            <span className="intro-kicker">{t("intro.sec1Kicker")}</span>
+            <h2 id="intro-o-que-e-title">{t("intro.sec1Title")}</h2>
+            <p>{t("intro.sec1Lead")}</p>
+          </div>
+
+          <div className="intro-about-grid">
+            {ABOUT_CARDS.map(({ id, Icon }) => (
+              <article key={id} className="intro-about-card">
+                <span className="intro-about-icon">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <h3>{t(`intro.${id}.title`)}</h3>
+                <p>{t(`intro.${id}.text`)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section
+          id="welcome-suite"
+          className="intro-section welcome-section welcome-suite"
+          aria-labelledby="welcome-suite-title"
+        >
+          <div className="intro-section-head">
+            <span className="intro-kicker">{t("welcome.deckKicker")}</span>
+            <h2 id="welcome-suite-title">{t("welcome.deckTitle")}</h2>
+            <p>{t("welcome.deckLead")}</p>
+          </div>
+
+          <div className="welcome-deck">
             {featured && (
               <div className="welcome-featured">
                 <div className="welcome-featured-head">
@@ -422,100 +714,117 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 </div>
               ))}
             </div>
+          </div>
 
+          <div className="welcome-tools-block">
+            <span className="intro-kicker">{t("welcome.toolsLabel")}</span>
             <div className="welcome-tools-stack">
-              <span>React</span>
-              <span>Node.js</span>
-              <span>Python</span>
-              <span>Groq AI</span>
-              <span>Firebase</span>
-              <span>Vercel</span>
-              <span>d3-geo</span>
-              <span>REST APIs</span>
+              {TOOLS.map((tool) => (
+                <span key={tool}>{tool}</span>
+              ))}
             </div>
+          </div>
+        </section>
 
-            <div className="welcome-cta-row">
-              <motion.button
-                id="enter-dashboard-btn"
-                type="button"
-                className="welcome-primary-btn"
-                onClick={onEnterGithub}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
+        <section
+          id="intro-como-usar"
+          className="intro-section welcome-section"
+          aria-labelledby="intro-como-usar-title"
+        >
+          <div className="intro-section-head">
+            <span className="intro-kicker">{t("intro.sec2Kicker")}</span>
+            <h2 id="intro-como-usar-title">{t("intro.sec2Title")}</h2>
+            <p>{t("intro.sec2Lead")}</p>
+          </div>
+
+          <ol className="intro-steps">
+            {GUIDE_STEPS.map(({ id, key, Icon, tipCount }) => (
+              <motion.li
+                key={id}
+                className="intro-step"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <Terminal size={18} aria-hidden="true" />
-                <span>{t("welcome.enterDashboard")}</span>
-                <ArrowRight size={17} className="welcome-btn-arrow" aria-hidden="true" />
-              </motion.button>
-
-              <button
-                id="enter-projects-btn"
-                type="button"
-                className="welcome-secondary-btn"
-                onClick={onEnterProjects}
-              >
-                <Folder size={14} aria-hidden="true" />
-                <span>My Projects</span>
-              </button>
-
-              <button
-                id="enter-streaming-btn"
-                type="button"
-                className="welcome-secondary-btn"
-                onClick={onEnterStreaming}
-              >
-                <PlaySquare size={14} aria-hidden="true" />
-                <span>My Streaming</span>
-              </button>
-            </div>
-          </motion.div>
-
-          <motion.aside
-            className="welcome-spec-panel"
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            aria-label={t("welcome.specAria")}
-          >
-            <div className="welcome-spec-header">
-              <span>{t("welcome.specKicker")}</span>
-              <strong>{t("welcome.specTitle")}</strong>
-            </div>
-
-            <div className="welcome-spec-list">
-              <div className="welcome-spec-item">
-                <div className="welcome-spec-icon">
-                  <Compass size={17} aria-hidden="true" />
+                <div className="intro-step-side">
+                  <span className="intro-step-num">{id}</span>
+                  <span className="intro-step-icon">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
                 </div>
-                <div>
-                  <h2>Realtime World Analysis</h2>
-                  <p>{t("welcome.spec1.text")}</p>
+                <div className="intro-step-body">
+                  <h3>{t(`intro.${key}.title`)}</h3>
+                  <p>{t(`intro.${key}.body`)}</p>
+                  {tipCount > 0 && (
+                    <ul className="intro-step-tips">
+                      {Array.from({ length: tipCount }).map((_, tipIndex) => (
+                        <li key={tipIndex}>{t(`intro.${key}.tip${tipIndex + 1}`)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              </div>
+              </motion.li>
+            ))}
+          </ol>
+        </section>
 
-              <div className="welcome-spec-item">
-                <div className="welcome-spec-icon">
-                  <Cpu size={17} aria-hidden="true" />
-                </div>
-                <div>
-                  <h2>GitHub Dashboard + Overthinker</h2>
-                  <p>{t("welcome.spec2.text")}</p>
-                </div>
-              </div>
+        <section
+          id="intro-dicas"
+          className="intro-section welcome-section"
+          aria-labelledby="intro-dicas-title"
+        >
+          <div className="intro-section-head">
+            <span className="intro-kicker">{t("intro.sec3Kicker")}</span>
+            <h2 id="intro-dicas-title">{t("intro.sec3Title")}</h2>
+          </div>
+          <ul className="intro-tips-list">
+            {QUICK_TIP_KEYS.map((tipKey) => (
+              <li key={tipKey}>{t(tipKey)}</li>
+            ))}
+          </ul>
+        </section>
 
-              <div className="welcome-spec-item">
-                <div className="welcome-spec-icon">
-                  <ShieldAlert size={17} aria-hidden="true" />
-                </div>
-                <div>
-                  <h2>{t("welcome.spec3.title")}</h2>
-                  <p>{t("welcome.spec3.text")}</p>
-                </div>
-              </div>
-            </div>
-          </motion.aside>
-        </div>
+        <section
+          className="intro-cta-panel welcome-section welcome-final-cta"
+          aria-label={t("intro.ctaAria")}
+        >
+          <div className="intro-cta-copy">
+            <span className="intro-kicker">{t("intro.ctaKicker")}</span>
+            <h2>{t("intro.ctaTitle")}</h2>
+            <p>{t("intro.ctaBody")}</p>
+          </div>
+          <div className="welcome-final-actions">
+            <button type="button" className="intro-cta-btn" onClick={onEnterGithub}>
+              <Sparkles size={17} aria-hidden="true" />
+              <span>{t("intro.ctaBtn")}</span>
+              <ArrowRight size={16} className="intro-cta-arrow" aria-hidden="true" />
+            </button>
+            <button type="button" className="welcome-secondary-btn" onClick={onEnterProjects}>
+              <Folder size={14} aria-hidden="true" />
+              <span>My Projects</span>
+            </button>
+            <button type="button" className="welcome-secondary-btn" onClick={onEnterStreaming}>
+              <PlaySquare size={14} aria-hidden="true" />
+              <span>My Streaming</span>
+            </button>
+          </div>
+        </section>
       </div>
+
+      <nav className="welcome-dock" aria-label={t("welcome.dockAria")}>
+        {DOCK_SECTIONS.map(({ id, key }) => (
+          <button
+            key={id}
+            type="button"
+            className={`welcome-dock-btn ${activeSection === id ? "active" : ""}`}
+            onClick={() => goToSection(id)}
+            aria-current={activeSection === id ? "true" : undefined}
+          >
+            {t(key)}
+          </button>
+        ))}
+      </nav>
     </section>
   );
 }

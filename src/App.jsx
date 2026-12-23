@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
-import { IntroPage } from "./components/IntroPage.jsx";
 import { OverthinkerChat } from "./components/OverthinkerChat.jsx";
 import { ProjectsView } from "./components/ProjectsView.jsx";
 import { StreamingView } from "./components/StreamingView.jsx";
@@ -15,15 +14,19 @@ import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 import { useI18n } from "./lib/i18n.jsx";
 
-const KNOWN_VIEWS = ["intro", "welcome", "world", "github", "projects", "streaming"];
+const KNOWN_VIEWS = ["welcome", "world", "github", "projects", "streaming"];
+
+function normalizeView(view) {
+  // As antigas rotas "intro" e "welcome" agora apontam para a página única de boas-vindas.
+  if (view === "intro") return "welcome";
+  return KNOWN_VIEWS.includes(view) ? view : "welcome";
+}
 
 function resolveInitialView() {
-  if (typeof window === "undefined") return "intro";
+  if (typeof window === "undefined") return "welcome";
   const params = new URLSearchParams(window.location.search);
   if (params.get("post")) return "streaming";
-  const view = params.get("view");
-  // A página de introdução vem antes das boas-vindas; as boas-vindas abrem os ambientes da suíte.
-  return KNOWN_VIEWS.includes(view) ? view : "intro";
+  return normalizeView(params.get("view"));
 }
 
 function syncLocation(view) {
@@ -142,12 +145,19 @@ export function App() {
     };
   }, [activeIntel, globalData, selectedCountry, activeView, lang]);
 
-  function handleNavigate(nextView) {
-    setActiveView(nextView);
-    syncLocation(nextView);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+  function handleNavigate(nextView, anchor) {
+    const resolvedView = normalizeView(nextView);
+    setActiveView(resolvedView);
+    syncLocation(resolvedView);
+    if (typeof window === "undefined") return;
+    if (anchor) {
+      window.setTimeout(() => {
+        const target = document.getElementById(anchor);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 90);
+      return;
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -155,17 +165,7 @@ export function App() {
       <Background />
 
       <AnimatePresence mode="wait">
-        {activeView === "intro" ? (
-          <motion.div
-            key="intro-page"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <IntroPage profile={profile} onContinue={() => handleNavigate("welcome")} />
-          </motion.div>
-        ) : activeView === "welcome" ? (
+        {activeView === "welcome" ? (
           <motion.div
             key="welcome-portal"
             initial={{ opacity: 0 }}
