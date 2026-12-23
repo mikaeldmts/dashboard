@@ -10,6 +10,7 @@ import {
   MascotPorter
 } from "../src/components/MascotCameo.jsx";
 import { AgentBilling, AgentCallDemo, AgentMarquee } from "../src/components/AgentShowcase.jsx";
+import { WelcomePortal } from "../src/components/WelcomePortal.jsx";
 
 function withProviders(ui) {
   return (
@@ -161,5 +162,23 @@ describe("Agent showcase", () => {
       expect(translate("en", key)).not.toBe(key);
       expect(translate("pt", key)).not.toBe(translate("en", key));
     }
+  });
+});
+
+describe("Welcome salutation language", () => {
+  it("escolher PT-BR na barra de saludo também coloca a interface em português", () => {
+    render(
+      <LanguageProvider initialLanguage="en">
+        <MotionConfig reducedMotion="always">
+          <WelcomePortal />
+        </MotionConfig>
+      </LanguageProvider>
+    );
+
+    const ptTab = screen.getByRole("tab", { name: "PT-BR" });
+    fireEvent.click(ptTab);
+    expect(ptTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("EM CENA NESTE PORTFÓLIO")).toBeInTheDocument();
+    expect(screen.getByText("Leak e Muza, meus dois agentes de IA")).toBeInTheDocument();
   });
 });

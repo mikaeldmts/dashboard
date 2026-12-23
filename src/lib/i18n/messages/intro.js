@@ -102,7 +102,7 @@ export default {
     "welcome.tocAgents": "Leak & Muza",
     "welcome.tocSuite": "A suíte em ação",
     "welcome.agentsKicker": "02 · ECOSSISTEMA DE IA",
-    "welcome.agentsTitle": "Leak e Muza, os meus dois agentes de IA",
+    "welcome.agentsTitle": "Leak e Muza, meus dois agentes de IA",
     "welcome.agentsLead":
       "Leak e Muza são o ecossistema de IA do Mikael e estão no ar agora. O Leak recebe você e responde sobre a minha trajetória; a Muza cuida do meu ecossistema automatizado e entra quando o assunto pede mais profundidade.",
     "welcome.agentsLeakRole": "Primeiro agente · pessoal e social",

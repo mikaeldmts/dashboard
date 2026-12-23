@@ -66,8 +66,8 @@ function resolveProjects(remote) {
 }
 
 const GREETINGS = [
-  { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
   { lang: "EN", word: "Welcome to the Observatory", note: "Real-time planetary intelligence" },
+  { lang: "PT-BR", word: "Bem-vindo ao Observatório", note: "Monitoramento planetário & engenharia" },
   { lang: "FR", word: "Bienvenue à l'Observatoire", note: "Analyse mondiale en temps réel" },
   { lang: "ZH", word: "欢迎来到全球实时观测站", note: "实时地缘与科技态势感知" },
   { lang: "HE", word: "ברוכים הבאים למצפה העולמי", note: "ניתוח עולמי בזמן אמת" }
@@ -157,7 +157,7 @@ function formatUtcClock(date) {
 }
 
 export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnterStreaming }) {
-  const { t, lang } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const locale = lang === "en" ? "en-US" : "pt-BR";
   const ghProfile = profile?.avatar_url ? profile : FALLBACK_PROFILE;
   const [greetingIndex, setGreetingIndex] = useState(0);
@@ -245,6 +245,13 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
   }, []);
 
   const activeGreeting = GREETINGS[greetingIndex];
+
+  function selectGreeting(index) {
+    setGreetingIndex(index);
+    const code = GREETINGS[index]?.lang;
+    if (code === "PT-BR") setLang("pt");
+    else if (code === "EN") setLang("en");
+  }
 
   const [porters] = useState(pickPorters);
 
@@ -347,7 +354,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                     role="tab"
                     aria-selected={idx === greetingIndex}
                     className={`welcome-lang-tab ${idx === greetingIndex ? "active" : ""}`}
-                    onClick={() => setGreetingIndex(idx)}
+                    onClick={() => selectGreeting(idx)}
                   >
                     {item.lang}
                   </button>
