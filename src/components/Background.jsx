@@ -4,11 +4,12 @@ import { loadSlim } from "@tsparticles/slim";
 import { useReducedMotion } from "framer-motion";
 import { getPerfProfile } from "../lib/performance.js";
 
-const PARTICLE_COLORS = ["#f0f0f0", "#b0b0b0", "#bdbdbd", "#34d399"];
+// Poeira em suspensão no facho do projetor: só tons de cinza.
+const DUST_COLORS = ["#f0f0f0", "#cfcfcf", "#a8a8a8", "#8c8c8c"];
 
 export function createParticlesOptions(shouldReduceMotion = false, profile = null) {
-  // Em celulares a malha de partículas cobre a tela inteira: desenhar em
-  // 3x (retina) e a 60 fps custa caro e não muda o que se vê.
+  // Em celulares a poeira cobre a tela inteira: desenhar em 3x (retina) a 60 fps
+  // custa caro e não muda o que se vê.
   const lean = Boolean(profile?.lowPower);
 
   return {
@@ -31,36 +32,22 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
       events: {
         onHover: {
           enable: !shouldReduceMotion,
-          mode: ["grab", "attract"]
-        },
-        onClick: {
-          enable: !shouldReduceMotion,
-          mode: "push"
+          mode: ["attract"]
         }
       },
       modes: {
-        grab: {
-          distance: 170,
-          links: {
-            opacity: 0.36,
-            color: "#f0f0f0"
-          }
-        },
         attract: {
-          distance: 210,
-          duration: 0.4,
-          factor: 1.5,
-          speed: 1.4,
-          maxSpeed: 12
-        },
-        push: {
-          quantity: 2
+          distance: 190,
+          duration: 0.5,
+          factor: 0.9,
+          speed: 0.9,
+          maxSpeed: 4
         }
       }
     },
     particles: {
       number: {
-        value: lean ? 32 : 48,
+        value: lean ? 22 : 36,
         density: {
           enable: true,
           width: 1440,
@@ -69,7 +56,7 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
       },
       paint: {
         color: {
-          value: PARTICLE_COLORS
+          value: DUST_COLORS
         },
         fill: {
           enable: true,
@@ -80,22 +67,23 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
         type: "circle"
       },
       opacity: {
-        value: { min: 0.25, max: 0.65 }
+        value: { min: 0.25, max: 0.65 },
+        animation: {
+          enable: !shouldReduceMotion,
+          speed: 0.25,
+          sync: false
+        }
       },
       size: {
-        value: { min: 1.4, max: 3.4 }
+        value: { min: 0.7, max: 2.3 }
       },
       links: {
-        enable: true,
-        color: "#f0f0f0",
-        distance: 145,
-        opacity: 0.16,
-        width: 1
+        enable: false
       },
       move: {
         enable: !shouldReduceMotion,
-        speed: 0.85,
-        direction: "none",
+        speed: 0.28,
+        direction: "top",
         random: true,
         straight: false,
         outModes: {
@@ -120,6 +108,8 @@ export function Background() {
 
   return (
     <div className="bg-stage" aria-hidden="true">
+      <div className="bg-curtain" />
+      <div className="bg-beam" />
       <div className="ambient-glow ambient-glow-1" />
       <div className="ambient-glow ambient-glow-2" />
       <div className="ambient-glow ambient-glow-3" />
@@ -129,6 +119,9 @@ export function Background() {
           <Particles id="tsparticles" className="particles-canvas-layer" options={options} />
         </ParticlesProvider>
       )}
+
+      <div className="bg-vignette" />
+      <div className="bg-grain" />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
 import { LeakChat } from "./components/LeakChat.jsx";
+import { MascotOverlay } from "./components/MascotCameo.jsx";
 import { ProjectsView } from "./components/ProjectsView.jsx";
 import { StreamingView } from "./components/StreamingView.jsx";
 import { Topbar } from "./components/Topbar.jsx";
@@ -278,6 +279,8 @@ export function App() {
           statusText={worldStatusText}
         />
       )}
+
+      <MascotOverlay />
 
     </MotionConfig>
   );

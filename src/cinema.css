@@ -1,0 +1,594 @@
+/* ================================================================
+   Cinema Monocromático — palco do hero, cameos de Leak & Muza
+   Todo o resto é preto e branco; a cor vive só nos dois personagens.
+   ================================================================ */
+
+/* ---------- Palco do hero (substitui o antigo globo) ---------- */
+.stage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --stage-px: 0;
+  --stage-py: 0;
+}
+
+.stage-backdrop-beam {
+  position: absolute;
+  filter: blur(38px);
+  transform-origin: 50% 0;
+}
+
+.stage-backdrop-beam-a {
+  top: -30%;
+  left: 6%;
+  width: 48%;
+  height: 124%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035) 48%, transparent 78%);
+  -webkit-clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  opacity: 0.75;
+  transform: rotate(-8deg);
+  animation: stage-sway-a 18s ease-in-out infinite alternate;
+}
+
+.stage-backdrop-beam-b {
+  top: -26%;
+  right: 0;
+  width: 38%;
+  height: 118%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 46%, transparent 76%);
+  -webkit-clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  opacity: 0.65;
+  transform: rotate(11deg);
+  animation: stage-sway-b 23s ease-in-out infinite alternate;
+}
+
+.stage-aperture {
+  position: absolute;
+  top: 48%;
+  right: -9%;
+  width: min(74vh, 58vw);
+  height: auto;
+  overflow: visible;
+  opacity: 0.8;
+  transform:
+    translate3d(calc(var(--stage-px) * -20px), calc(-50% + var(--stage-py) * -14px), 0)
+    rotate(calc(var(--stage-px) * 3deg));
+  transition: transform 420ms var(--ease-out);
+}
+
+.stage-aperture-rig * {
+  vector-effect: non-scaling-stroke;
+}
+
+.stage-aperture-ring {
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 1;
+}
+
+.stage-aperture-ring-inner {
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-dasharray: 3 8;
+}
+
+.stage-aperture-ticks line {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1;
+}
+
+.stage-aperture-ticks line.is-major {
+  stroke: rgba(255, 255, 255, 0.46);
+  stroke-width: 1.5;
+}
+
+.stage-aperture-labels text {
+  fill: rgba(255, 255, 255, 0.34);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+}
+
+.stage-aperture-blade {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1;
+  fill: rgba(255, 255, 255, 0.012);
+}
+
+.stage-aperture-spin {
+  transform-origin: 360px 360px;
+  transform-box: view-box;
+  animation: stage-aperture-turn 90s linear infinite;
+}
+
+.stage-aperture-opening {
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 8;
+}
+
+.stage-aperture-core {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1;
+}
+
+.stage-aperture-cross {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+}
+
+.stage-aperture-bracket {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1.5;
+}
+
+.stage-footlights {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 24px;
+}
+
+.stage-footlight {
+  width: 54px;
+  height: 11px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 55%, transparent 78%);
+  filter: blur(1.5px);
+  opacity: 0.7;
+  animation: stage-foot-breathe 5.5s ease-in-out infinite alternate;
+}
+
+.stage-footlight:nth-child(2n) {
+  animation-delay: -1.8s;
+}
+
+.stage-footlight:nth-child(3n) {
+  animation-delay: -3.1s;
+}
+
+.stage-backdrop-grain {
+  position: absolute;
+  inset: -30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.045;
+  animation: stage-grain-shift 1s steps(6) infinite;
+}
+
+.stage-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(12, 12, 13, 0.72) 100%);
+}
+
+@keyframes stage-sway-a {
+  0% { transform: rotate(-10deg) translateX(-2%); }
+  100% { transform: rotate(5deg) translateX(3%); }
+}
+
+@keyframes stage-sway-b {
+  0% { transform: rotate(13deg) translateX(2%); }
+  100% { transform: rotate(-2deg) translateX(-3%); }
+}
+
+@keyframes stage-aperture-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes stage-foot-breathe {
+  from { opacity: 0.5; }
+  to { opacity: 0.85; }
+}
+
+/* ---------- Figura Leak / Muza ---------- */
+.mascot-figure {
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  animation: mascot-idle 4.6s ease-in-out infinite;
+}
+
+.mascot-cameo--muza .mascot-figure {
+  animation-delay: -2.1s;
+}
+
+.mascot-figure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mascot-figure .ot-bot-pupils {
+  transform: translate(calc(var(--look-x, 0) * 2.6px), calc(var(--look-y, 0) * 2px));
+  transition: transform 140ms ease-out;
+}
+
+.mascot-figure .ot-bot-body {
+  transform: rotate(calc(var(--look-x, 0) * 1.6deg));
+  transform-origin: 64px 150px;
+  transition: transform 200ms ease-out;
+}
+
+@keyframes mascot-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes mascot-hop {
+  0% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-14px) rotate(-5deg); }
+  65% { transform: translateY(0) rotate(4deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* ---------- Cameo (figura + balão) ---------- */
+.mascot-cameo {
+  --look-x: 0;
+  --look-y: 0;
+  --cameo-accent: #f0f0ef;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.mascot-cameo--leak {
+  --cameo-accent: var(--leak);
+}
+
+.mascot-cameo--muza {
+  --cameo-accent: var(--muza);
+}
+
+.mascot-cameo--bubble-right {
+  flex-direction: row-reverse;
+}
+
+.mascot-cameo--bubble-left {
+  flex-direction: row;
+}
+
+.mascot-cameo--bubble-top {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mascot-figure-btn {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  margin: -4px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms var(--ease-out), filter 180ms ease;
+}
+
+.mascot-cameo.is-hovered .mascot-figure-btn {
+  transform: translateY(-4px) scale(1.04);
+}
+
+.mascot-cameo--leak.is-hovered .mascot-figure-btn {
+  filter: drop-shadow(0 0 16px rgba(52, 211, 153, 0.38));
+}
+
+.mascot-cameo--muza.is-hovered .mascot-figure-btn {
+  filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.38));
+}
+
+.mascot-cameo.is-poked .mascot-figure-btn {
+  animation: mascot-hop 520ms var(--ease-out);
+}
+
+.mascot-figure-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline-offset: 4px;
+}
+
+.mascot-bubble {
+  position: relative;
+  isolation: isolate;
+  max-width: 240px;
+  padding: 10px 12px 11px;
+  color: #f0f0ef;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 2px solid var(--cameo-accent);
+  border-radius: var(--radius-cameo);
+  box-shadow: var(--shadow-bubble);
+}
+
+.mascot-tag {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cameo-accent);
+}
+
+.mascot-line {
+  margin: 0;
+}
+
+.mascot-bubble-action {
+  margin-top: 9px;
+}
+
+.mascot-bubble::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 10px;
+  height: 10px;
+  background: #141416;
+  border: 0 solid rgba(255, 255, 255, 0.14);
+}
+
+.mascot-cameo--bubble-right .mascot-bubble::after {
+  left: -6px;
+  top: 50%;
+  margin-top: -5px;
+  transform: rotate(45deg);
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.mascot-cameo--bubble-left .mascot-bubble::after {
+  right: -6px;
+  top: 50%;
+  margin-top: -5px;
+  transform: rotate(45deg);
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+
+.mascot-cameo--bubble-top .mascot-bubble::after {
+  bottom: -6px;
+  left: 50%;
+  margin-left: -5px;
+  transform: rotate(45deg);
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+/* ---------- Camada global de aparições aleatórias ---------- */
+.mascot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.mascot-overlay-slot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.mascot-overlay-slot .mascot-cameo {
+  pointer-events: auto;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+}
+
+.mascot-overlay-slot .mascot-bubble {
+  max-width: 224px;
+}
+
+.mascot-overlay-slot.is-compact .mascot-bubble {
+  max-width: 200px;
+  font-size: 0.75rem;
+}
+
+/* ---------- Porters entre seções da bem-vinda ---------- */
+.mascot-porter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: 1120px;
+  margin: 30px auto 0;
+  padding: 0 clamp(16px, 3vw, 32px);
+}
+
+.mascot-porter--left {
+  justify-content: flex-start;
+}
+
+.mascot-porter--right {
+  justify-content: flex-end;
+}
+
+.mascot-porter .mascot-cameo {
+  max-width: min(520px, 100%);
+}
+
+.mascot-porter .mascot-bubble {
+  max-width: 300px;
+}
+
+.mascot-porter-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-cameo);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f4f2;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
+}
+
+.mascot-porter-cta:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.44);
+  transform: translateX(2px);
+}
+
+.mascot-porter-cta:active {
+  transform: translateX(1px) scale(0.98);
+}
+
+.mascot-porter-cta:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline-offset: 3px;
+}
+
+/* ---------- Integração nas seções existentes ---------- */
+.welcome-agent-avatar.welcome-agent-avatar--mascot {
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.welcome-agent-avatar--mascot .mascot-figure {
+  animation: none;
+}
+
+.welcome-spec-icon.welcome-spec-icon--duo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 3px;
+}
+
+.welcome-spec-icon--duo .mascot-figure {
+  animation: none;
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+  .stage-aperture {
+    top: 44%;
+    right: -42vw;
+    width: 118vw;
+    opacity: 0.42;
+  }
+
+  .stage-backdrop-beam-a {
+    left: -22%;
+    width: 84%;
+    opacity: 0.5;
+  }
+
+  .stage-backdrop-beam-b {
+    display: none;
+  }
+
+  .stage-footlights {
+    left: 4%;
+    right: 4%;
+  }
+
+  .stage-footlight {
+    width: 34px;
+    height: 8px;
+  }
+}
+
+@media (max-width: 719px) {
+  .mascot-porter {
+    margin-top: 24px;
+  }
+
+  .mascot-porter .mascot-cameo,
+  .mascot-porter--right .mascot-cameo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .mascot-porter--right .mascot-cameo {
+    align-items: flex-end;
+  }
+
+  .mascot-porter .mascot-bubble {
+    max-width: min(300px, 100%);
+  }
+
+  .mascot-porter .mascot-bubble::after {
+    top: auto;
+    bottom: -6px;
+    left: 50%;
+    right: auto;
+    margin-top: 0;
+    margin-left: -5px;
+    transform: rotate(45deg);
+    border: 0 solid rgba(255, 255, 255, 0.14);
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  .welcome-agent-avatar.welcome-agent-avatar--mascot {
+    width: 46px;
+    height: 46px;
+  }
+
+  .welcome-agent-avatar--mascot .mascot-figure svg {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stage-backdrop-beam-a,
+  .stage-backdrop-beam-b,
+  .stage-aperture-spin,
+  .stage-footlight,
+  .stage-backdrop-grain,
+  .mascot-figure,
+  .mascot-cameo.is-poked .mascot-figure-btn {
+    animation: none;
+  }
+
+  .stage-aperture {
+    transition: none;
+    transform: translate3d(0, -50%, 0);
+  }
+
+  .mascot-figure .ot-bot-pupils,
+  .mascot-figure .ot-bot-body {
+    transition: none;
+    transform: none;
+  }
+
+  .mascot-figure-btn,
+  .mascot-porter-cta {
+    transition: none;
+  }
+
+  .mascot-cameo.is-hovered .mascot-figure-btn {
+    transform: none;
+  }
+}

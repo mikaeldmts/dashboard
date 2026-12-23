@@ -5,6 +5,7 @@ import "./world.css";
 import "./github-dashboard.css";
 import "./streaming.css";
 import "./pages.css";
+import "./cinema.css";
 import "./print.css";
 import App from "./App.jsx";
 import { LanguageProvider } from "./lib/i18n.jsx";
