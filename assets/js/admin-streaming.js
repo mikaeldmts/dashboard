@@ -458,7 +458,6 @@ async function uploadToBlob(file, kind, onProgress) {
     throw new Error(`Arquivo muito grande. Limite: ${Math.round(limit / (1024 * 1024))} MB.`);
   }
 
-  const token = await adminUser.getIdToken();
   // Mantém a extensão: o Vercel Blob infere o content-type do pathname
   // (importante no upload multipart de vídeos grandes).
   const extension = (String(file.name || "").match(/\.[a-z0-9]{1,5}$/i) || [""])[0].toLowerCase();
@@ -472,7 +471,6 @@ async function uploadToBlob(file, kind, onProgress) {
     access: "private",
     contentType: file.type,
     handleUploadUrl: "/api/admin-streaming?resource=upload",
-    headers: { Authorization: `Bearer ${token}` },
     multipart: file.size > 90 * 1024 * 1024,
     onUploadProgress: (event) => {
       if (typeof onProgress === "function") onProgress(event.percentage || 0);
@@ -877,6 +875,6 @@ window.addEventListener("load", async () => {
     return;
   }
 
-  api = new AdminApi(async () => adminUser.getIdToken());
+  api = new AdminApi();
   await loadAll();
 });

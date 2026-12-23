@@ -1727,8 +1727,8 @@ h2 {
    ================================================================ */
 .ot-terminal {
   position: relative;
-  font-family: var(--mono);
-  background: rgba(7, 7, 7, 0.94);
+  font-family: var(--sans);
+  background: rgba(8, 8, 8, 0.96);
 }
 
 /* Varredura de linhas: dá textura de monitor antigo, bem discreta */
@@ -1811,15 +1811,20 @@ h2 {
 }
 
 .ot-terminal .overthinker-title-row h3 {
-  font-family: var(--mono);
-  font-size: 0.86rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .ot-terminal .overthinker-title-row h3::before {
   content: "$ ";
+  font-family: var(--mono);
   color: #34d399;
+}
+
+.ot-terminal.leak-agent-muza .overthinker-title-row h3::before {
+  color: #fbbf24;
 }
 
 .ot-terminal .overthinker-title-wrap p {
@@ -1861,31 +1866,37 @@ h2 {
 .ot-terminal .overthinker-msg {
   max-width: 100%;
   align-self: stretch;
-  padding: 8px 11px;
-  border-radius: 4px;
-  border: 1px solid rgba(240, 240, 240, 0.08);
-  border-left: 2px solid rgba(240, 240, 240, 0.3);
-  background: rgba(240, 240, 240, 0.022);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  line-height: 1.62;
-  gap: 4px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(19, 19, 19, 0.72);
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  gap: 5px;
 }
 
 .ot-terminal .overthinker-msg.assistant {
-  border-bottom-left-radius: 4px;
-  border-left-color: rgba(240, 240, 240, 0.34);
-  background: rgba(240, 240, 240, 0.025);
-  color: #cfcfcf;
+  border-bottom-left-radius: 10px;
+  border-left-color: #34d399;
+  background: rgba(19, 19, 19, 0.78);
+  color: var(--text-secondary);
+}
+
+.ot-terminal .overthinker-msg.assistant.muza {
+  border-left-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.045);
+  color: #e8e2d4;
 }
 
 .ot-terminal .overthinker-msg.user {
   align-self: stretch;
-  border-radius: 4px;
-  border-color: rgba(52, 211, 153, 0.18);
-  border-left: 2px solid #34d399;
-  background: rgba(52, 211, 153, 0.05);
-  color: #e6e6e6;
+  border-radius: 10px;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-left: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(27, 27, 27, 0.68);
+  color: var(--text);
 }
 
 .ot-msg-prompt {
@@ -1899,13 +1910,29 @@ h2 {
   text-overflow: ellipsis;
 }
 
+.ot-msg-prompt-agent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ot-msg-prompt-agent .leak-mascot {
+  flex-shrink: 0;
+}
+
 .ot-msg-prompt b {
   font-weight: 600;
   color: #34d399;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.overthinker-msg.muza .ot-msg-prompt b {
+  color: #fbbf24;
 }
 
 .overthinker-msg.user .ot-msg-prompt b {
-  color: #fbbf24;
+  color: #d4d4d4;
 }
 
 .ot-msg-body {
@@ -1915,7 +1942,7 @@ h2 {
 .ot-type-line {
   margin: 0;
   white-space: pre-wrap;
-  font-family: var(--mono);
+  font-family: var(--sans);
   word-break: break-word;
 }
 
@@ -1954,7 +1981,14 @@ h2 {
 }
 
 .ot-terminal .overthinker-md-p {
-  font-size: 0.78rem;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.overthinker-msg.muza .ot-type-caret,
+.overthinker-thinking.leak-thinking-muza .ot-type-caret {
+  background: #fbbf24;
 }
 
 .ot-terminal .overthinker-md strong {
@@ -2069,17 +2103,21 @@ h2 {
 
 .ot-terminal .overthinker-input-bar textarea {
   min-height: 38px;
-  border-radius: 4px;
-  border-color: rgba(240, 240, 240, 0.14);
-  background: rgba(0, 0, 0, 0.55);
-  font-family: var(--mono);
-  font-size: 0.82rem;
+  border-radius: 10px;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(19, 19, 19, 0.82);
+  font-family: var(--sans);
+  font-size: 0.86rem;
   caret-color: #34d399;
 }
 
+.ot-terminal.leak-agent-muza .overthinker-input-bar textarea {
+  caret-color: #fbbf24;
+}
+
 .ot-terminal .overthinker-input-bar textarea::placeholder {
-  color: rgba(255, 255, 255, 0.34);
-  font-family: var(--mono);
+  color: rgba(255, 255, 255, 0.4);
+  font-family: var(--sans);
 }
 
 .ot-terminal .overthinker-input-bar textarea:focus {
@@ -2114,15 +2152,17 @@ h2 {
 }
 
 .ot-terminal .overthinker-hero h2 {
-  font-family: var(--mono);
-  font-size: clamp(1rem, 2vw, 1.35rem);
-  letter-spacing: -0.01em;
+  font-family: var(--sans);
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .ot-terminal .overthinker-hero-sub {
-  font-family: var(--mono);
-  font-size: 0.78rem;
+  font-family: var(--sans);
+  font-size: 0.88rem;
   line-height: 1.6;
+  color: var(--muted);
 }
 
 @media (max-width: 520px) {
@@ -2309,4 +2349,48 @@ h2 {
 
 .ot-terminal.leak-agent-muza .overthinker-msg.assistant {
   border-color: rgba(251, 191, 36, 0.26);
+}
+
+/* Muza real: estado de espera (chamada/aguardando) em âmbar, como no myagent */
+.ot-terminal .overthinker-thinking.leak-thinking-muza {
+  border-color: rgba(251, 191, 36, 0.22);
+  border-left: 2px solid #fbbf24;
+  background: rgba(251, 191, 36, 0.06);
+  color: #fde68a;
+}
+
+.leak-awaiting-muza .overthinker-thinking-dots span {
+  background: #fbbf24;
+}
+
+.leak-awaiting-muza .overthinker-thinking-line {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.leak-slow-notice {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #fcd34d;
+  white-space: normal;
+}
+
+/* Mensagem da Muza em primeiro plano no cabeçalho e no chip */
+.overthinker-msg.leak.assistant .ot-msg-prompt b {
+  color: #34d399;
+}
+
+.overthinker-msg.muza.assistant {
+  border-color: rgba(251, 191, 36, 0.2);
+}
+
+.leak-command-line {
+  padding: 2px 4px;
+}
+
+.ot-terminal.leak-agent-muza .ot-ecosystem-note {
+  background: rgba(251, 191, 36, 0.045);
 }

@@ -34,6 +34,10 @@ export default {
     "leak.thinkingGithub": "processando portfólio & github",
     "leak.thinkingWorld": "processando inteligência global",
     "leak.thinkingMuza": "analisando o assunto complexo",
+    "leak.awaitingMuza": "Muza chamada — aguardando a resposta real dela",
+    "leak.mikaelCalledWaiting": "Muza chamou o Mikael — aguardando por aqui",
+    "leak.muzaSlowNotice":
+      "A Muza está demorando mais que o normal. Seu recado ficou registrado e a conversa continua pendente; a resposta aparece aqui quando ela responder.",
     "leak.inputAria": "Mensagem para o Leak",
     "leak.sendAria": "Enviar pergunta",
     "leak.github.placeholder": "Pergunte qualquer coisa sobre o dashboard...",
@@ -81,6 +85,10 @@ export default {
     "leak.thinkingGithub": "processing portfolio & github",
     "leak.thinkingWorld": "processing global intelligence",
     "leak.thinkingMuza": "reviewing the complex matter",
+    "leak.awaitingMuza": "Muza called — waiting for her real reply",
+    "leak.mikaelCalledWaiting": "Muza called Mikael — waiting here",
+    "leak.muzaSlowNotice":
+      "Muza is taking longer than usual. Your message stays registered and the conversation stays pending; her reply appears here when she answers.",
     "leak.inputAria": "Message to Leak",
     "leak.sendAria": "Send question",
     "leak.github.placeholder": "Ask anything about the dashboard...",

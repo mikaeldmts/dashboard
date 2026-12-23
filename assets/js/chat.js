@@ -1,5 +1,5 @@
-// Painel admin — gerenciador de chats via API (Neon PostgreSQL).
-// O login continua sendo feito pelo Firebase Authentication (assets/js/auth.js).
+// Painel admin — cliente da API (Neon PostgreSQL) autenticado pelo cookie de
+// sessão httpOnly emitido em /api/admin-console?resource=login.
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -9,26 +9,24 @@ export class ApiError extends Error {
   }
 }
 
-/** Cliente autenticado das rotas /api/admin-*. */
-export class AdminApi {
-  constructor(getToken) {
-    this.getToken = typeof getToken === "function" ? getToken : async () => "";
+function newIdempotencyKey() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
   }
+  return `idem_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+}
 
+/** Cliente autenticado das rotas /api/admin-*. Usa o cookie de sessão. */
+export class AdminApi {
   async request(path, { method = "GET", body, signal } = {}) {
-    const token = await this.getToken();
-    if (!token) {
-      throw new ApiError("Sessão expirada. Entre novamente no painel.", 401);
-    }
-
     const response = await fetch(path, {
       method,
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
         ...(body ? { "Content-Type": "application/json" } : {})
       },
       body: body ? JSON.stringify(body) : undefined,
+      credentials: "same-origin",
       cache: "no-store",
       signal
     });
@@ -64,12 +62,27 @@ export class ChatManager extends AdminApi {
     try {
       await this.request("/api/admin-console?resource=reply", {
         method: "POST",
-        body: { id: messageId, resposta }
+        body: { id: messageId, resposta, idempotency_key: newIdempotencyKey() }
       });
       return { success: true };
     } catch (error) {
       return { success: false, error: error.message };
     }
+  }
+
+  async loadThreads() {
+    const data = await this.request("/api/admin-console?resource=threads");
+    return Array.isArray(data.threads) ? data.threads : [];
+  }
+
+  async loadThread(threadId) {
+    const data = await this.request(
+      `/api/admin-console?resource=thread&threadId=${encodeURIComponent(threadId)}`
+    );
+    return {
+      thread: data.thread || null,
+      messages: Array.isArray(data.messages) ? data.messages : []
+    };
   }
 }
 

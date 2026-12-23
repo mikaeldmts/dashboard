@@ -63,8 +63,10 @@ const SERVER_ENV_KEYS = [
   "BLOB_READ_WRITE_TOKEN",
   "BLOB_STORE_ID",
   "BLOB_WEBHOOK_PUBLIC_KEY",
-  "ADMIN_EMAILS",
-  "FIREBASE_PROJECT_ID"
+  "EMAIL_LOGIN_ADMIN",
+  "PASSWORD_ADMIN",
+  "SESSION_SECRET",
+  "MUZA_API_KEY"
 ];
 
 export default defineConfig(({ mode }) => {

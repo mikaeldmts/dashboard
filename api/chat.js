@@ -1,4 +1,5 @@
 import { dbQuery, newId, toIso } from "./_lib/db.js";
+import { getPublicPendingStatus } from "./_lib/leakThreads.js";
 import { registerVisitorMessage } from "./_lib/myagent.js";
 import {
   cleanText,
@@ -150,6 +151,23 @@ async function handleQuestion(req, res) {
   return sendJson(res, 201, { success: true });
 }
 
+// Status público e barato para o vigia da Muza: só contagem e gatilho, nunca
+// conteúdo, nome ou id. pending_count soma recados pendentes e threads do Leak
+// aguardando a Muza; last_pending_at muda quando entra pendência nova.
+async function handleStatus(req, res) {
+  const ip = getClientIp(req);
+  if (!rateLimit(`status:${ip}`, 240, 60_000)) {
+    return sendError(res, 429, "Muitas consultas em sequência. Aguarde um instante.");
+  }
+  const status = await getPublicPendingStatus();
+  noStore(res);
+  res.setHeader("Cache-Control", "no-store, max-age=0, must-revalidate");
+  return sendJson(res, 200, {
+    pending_count: status.pending_count,
+    last_pending_at: status.last_pending_at
+  });
+}
+
 function resolveAction(req, params) {
   return String(params.get("action") || "").trim();
 }
@@ -159,9 +177,17 @@ export default async function handler(req, res) {
   const action = resolveAction(req, params);
 
   try {
+    if (action === "status") {
+      if (req.method !== "GET") {
+        res.setHeader("Allow", "GET");
+        return sendError(res, 405, "Método não permitido. Use GET.");
+      }
+      return await handleStatus(req, res);
+    }
+
     if (req.method === "GET") {
       if (action !== "thread") {
-        return sendError(res, 400, "Ação GET inválida. Use action=thread.");
+        return sendError(res, 400, "Ação GET inválida. Use action=thread ou action=status.");
       }
       return await handleThread(req, res, params);
     }

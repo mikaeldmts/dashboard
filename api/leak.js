@@ -1,5 +1,30 @@
-import { rateLimit, getClientIp } from "./_lib/http.js";
-import { registerLeakConversation } from "./_lib/myagent.js";
+import {
+  cleanText,
+  getClientIp,
+  getSearchParams,
+  noStore,
+  rateLimit,
+  readJsonBody,
+  sendJson as sendHttpJson
+} from "./_lib/http.js";
+import { registerLeakConversation, registerMuzaEscalation } from "./_lib/myagent.js";
+import { dbQuery, hasDatabaseConfig, newId } from "./_lib/db.js";
+import { requireMuza, verifyMuzaBearer } from "./_lib/auth.js";
+import {
+  appendLeakMessage,
+  claimLeakThread,
+  consumeThreadClaim,
+  createLeakThread,
+  getThreadMessages,
+  getThreadRow,
+  isUuid,
+  listLeakThreads,
+  mapLeakMessage,
+  mapThread,
+  markPendingMuza,
+  markThreadClosed,
+  touchPendingMuza
+} from "./_lib/leakThreads.js";
 
 const GITHUB_USERNAME = process.env.GH_USERNAME || "mikaeldmts";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
@@ -51,7 +76,9 @@ const API_COPY = {
     visitorCommandText:
       "Visitantes não podem usar comandos aqui. Só o Leak pode chamar a Muza, e só em assuntos específicos e complexos. Me conte o que você precisa.",
     muzaEscalation:
-      "Vou chamar a Muza para continuar este assunto. Ela é um segundo Mikael, cuida de assuntos específicos e complexos e responde mais devagar.",
+      "Chamei a Muza para continuar este assunto. Ela é requisitada em assuntos específicos e complexos e responde mais devagar; geralmente o Mikael também pode responder por aqui, e se demorar o recado fica registrado.",
+    muzaActiveReply:
+      "A Muza está à frente desta conversa. Sua mensagem ficou registrada para ela; aguarde a resposta por aqui.",
     leakFallback:
       "Eu sou o Leak, o agente deste site, e continuo à frente desta conversa. Me conte o que você precisa; se o assunto for complexo, eu chamo a Muza, que responde mais devagar porque só cuida de assuntos complexos e controla todo o ecossistema automatizado do Mikael.",
     closeText: "Tudo certo! Se precisar de mais alguma coisa, é só chamar o Leak.",
@@ -88,7 +115,9 @@ const API_COPY = {
     visitorCommandText:
       "Visitors cannot use commands here. Only Leak can call Muza, and only for specific, complex matters. Tell me what you need.",
     muzaEscalation:
-      "I will call Muza to continue this matter. She is a second Mikael, handles specific and complex matters, and answers more slowly.",
+      "I called Muza to continue this matter. She is requested for specific and complex matters and answers more slowly; Mikael may also answer here, and if it takes long the message stays registered.",
+    muzaActiveReply:
+      "Muza is in front of this conversation. Your message is registered for her; wait for her reply here.",
     leakFallback:
       "I am Leak, the agent of this site, and I stay in front of this conversation. Tell me what you need; if the matter is complex, I call Muza, who answers more slowly because she only handles complex matters and controls Mikael's whole automated ecosystem.",
     closeText: "All set! If you need anything else, just call Leak.",
@@ -895,13 +924,261 @@ function transcriptFrom(history) {
 function parseToolArgs(call) {
   try {
     const args = JSON.parse(call.function?.arguments || "{}");
-    return args && typeof args === "object" ? args : {};
+    const parsed = args && typeof args === "object" ? args : {};
+    return parsed;
   } catch {
     return {};
   }
 }
 
+function transcriptFromThreadMessages(messages) {
+  return (messages || [])
+    .map((item) => {
+      const who =
+        item.role === "visitor"
+          ? "Visitante"
+          : item.role === "leak"
+            ? "Leak"
+            : item.role === "muza"
+              ? "Muza"
+              : "Mikael";
+      return `${who}: ${item.content}`;
+    })
+    .join("\n")
+    .slice(-6000);
+}
+
+// GET público (visitante acompanha a própria thread pelo thread_id uuid) e
+// GET autenticado da Muza (action=threads lista pendentes; action=thread com
+// Bearer devolve a thread completa).
+async function handleLeakGet(req, res, action, params) {
+  noStore(res);
+  const ip = getClientIp(req);
+  if (!rateLimit(`leak-thread:${ip}`, 240, 60_000)) {
+    return sendHttpJson(res, 429, { error: "Muitas consultas em sequência. Aguarde um instante." });
+  }
+
+  if (action === "threads") {
+    const muza = requireMuza(req, res);
+    if (!muza) return res;
+    if (!hasDatabaseConfig()) {
+      return sendHttpJson(res, 503, { error: "Banco de dados não configurado.", code: "DB_NOT_CONFIGURED" });
+    }
+    try {
+      const threads = await listLeakThreads({ onlyPending: true });
+      return sendHttpJson(res, 200, { threads });
+    } catch (error) {
+      console.error("[leak] falha ao listar threads:", error);
+      return sendHttpJson(res, 500, { error: "Não foi possível listar as threads." });
+    }
+  }
+
+  if (action === "thread") {
+    const threadId = cleanText(params.get("thread_id") || params.get("threadId"), 60);
+    if (!threadId) return sendHttpJson(res, 400, { error: "Informe o thread_id." });
+    if (!isUuid(threadId)) return sendHttpJson(res, 404, { error: "Thread não encontrada." });
+    if (!hasDatabaseConfig()) {
+      return sendHttpJson(res, 503, { error: "Banco de dados não configurado.", code: "DB_NOT_CONFIGURED" });
+    }
+    try {
+      const row = await getThreadRow(threadId);
+      if (!row) return sendHttpJson(res, 404, { error: "Thread não encontrada." });
+      const messages = await getThreadMessages(threadId);
+      const thread = mapThread(row);
+      if (verifyMuzaBearer(req)) {
+        return sendHttpJson(res, 200, { thread, messages });
+      }
+      // Visão do visitante: só o estado público da thread (sem claim nem histórico de outros).
+      return sendHttpJson(res, 200, {
+        thread: {
+          thread_id: thread.thread_id,
+          active_agent: thread.active_agent,
+          status: thread.status,
+          needs_mikael: thread.needs_mikael,
+          last_pending_at: thread.last_pending_at
+        },
+        messages
+      });
+    } catch (error) {
+      console.error("[leak] falha ao carregar thread:", error);
+      return sendHttpJson(res, 500, { error: "Não foi possível carregar a thread." });
+    }
+  }
+
+  return sendHttpJson(res, 400, { error: "Ação GET inválida. Use action=thread ou action=threads." });
+}
+
+// API autenticada da Muza (Bearer MUZA_API_KEY) para ler e responder threads
+// reais. Claim atômico antes de postar e idempotência por idempotency_key.
+async function handleMuzaAction(req, res, action) {
+  noStore(res);
+  const muza = requireMuza(req, res);
+  if (!muza) return res;
+  if (!hasDatabaseConfig()) {
+    return sendHttpJson(res, 503, { error: "Banco de dados não configurado.", code: "DB_NOT_CONFIGURED" });
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (error) {
+    return sendHttpJson(res, error.statusCode || 400, { error: error.message || "JSON inválido na requisição." });
+  }
+
+  const threadId = cleanText(body?.thread_id || body?.threadId, 60);
+  if (!threadId || !isUuid(threadId)) {
+    return sendHttpJson(res, 400, { error: "Informe um thread_id válido." });
+  }
+
+  try {
+    if (action === "muza_claim") {
+      const token = cleanText(body?.claim_token, 120) || newId();
+      const claimed = await claimLeakThread(threadId, token);
+      if (!claimed) {
+        return sendHttpJson(res, 409, {
+          claimed: false,
+          error: "Thread não está pendente da Muza ou já tem claim ativo."
+        });
+      }
+      return sendHttpJson(res, 200, {
+        claimed: true,
+        thread_id: threadId,
+        claim_token: token,
+        claimed_at: new Date(claimed.claimed_at).toISOString(),
+        expires_in_seconds: 180
+      });
+    }
+
+    // action === "muza_message"
+    const rawContent = typeof body?.content === "string" ? body.content.slice(0, 4000) : "";
+    const explicitCommand = cleanText(body?.command, 20);
+    const idempotencyKey = cleanText(body?.idempotency_key, 200) || null;
+    const role = body?.role === "mikael" ? "mikael" : "muza";
+
+    const { clean, commands } = extractCommands(rawContent, MUZA_COMMANDS);
+    let command = "";
+    if (commands.includes(CMD_MIKAEL)) command = CMD_MIKAEL;
+    else if (commands.includes(CMD_LEAK)) command = CMD_LEAK;
+    if (!command && (explicitCommand === CMD_LEAK || explicitCommand === CMD_MIKAEL)) {
+      command = explicitCommand;
+    }
+
+    const cleanMessage = clean.trim();
+    if (!cleanMessage && !command) {
+      return sendHttpJson(res, 400, { error: "Envie o conteúdo da mensagem da Muza." });
+    }
+
+    // Idempotência: repetir a mesma chave devolve a mensagem existente.
+    if (idempotencyKey) {
+      const existing = await dbQuery(
+        `SELECT id, thread_id, role, content, criado_em
+         FROM leak_messages
+         WHERE thread_id = $1 AND idempotency_key = $2
+         LIMIT 1`,
+        [threadId, idempotencyKey]
+      );
+      if (existing.length) {
+        const current = await getThreadRow(threadId);
+        return sendHttpJson(res, 200, {
+          success: true,
+          thread_id: threadId,
+          command,
+          status: current?.status || null,
+          active_agent: current?.active_agent || null,
+          needs_mikael: Boolean(current?.needs_mikael),
+          last_pending_at: current?.last_pending_at ? new Date(current.last_pending_at).toISOString() : null,
+          messages: [mapLeakMessage(existing[0])],
+          idempotent: true
+        });
+      }
+    }
+
+    const claimToken = cleanText(body?.claim_token, 120);
+    if (!claimToken) {
+      return sendHttpJson(res, 409, {
+        claimed: false,
+        error: "Faça claim da thread antes de postar."
+      });
+    }
+
+    // Atômico: consome o claim e já aplica a transição de estado do comando.
+    const updated = await consumeThreadClaim(threadId, claimToken, command);
+    if (!updated) {
+      return sendHttpJson(res, 409, {
+        claimed: false,
+        error: "Claim inválido ou expirado, ou thread não está pendente da Muza."
+      });
+    }
+
+    const stored = [];
+    if (cleanMessage) {
+      const result = await appendLeakMessage({
+        threadId,
+        role,
+        content: cleanMessage,
+        idempotencyKey
+      });
+      if (result.message) stored.push(result.message);
+    }
+    if (command) {
+      // Se não houve texto, a própria linha de comando carrega a chave de idempotência.
+      const result = await appendLeakMessage({
+        threadId,
+        role,
+        content: command,
+        idempotencyKey: cleanMessage ? null : idempotencyKey
+      });
+      if (result.message) stored.push(result.message);
+    }
+
+    if (command === CMD_MIKAEL) {
+      try {
+        const row = await getThreadRow(threadId);
+        const messages = await getThreadMessages(threadId);
+        await registerMuzaEscalation({
+          threadId,
+          visitorName: row?.visitor_name,
+          mode: row?.mode,
+          language: row?.language,
+          summary: cleanMessage,
+          transcript: transcriptFromThreadMessages(messages),
+          timeoutMs: 6000
+        });
+      } catch (error) {
+        // Falha no hub não desfaz a escalação já gravada na thread.
+        console.warn("[leak] falha ao registrar escalação no myagent:", error?.message || error);
+      }
+    }
+
+    return sendHttpJson(res, 200, {
+      success: true,
+      thread_id: threadId,
+      role,
+      command,
+      status: updated.status,
+      active_agent: updated.active_agent,
+      needs_mikael: Boolean(updated.needs_mikael),
+      last_pending_at: updated.last_pending_at ? new Date(updated.last_pending_at).toISOString() : null,
+      messages: stored,
+      idempotent: false
+    });
+  } catch (error) {
+    console.error("[leak] falha na API da Muza:", error);
+    return sendHttpJson(res, 500, { error: "Não foi possível concluir a operação da Muza agora." });
+  }
+}
+
 export default async function handler(req, res) {
+  const requestParams = getSearchParams(req);
+  const action = String(requestParams.get("action") || "").trim();
+
+  if (req.method === "GET") {
+    return handleLeakGet(req, res, action, requestParams);
+  }
+  if (req.method === "POST" && (action === "muza_claim" || action === "muza_message")) {
+    return handleMuzaAction(req, res, action);
+  }
+
   const headerLang = String(req.headers?.["accept-language"] || "")
     .toLowerCase()
     .startsWith("pt")
@@ -941,7 +1218,11 @@ export default async function handler(req, res) {
   }
 
   const history = sanitizeConversation(body?.messages);
-  if (!history.length || history[history.length - 1].role !== "user") {
+  const resumeFromMuza =
+    Boolean(body?.resume_from_muza) &&
+    history.length > 0 &&
+    history[history.length - 1].role === "assistant";
+  if (!history.length || (!resumeFromMuza && history[history.length - 1].role !== "user")) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ error: copy.needQuestion }));
@@ -953,14 +1234,75 @@ export default async function handler(req, res) {
     const mode = isWorldMode ? "world" : "github";
     const dashboardContext = body?.dashboardContext || null;
     const currentAgent = resolveActiveAgent(history);
-    const lastUserRaw = history[history.length - 1].content;
-    const commandOnly = isOnlyVisitorCommand(lastUserRaw);
+    const lastMessageItem = history[history.length - 1];
+    const lastUserRaw = resumeFromMuza
+      ? ""
+      : lastMessageItem.role === "user"
+        ? lastMessageItem.content
+        : "";
+    const commandOnly = !resumeFromMuza && isOnlyVisitorCommand(lastMessageItem.content);
 
     const sendJson = (payload) => {
       res.statusCode = 200;
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(payload));
     };
+
+    // Persistência da thread real no Neon (leak_threads + leak_messages).
+    // Sem banco configurado, o chat continua funcionando sem persistência.
+    let thread = null;
+    if (hasDatabaseConfig()) {
+      try {
+        const requestedThreadId = cleanText(body?.thread_id, 60);
+        if (requestedThreadId && isUuid(requestedThreadId)) {
+          thread = await getThreadRow(requestedThreadId);
+        }
+        if ((!thread || thread.status === "closed") && !resumeFromMuza) {
+          thread = await createLeakThread({
+            visitorName: cleanText(body?.visitor_name, 80) || null,
+            mode,
+            language
+          });
+        }
+        if (thread && !resumeFromMuza && lastMessageItem.role === "user") {
+          await appendLeakMessage({
+            threadId: thread.thread_id,
+            role: "visitor",
+            content: lastMessageItem.content
+          });
+        }
+      } catch (error) {
+        console.warn("[leak] persistência da thread indisponível:", error?.message || error);
+        thread = null;
+      }
+    }
+    const threadIdOut = thread?.thread_id || null;
+
+    // Visitante escreveu com a Muza ainda à frente: a mensagem fica registrada
+    // para a Muza real e o Leak não responde no lugar dela.
+    if (thread && thread.status === "pending_muza" && thread.active_agent === "muza" && !commandOnly) {
+      try {
+        thread = (await touchPendingMuza(thread.thread_id)) || thread;
+      } catch (error) {
+        console.warn("[leak] falha ao atualizar pendência:", error?.message || error);
+      }
+      sendJson({
+        reply: "",
+        agent: "leak",
+        command: "",
+        activeAgent: "muza",
+        waitingForMuza: true,
+        needsMikael: Boolean(thread.needs_mikael),
+        threadId: thread.thread_id,
+        message: copy.muzaActiveReply,
+        model: null,
+        usedGithubTool: false,
+        usedMyagentTool: false,
+        registered: false,
+        scheduled: false
+      });
+      return;
+    }
 
     // Mensagem do visitante feita só de comandos é texto comum: o agente à
     // frente responde sem chamar o modelo e nunca entrega a conversa por isso.
@@ -971,6 +1313,30 @@ export default async function handler(req, res) {
         command: "",
         activeAgent: currentAgent,
         needsMikael: false,
+        threadId: threadIdOut,
+        muzaReply: null,
+        muzaCommand: "",
+        model: null,
+        usedGithubTool: false,
+        usedMyagentTool: false,
+        registered: false,
+        scheduled: false
+      });
+      return;
+    }
+
+    // Com a Muza à frente não há resposta encenada pelo modelo do Leak: a
+    // resposta real chega pela API da Muza e o front busca pela thread.
+    if (currentAgent === "muza" && !resumeFromMuza) {
+      sendJson({
+        reply: "",
+        agent: "muza",
+        command: "",
+        activeAgent: "muza",
+        waitingForMuza: true,
+        needsMikael: Boolean(thread?.needs_mikael),
+        threadId: threadIdOut,
+        message: copy.muzaActiveReply,
         muzaReply: null,
         muzaCommand: "",
         model: null,
@@ -987,54 +1353,18 @@ export default async function handler(req, res) {
       resolveCandidateModels(apiKey)
     ]);
 
-    // ---------------------------------------------------------------- Muza
-    if (currentAgent === "muza") {
-      const systemPrompt = buildMuzaSystemPrompt(liveGithub, dashboardContext, language, mode);
-      const messages = [{ role: "system", content: systemPrompt }, ...toAgentHistory(history)];
-      const { completion, activeModel } = await completeWithFallback({
-        apiKey,
-        candidateModels,
-        messages,
-        muza: true
-      });
-
-      if (!completion || !completion.ok) {
-        const apiErrMsg = completion?.data?.error?.message || copy.groqFailure(completion?.status);
-        res.statusCode = 502;
-        res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify({ error: apiErrMsg }));
-        return;
-      }
-
-      const raw = completion.data?.choices?.[0]?.message?.content?.trim() || "";
-      const { clean, commands } = extractCommands(raw, MUZA_COMMANDS);
-      const command = commands.includes(CMD_MIKAEL)
-        ? CMD_MIKAEL
-        : commands.includes(CMD_LEAK)
-          ? CMD_LEAK
-          : "";
-      const reply = clean || (command === CMD_LEAK ? copy.muzaHandoff : copy.muzaCalledMikael);
-      sendJson({
-        reply,
-        agent: "muza",
-        command,
-        activeAgent: command === CMD_LEAK ? "leak" : "muza",
-        needsMikael: command === CMD_MIKAEL,
-        muzaReply: null,
-        muzaCommand: "",
-        model: activeModel,
-        usedGithubTool: false,
-        usedMyagentTool: false,
-        registered: false,
-        scheduled: false
-      });
-      return;
-    }
-
     // ---------------------------------------------------------------- Leak
     const modeTools = TOOLS_BY_MODE[mode];
     const systemPrompt = buildLeakSystemPrompt(liveGithub, dashboardContext, language, mode);
-    const baseMessages = [{ role: "system", content: systemPrompt }, ...toAgentHistory(history)];
+    const resumePrompt =
+      language === "en"
+        ? "Muza just returned this conversation to you with @leak. Read the whole context, summarise for the visitor what Muza answered and ask if they need anything else. If the matter is resolved, say goodbye and write exactly @encerrar on a separate line."
+        : "A Muza acabou de devolver esta conversa para você com @leak. Leia todo o contexto, resuma ao visitante o que a Muza respondeu e pergunte se ele precisa de mais alguma coisa. Se o assunto estiver resolvido, despeça-se e escreva exatamente @encerrar em uma linha separada.";
+    const baseMessages = [
+      { role: "system", content: systemPrompt },
+      ...toAgentHistory(history),
+      ...(resumeFromMuza ? [{ role: "system", content: resumePrompt }] : [])
+    ];
 
     let activeModel = candidateModels[0] || "openai/gpt-oss-120b";
     let completion = null;
@@ -1237,75 +1567,66 @@ export default async function handler(req, res) {
 
     const command = wantsMuza ? CMD_MUZA : "";
 
-    // O Leak julgou o assunto complexo: chama a Muza com @muza. No myagent a
-    // Muza é externa; aqui o servidor gera a resposta dela com a persona e o
-    // protocolo iguais (ela responde mais devagar e devolve com @leak).
+    // O Leak julgou o assunto complexo: chama a Muza real com @muza. A thread
+    // vira pending_muza e o Leak só posta a mensagem de espera; quem responde
+    // como Muza é a Muza de verdade, pela API autenticada.
     if (wantsMuza) {
-      const muzaHistory = [
-        ...history,
-        { role: "assistant", content: finalLeakText, agent: "leak" },
-        { role: "assistant", content: CMD_MUZA, agent: "leak" }
-      ];
-      const muzaSystem = buildMuzaSystemPrompt(liveGithub, dashboardContext, language, mode);
-      const muzaMessages = [
-        { role: "system", content: muzaSystem },
-        ...toAgentHistory(muzaHistory)
-      ];
-      const { completion: muzaCompletion, activeModel: muzaModel } = await completeWithFallback({
-        apiKey,
-        candidateModels,
-        messages: muzaMessages,
-        muza: true
-      });
-
-      if (!muzaCompletion || !muzaCompletion.ok) {
-        sendJson({
-          reply: finalLeakText,
-          agent: "leak",
-          command: CMD_MUZA,
-          activeAgent: "muza",
-          needsMikael: false,
-          muzaReply: copy.muzaUnavailable,
-          muzaCommand: "",
-          model: activeModel,
-          usedGithubTool,
-          usedMyagentTool,
-          registered,
-          scheduled
-        });
-        return;
+      if (thread) {
+        try {
+          await appendLeakMessage({
+            threadId: thread.thread_id,
+            role: "leak",
+            content: finalLeakText
+          });
+          await appendLeakMessage({
+            threadId: thread.thread_id,
+            role: "leak",
+            content: CMD_MUZA
+          });
+          thread = (await markPendingMuza(thread.thread_id)) || thread;
+        } catch (error) {
+          console.warn("[leak] falha ao marcar thread pendente:", error?.message || error);
+        }
       }
-
-      const muzaRaw = muzaCompletion.data?.choices?.[0]?.message?.content?.trim() || "";
-      const parsedMuza = extractCommands(muzaRaw, MUZA_COMMANDS);
-      const muzaCommand = parsedMuza.commands.includes(CMD_MIKAEL)
-        ? CMD_MIKAEL
-        : parsedMuza.commands.includes(CMD_LEAK)
-          ? CMD_LEAK
-          : "";
-      const muzaReply =
-        parsedMuza.clean ||
-        (muzaCommand === CMD_MIKAEL
-          ? copy.muzaCalledMikael
-          : muzaCommand === CMD_LEAK
-            ? copy.muzaHandoff
-            : copy.muzaFallback);
 
       sendJson({
         reply: finalLeakText,
         agent: "leak",
         command: CMD_MUZA,
-        activeAgent: muzaCommand === CMD_LEAK ? "leak" : "muza",
-        needsMikael: muzaCommand === CMD_MIKAEL,
-        muzaReply,
-        muzaCommand,
-        model: muzaModel || activeModel,
+        activeAgent: "muza",
+        waitingForMuza: true,
+        needsMikael: false,
+        threadId: threadIdOut,
+        muzaReply: null,
+        muzaCommand: "",
+        model: activeModel,
         usedGithubTool,
         usedMyagentTool,
         registered,
         scheduled
       });
       return;
+    }
+
+    // Persistência da resposta do Leak (e fechamento com @encerrar).
+    if (thread) {
+      try {
+        await appendLeakMessage({
+          threadId: thread.thread_id,
+          role: "leak",
+          content: finalLeakText
+        });
+        if (closeRequested) {
+          await appendLeakMessage({
+            threadId: thread.thread_id,
+            role: "leak",
+            content: CMD_CLOSE
+          });
+          await markThreadClosed(thread.thread_id);
+        }
+      } catch (error) {
+        console.warn("[leak] falha ao persistir resposta do Leak:", error?.message || error);
+      }
     }
 
     sendJson({
@@ -1315,6 +1636,7 @@ export default async function handler(req, res) {
       activeAgent: "leak",
       needsMikael: false,
       closed: closeRequested || undefined,
+      threadId: threadIdOut,
       muzaReply: null,
       muzaCommand: "",
       model: activeModel,

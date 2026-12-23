@@ -45,6 +45,38 @@ export const SCHEMA_STATEMENTS = [
    )`,
   `CREATE INDEX IF NOT EXISTS chat_messages_chat_idx ON chat_messages (chat_id, criado_em)`,
   `CREATE INDEX IF NOT EXISTS chat_messages_recent_idx ON chat_messages (criado_em DESC)`,
+  // Claim atômico, autor da resposta e idempotência dos recados (Muza/admin).
+  `ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS claimed_at timestamptz`,
+  `ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS claim_token text`,
+  `ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS respondido_por text`,
+  `ALTER TABLE chat_messages ADD COLUMN IF NOT EXISTS idempotency_key text`,
+  `CREATE INDEX IF NOT EXISTS chat_messages_pending_idx ON chat_messages (respondido, criado_em)`,
+  // Conversas ao vivo do Leak (Leak <-> Muza <-> visitante).
+  `CREATE TABLE IF NOT EXISTS leak_threads (
+     thread_id uuid PRIMARY KEY,
+     visitor_name text,
+     mode text NOT NULL DEFAULT 'github',
+     language text NOT NULL DEFAULT 'pt',
+     active_agent text NOT NULL DEFAULT 'leak',
+     status text NOT NULL DEFAULT 'open',
+     needs_mikael boolean NOT NULL DEFAULT false,
+     last_pending_at timestamptz,
+     claimed_at timestamptz,
+     claim_token text,
+     criado_em timestamptz NOT NULL DEFAULT now(),
+     atualizado_em timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS leak_threads_status_idx ON leak_threads (status, atualizado_em DESC)`,
+  `CREATE TABLE IF NOT EXISTS leak_messages (
+     id uuid PRIMARY KEY,
+     thread_id uuid NOT NULL REFERENCES leak_threads (thread_id) ON DELETE CASCADE,
+     role text NOT NULL,
+     content text NOT NULL,
+     idempotency_key text,
+     criado_em timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS leak_messages_thread_idx ON leak_messages (thread_id, criado_em)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS leak_messages_idem_idx ON leak_messages (thread_id, idempotency_key) WHERE idempotency_key IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS presence_sessions (
      session_id text PRIMARY KEY,
      last_seen timestamptz NOT NULL DEFAULT now(),

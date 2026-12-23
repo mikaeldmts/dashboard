@@ -1,6 +1,7 @@
-// Camada de dados do chat do visitante.
-// O armazenamento agora é o Neon PostgreSQL (via /api/chat); o login do painel
-// administrativo continua no Firebase Authentication, em assets/js/auth.js.
+// Camada de dados do chat do visitante (recados e presença).
+// O armazenamento é o Neon PostgreSQL (via /api/chat). O nome do arquivo é
+// legado do Firebase; nenhum SDK do Firebase é usado aqui nem no painel admin
+// (o login do painel usa cookie de sessão via /api/admin-console).
 
 export const DEFAULT_SEND_TIMEOUT_MS = 10_000;
 export const PRESENCE_INTERVAL_MS = 25_000;

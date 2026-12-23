@@ -1011,3 +1011,305 @@ textarea {
     animation: none !important;
   }
 }
+
+/* ================================================================
+   Leak & Muza — painel admin alinhado ao myagent
+   ================================================================ */
+.panel {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+    0 24px 56px -32px rgba(0, 0, 0, 0.9);
+}
+
+.chat-panel {
+  background: rgba(8, 8, 8, 0.82);
+}
+
+.messages-area {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(52, 211, 153, 0.035), transparent 60%),
+    rgba(5, 5, 5, 0.7);
+  gap: 16px;
+}
+
+.list-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px 7px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.list-section-title + .chat-item {
+  border-top: none;
+}
+
+.list-section-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.58rem;
+}
+
+.chat-item.is-pending {
+  border-left-color: var(--amber);
+  background: rgba(251, 191, 36, 0.045);
+}
+
+.chat-item.is-pending:hover {
+  background: rgba(251, 191, 36, 0.07);
+}
+
+.chat-item.thread-item .chat-item-name::before {
+  content: "› ";
+  font-family: var(--mono);
+  color: var(--emerald);
+}
+
+.chat-item.thread-item.is-pending .chat-item-name::before {
+  color: var(--amber);
+}
+
+.chat-badge.pending-muza {
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.chat-badge.open {
+  color: var(--emerald);
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.24);
+}
+
+.chat-item-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.author-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.author-chip.author-muza {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.32);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.author-chip.author-leak {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.author-chip.author-admin {
+  color: #e5e5e5;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.author-chip.author-mikael {
+  color: #c4b5fd;
+  border-color: rgba(196, 181, 253, 0.3);
+  background: rgba(196, 181, 253, 0.08);
+}
+
+.message-group {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(19, 19, 19, 0.55);
+}
+
+.message-group.is-pending {
+  border-color: rgba(251, 191, 36, 0.22);
+  border-left: 2px solid var(--amber);
+  background: rgba(251, 191, 36, 0.035);
+}
+
+.claim-note {
+  align-self: flex-end;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: #fde68a;
+}
+
+.message-item.from-admin.author-muza .message-bubble {
+  border-left: 2px solid var(--amber);
+  background: rgba(251, 191, 36, 0.05);
+}
+
+.message-item.from-admin.author-mikael .message-bubble {
+  border-left: 2px solid #c4b5fd;
+  background: rgba(196, 181, 253, 0.05);
+}
+
+.message-item.from-admin.author-admin .message-bubble {
+  border-left: 2px solid var(--emerald);
+}
+
+.message-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Threads ao vivo (Leak / Muza / Mikael) ---- */
+.thread-summary {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(19, 19, 19, 0.6);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.thread-summary.is-pending {
+  border-color: rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.05);
+  color: #fde68a;
+}
+
+.thread-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+}
+
+.thread-summary.is-pending .thread-status-dot {
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.14);
+  animation: metricPulse 2s ease-in-out infinite;
+}
+
+.thread-message {
+  max-width: min(82%, 680px);
+  align-self: flex-start;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.thread-message.from-visitor {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.thread-message .message-bubble {
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  background: rgba(19, 19, 19, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--text-secondary);
+  border-radius: 10px;
+}
+
+.thread-message.from-visitor .message-bubble {
+  background: rgba(27, 27, 27, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.thread-message.from-leak .message-bubble {
+  border-left: 2px solid var(--emerald);
+}
+
+.thread-message.from-muza .message-bubble {
+  border-left: 2px solid var(--amber);
+  background: rgba(251, 191, 36, 0.045);
+  color: #e8e2d4;
+}
+
+.thread-message.from-mikael .message-bubble {
+  border-left: 2px solid #c4b5fd;
+  background: rgba(196, 181, 253, 0.05);
+}
+
+.thread-message-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.thread-message-time {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.thread-command {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.4);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--emerald);
+}
+
+.thread-command-muza {
+  color: var(--amber);
+}
+
+.thread-command-prompt {
+  font-weight: 400;
+  color: rgba(240, 240, 240, 0.42);
+}
+
+.thread-command-muza .thread-command-prompt {
+  color: var(--amber);
+}
+
+@media (max-width: 860px) {
+  .message-group {
+    padding: 10px;
+  }
+
+  .thread-message {
+    max-width: 94%;
+  }
+}

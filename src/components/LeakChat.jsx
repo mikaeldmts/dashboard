@@ -14,6 +14,32 @@ const QUICK_PROMPT_IDS_GITHUB = [1, 2, 3, 4, 5].map((n) => `leak.quickGithub.${n
 const QUICK_PROMPT_IDS_WORLD = [1, 2, 3, 4, 5].map((n) => `leak.quickWorld.${n}`);
 const COMMAND_MESSAGES = new Set(["@muza", "@leak", "@mikael", "@encerrar"]);
 
+// Polling leve da thread enquanto a Muza real está à frente: 5s → 8s → 10s → 15s,
+// parando quando a aba está oculta (retoma ao voltar) e quando a Muza devolve.
+const MUZA_POLL_DELAYS_MS = [5000, 8000, 10000, 15000];
+const MUZA_SLOW_NOTICE_MS = 30 * 60 * 1000;
+
+function threadStorageKey(mode) {
+  return `leak_thread_id_${mode === "world" ? "world" : "github"}`;
+}
+
+function readStoredThreadId(mode) {
+  try {
+    return window.sessionStorage.getItem(threadStorageKey(mode)) || null;
+  } catch {
+    return null;
+  }
+}
+
+function storeThreadId(mode, threadId) {
+  try {
+    if (threadId) window.sessionStorage.setItem(threadStorageKey(mode), threadId);
+    else window.sessionStorage.removeItem(threadStorageKey(mode));
+  } catch {
+    // sessionStorage indisponível: segue só em memória.
+  }
+}
+
 function normalizeAgent(value) {
   return value === "muza" ? "muza" : "leak";
 }
@@ -146,7 +172,8 @@ function TerminalMessage({ msg, mode, onProgress }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <span className="ot-msg-prompt" aria-hidden="true">
+      <span className="ot-msg-prompt ot-msg-prompt-agent" aria-hidden="true">
+        {isAssistant && <AgentMascot agent={agentKey} state={done ? "idle" : "working"} size={16} />}
         <b>{isAssistant ? agentKey : "visitor"}</b>
         {`@${mode === "github" ? "github" : "world"}:~$`}
       </span>
@@ -238,10 +265,22 @@ function LeakChatBody({
   const [errorText, setErrorText] = useState("");
   const [activeAgent, setActiveAgent] = useState("leak");
   const [needsMikael, setNeedsMikael] = useState(false);
+  const [threadId, setThreadId] = useState(() => readStoredThreadId(mode));
+  const [waitingForMuza, setWaitingForMuza] = useState(false);
+  const [resumePending, setResumePending] = useState(false);
+  const [muzaSlowNotice, setMuzaSlowNotice] = useState(false);
 
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
   const listRef = useRef(null);
+  const messagesRef = useRef(messages);
+  const seenServerIdsRef = useRef(new Set());
+  const muzaSinceRef = useRef(null);
+  const resumedRef = useRef(false);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const hasUserMessages = messages.some((m) => m.role === "user");
   const currentAgent = normalizeAgent(activeAgent);
@@ -264,19 +303,24 @@ function LeakChatBody({
     }
   }, [messages, isThinking, hasUserMessages]);
 
-  async function sendQuestion(questionText) {
+  async function sendQuestion(questionText, options = {}) {
+    const resume = Boolean(options?.resume);
     const trimmed = String(questionText || "").trim();
-    if (!trimmed || isThinking) return;
+    if (isThinking) return;
+    if (!resume && !trimmed) return;
 
-    const userMsg = { id: `user-${Date.now()}`, role: "user", content: trimmed };
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-    setInput("");
+    let nextMessages = messagesRef.current;
+    if (!resume) {
+      const userMsg = { id: `user-${Date.now()}`, role: "user", content: trimmed };
+      nextMessages = [...messagesRef.current, userMsg];
+      messagesRef.current = nextMessages;
+      setMessages(nextMessages);
+      setInput("");
+      // Fire-and-forget: registra a pergunta para as métricas do painel admin.
+      logLeakQuestion({ mode, question: trimmed });
+    }
     setErrorText("");
     setIsThinking(true);
-
-    // Fire-and-forget: registra a pergunta para as métricas do painel admin.
-    logLeakQuestion({ mode, question: trimmed });
 
     try {
       const response = await fetch("/api/leak", {
@@ -285,12 +329,19 @@ function LeakChatBody({
         body: JSON.stringify({
           messages: toApiHistory(nextMessages),
           dashboardContext,
-          language: lang
+          language: lang,
+          thread_id: threadId || undefined,
+          resume_from_muza: resume || undefined
         })
       });
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload?.error || `Erro ${response.status}`);
+
+      if (payload.threadId) {
+        setThreadId(payload.threadId);
+        storeThreadId(mode, payload.threadId);
+      }
 
       const baseTs = Date.now();
       const agentKey = normalizeAgent(payload.agent);
@@ -320,37 +371,167 @@ function LeakChatBody({
         }
       }
 
-      // O Leak chamou a Muza com @muza: ela responde em seguida, com o mascote,
-      // a cor e o ritmo dela, e devolve a conversa ao Leak com @leak (ou chama
-      // o Mikael com @mikael).
-      if (payload.command === "@muza" && payload.muzaReply) {
-        additions.push({
-          id: `assistant-${baseTs}-muza`,
-          role: "assistant",
-          agent: "muza",
-          content: payload.muzaReply,
-          needsMikael: payload.muzaCommand === "@mikael"
-        });
-        if (payload.muzaCommand) {
-          additions.push({
-            id: `cmd-${baseTs}-muza`,
-            kind: "command",
-            role: "assistant",
-            agent: "muza",
-            content: payload.muzaCommand
-          });
-        }
+      if (additions.length) {
+        const next = [...messagesRef.current, ...additions];
+        messagesRef.current = next;
+        setMessages(next);
       }
 
-      setMessages((prev) => [...prev, ...additions]);
-      setActiveAgent(normalizeAgent(payload.activeAgent));
+      const nextAgent = normalizeAgent(payload.activeAgent);
+      const stillWaiting =
+        Boolean(payload.waitingForMuza) || (!payload.closed && nextAgent === "muza");
+      setActiveAgent(nextAgent);
       setNeedsMikael(Boolean(payload.needsMikael));
+      setWaitingForMuza(stillWaiting);
+
+      if (payload.command === "@muza") {
+        // Muza real chamada: marca o início da espera e liga o polling da thread.
+        muzaSinceRef.current = Date.now();
+        resumedRef.current = false;
+      }
+      if (payload.closed) setActiveAgent("leak");
     } catch (err) {
       setErrorText(err?.message || t("leak.connectError"));
     } finally {
       setIsThinking(false);
     }
   }
+
+  // Polling leve da thread enquanto a Muza real está à frente. A resposta dela
+  // chega pela API autenticada e aparece aqui sem recarregar a página.
+  useEffect(() => {
+    if (!waitingForMuza || !threadId) return undefined;
+
+    let cancelled = false;
+    let timer = null;
+    let attempt = 0;
+
+    const schedule = () => {
+      if (cancelled) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+      const delay = MUZA_POLL_DELAYS_MS[Math.min(attempt, MUZA_POLL_DELAYS_MS.length - 1)];
+      attempt += 1;
+      timer = window.setTimeout(poll, delay);
+    };
+
+    const poll = async () => {
+      if (cancelled) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+      try {
+        const response = await fetch(
+          `/api/leak?action=thread&thread_id=${encodeURIComponent(threadId)}`,
+          { headers: { Accept: "application/json" }, cache: "no-store" }
+        );
+        if (!response.ok) throw new Error(`Erro ${response.status}`);
+        const data = await response.json().catch(() => ({}));
+        if (cancelled) return;
+
+        const serverMessages = Array.isArray(data?.messages) ? data.messages : [];
+        const additions = [];
+        let returnedToLeak = false;
+        let calledMikael = false;
+
+        for (const item of serverMessages) {
+          if (!item?.id || seenServerIdsRef.current.has(item.id)) continue;
+          seenServerIdsRef.current.add(item.id);
+          if (item.role !== "muza" && item.role !== "mikael") continue;
+          const content = String(item.content || "").trim();
+          if (!content) continue;
+          if (COMMAND_MESSAGES.has(content)) {
+            if (content === "@leak") returnedToLeak = true;
+            if (content === "@mikael") calledMikael = true;
+            additions.push({
+              id: `srv-${item.id}`,
+              kind: "command",
+              role: "assistant",
+              agent: "muza",
+              content
+            });
+          } else {
+            additions.push({
+              id: `srv-${item.id}`,
+              role: "assistant",
+              agent: "muza",
+              content,
+              needsMikael: item.role === "mikael"
+            });
+          }
+        }
+
+        if (additions.length) {
+          const next = [...messagesRef.current, ...additions];
+          messagesRef.current = next;
+          setMessages(next);
+        }
+
+        const threadState = data?.thread || {};
+        if (threadState.needs_mikael || calledMikael) setNeedsMikael(true);
+
+        const backToLeak =
+          returnedToLeak ||
+          threadState.status === "open" ||
+          threadState.status === "closed" ||
+          threadState.active_agent === "leak";
+
+        if (backToLeak) {
+          setWaitingForMuza(false);
+          setActiveAgent("leak");
+          if (!resumedRef.current) {
+            resumedRef.current = true;
+            // Leak retoma o contexto com o que a Muza respondeu.
+            setResumePending(true);
+          }
+          return;
+        }
+        schedule();
+      } catch {
+        schedule();
+      }
+    };
+
+    const onVisibility = () => {
+      if (typeof document === "undefined" || document.hidden) return;
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      poll();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    schedule();
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitingForMuza, threadId, mode, lang]);
+
+  // Quando a Muza devolve a thread com @leak, o Leak retoma assim que a
+  // requisição atual terminar (sem atropelar uma resposta em andamento).
+  useEffect(() => {
+    if (!resumePending || isThinking || waitingForMuza) return;
+    setResumePending(false);
+    sendQuestion("", { resume: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumePending, isThinking, waitingForMuza]);
+
+  // Passados 30 min de espera, avisa que o recado ficou registrado (a thread
+  // continua pendente para a Muza; nada some).
+  useEffect(() => {
+    if (!waitingForMuza) {
+      setMuzaSlowNotice(false);
+      return undefined;
+    }
+    if (!muzaSinceRef.current) muzaSinceRef.current = Date.now();
+    const tick = () => {
+      setMuzaSlowNotice(Date.now() - (muzaSinceRef.current || Date.now()) > MUZA_SLOW_NOTICE_MS);
+    };
+    tick();
+    const intervalId = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(intervalId);
+  }, [waitingForMuza]);
 
   function handleKeyDown(event) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -361,10 +542,18 @@ function LeakChatBody({
 
   function handleReset() {
     if (isThinking) return;
+    messagesRef.current = [initialMessage];
     setMessages([initialMessage]);
     setErrorText("");
     setActiveAgent("leak");
     setNeedsMikael(false);
+    setWaitingForMuza(false);
+    setResumePending(false);
+    setThreadId(null);
+    storeThreadId(mode, null);
+    seenServerIdsRef.current = new Set();
+    muzaSinceRef.current = null;
+    resumedRef.current = false;
     const isCoarsePointer =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -481,6 +670,29 @@ function LeakChatBody({
               </div>
             )}
           </>
+        )}
+
+        {waitingForMuza && !isThinking && (
+          <motion.div
+            className={`overthinker-thinking leak-thinking-muza leak-awaiting-muza${muzaSlowNotice ? " is-long" : ""}`}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            role="status"
+          >
+            <span className="ot-msg-prompt" aria-hidden="true">
+              <b>muza</b>
+              {`@${mode === "github" ? "github" : "world"}:~$`}
+            </span>
+            <span className="overthinker-thinking-line">
+              <AgentMascot agent="muza" state="working" size={22} />
+              <span className="overthinker-thinking-dots" aria-hidden="true">
+                <span /><span /><span />
+              </span>
+              <span>{needsMikael ? t("leak.mikaelCalledWaiting") : t("leak.awaitingMuza")}</span>
+              <span className="ot-type-caret" aria-hidden="true" />
+            </span>
+            {muzaSlowNotice && <span className="leak-slow-notice">{t("leak.muzaSlowNotice")}</span>}
+          </motion.div>
         )}
 
         {isThinking && (

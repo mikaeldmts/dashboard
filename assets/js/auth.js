@@ -1,116 +1,122 @@
-// Importando funções do Firebase Authentication
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { 
-    getAuth, 
-    signInWithEmailAndPassword, 
-    signOut, 
-    onAuthStateChanged 
-} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+// Autenticação do painel admin via /api/admin-console (email + senha das envs
+// EMAIL_LOGIN_ADMIN/PASSWORD_ADMIN). A sessão é um cookie httpOnly assinado;
+// nenhum SDK do Firebase é usado aqui.
 
-// Configuração do Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyA0VoWMLTJIyI54Pj0P5T75gCH6KpgAcbk",
-  authDomain: "mikaelfmts.firebaseapp.com",
-  projectId: "mikaelfmts",
-  storageBucket: "mikaelfmts.appspot.com",
-  messagingSenderId: "516762612351",
-  appId: "1:516762612351:web:f8a0f229ffd5def8ec054a"
-};
+const LOGIN_PAGE = "login.html";
+const ADMIN_PAGE = "admin-chat.html";
 
-// Inicializa o Firebase
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+async function readJson(response) {
+  return response.json().catch(() => ({}));
+}
 
-// Função para verificar autenticação
-export function checkAuth() {
-    return new Promise((resolve, reject) => {
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // Usuário está logado
-                console.log("Usuário autenticado:", user.email);
-                resolve(user);
-            } else {
-                // Não está logado, redireciona para login
-                console.log("Usuário não autenticado, redirecionando...");
-                window.location.href = 'login.html';
-                reject('Usuário não autenticado');
-            }
-        });
+/** Retorna { email } se a sessão for válida; senão redireciona para o login. */
+export async function checkAuth() {
+  const response = await fetch("/api/admin-console?resource=session", {
+    method: "GET",
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
+    cache: "no-store"
+  });
+  if (!response.ok) {
+    if (!window.location.pathname.includes(LOGIN_PAGE)) {
+      window.location.href = LOGIN_PAGE;
+    }
+    throw Object.assign(new Error("Sessão expirada. Entre novamente no painel."), {
+      status: response.status
     });
+  }
+  const data = await readJson(response);
+  return { email: data.email || "administrador" };
 }
 
-// Função para fazer login
-export function doLogin(email, password) {
-    return signInWithEmailAndPassword(auth, email, password);
-}
-
-// Função para fazer logout
-export function doLogout() {
-    return signOut(auth).then(() => {
-        console.log("Logout realizado com sucesso");
-        window.location.href = 'login.html';
+/** Login com email + senha. Erro genérico único para email ou senha errados. */
+export async function doLogin(email, password) {
+  const response = await fetch("/api/admin-console?resource=login", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+    cache: "no-store"
+  });
+  const data = await readJson(response);
+  if (!response.ok) {
+    throw Object.assign(new Error(data?.error || "Email ou senha inválidos."), {
+      status: response.status
     });
+  }
+  return data;
 }
 
-// Se este script estiver sendo executado na página de login, configura o formulário
-if (window.location.pathname.includes('login.html')) {
-    document.addEventListener('DOMContentLoaded', () => {
-        const loginForm = document.getElementById('login-form');
-        const errorElement = document.getElementById('error-message');
-        
-        // Verifica se já está logado
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // Se já estiver logado, redireciona para admin-chat.html
-                window.location.href = 'admin-chat.html';
-            }
-        });
-        
-        // Configuração do formulário de login
-        if (loginForm) {
-            loginForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                
-                const email = document.getElementById('email').value;
-                const password = document.getElementById('password').value;
-                
-                // Esconde mensagem de erro anterior
-                errorElement.classList.add('hidden');
-                
-                // Tenta fazer login
-                signInWithEmailAndPassword(auth, email, password)
-                    .then(() => {
-                        // Login bem-sucedido, redireciona para o painel
-                        window.location.href = 'admin-chat.html';
-                    })
-                    .catch((error) => {
-                        // Exibe mensagem de erro
-                        let mensagemErro;
-                        
-                        switch(error.code) {
-                            case 'auth/invalid-email':
-                                mensagemErro = 'Email inválido.';
-                                break;
-                            case 'auth/user-disabled':
-                                mensagemErro = 'Esta conta foi desativada.';
-                                break;
-                            case 'auth/user-not-found':
-                                mensagemErro = 'Usuário não encontrado.';
-                                break;
-                            case 'auth/wrong-password':
-                                mensagemErro = 'Senha incorreta.';
-                                break;
-                            case 'auth/too-many-requests':
-                                mensagemErro = 'Muitas tentativas. Tente novamente mais tarde.';
-                                break;
-                            default:
-                                mensagemErro = `Erro no login: ${error.message}`;
-                        }
-                        
-                        errorElement.textContent = mensagemErro;
-                        errorElement.classList.remove('hidden');
-                    });
-            });
+export async function doLogout() {
+  try {
+    await fetch("/api/admin-console?resource=logout", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+  } catch {
+    // Mesmo sem rede, volta para o login.
+  }
+  window.location.href = LOGIN_PAGE;
+}
+
+// Página de login: formulário email + senha e redirecionamento se já logado.
+if (window.location.pathname.includes(LOGIN_PAGE)) {
+  document.addEventListener("DOMContentLoaded", async () => {
+    const loginForm = document.getElementById("login-form");
+    const errorElement = document.getElementById("error-message");
+    const submitButton = document.getElementById("submit-btn");
+
+    // Verifica se já existe sessão válida.
+    try {
+      const response = await fetch("/api/admin-console?resource=session", {
+        method: "GET",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      if (response.ok) {
+        window.location.href = ADMIN_PAGE;
+        return;
+      }
+    } catch {
+      // Sem sessão: segue para o formulário.
+    }
+
+    if (!loginForm) return;
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (errorElement) {
+        errorElement.textContent = "";
+        errorElement.classList.add("hidden");
+      }
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.dataset.label = submitButton.innerHTML;
+        submitButton.textContent = "Entrando...";
+      }
+
+      try {
+        await doLogin(email, password);
+        window.location.href = ADMIN_PAGE;
+      } catch (error) {
+        if (errorElement) {
+          errorElement.textContent = error?.message || "Email ou senha inválidos.";
+          errorElement.classList.remove("hidden");
         }
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          if (submitButton.dataset.label) submitButton.innerHTML = submitButton.dataset.label;
+        }
+      }
     });
+  });
 }

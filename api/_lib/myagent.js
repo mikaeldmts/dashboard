@@ -3,7 +3,7 @@
 // criar anotação (POST /notes). Nunca apaga nem altera registros existentes.
 
 const DEFAULT_BASE_URL = "https://www.mikaeldmts.space/api/v1";
-const SOURCE = "leak";
+const SOURCE = "dashboard/datazeromi";
 const ALLOWED_PATHS = new Set(["/activities", "/notes"]);
 
 // Fuso do Mikael: todo horário sem offset é lido como Fortaleza (UTC-3).
@@ -138,13 +138,13 @@ export async function createMyagentNote({ title, body, source = SOURCE, timeoutM
 }
 
 const ORIGIN_LABELS = {
-  world: "Leak — Realtime World Analysis (datazeromi)",
-  github: "Leak — GitHub Dashboard (datazeromi)",
-  chat: "Chat de recados do site (canto da tela)"
+  world: "Leak — Realtime World Analysis (dashboard/datazeromi)",
+  github: "Leak — GitHub Dashboard (dashboard/datazeromi)",
+  chat: "Chat de recados do site (dashboard/datazeromi)"
 };
 
 export function describeOrigin(mode) {
-  return ORIGIN_LABELS[mode] || "Leak — portfólio datazeromi";
+  return ORIGIN_LABELS[mode] || "Leak — portfólio datazeromi (dashboard/datazeromi)";
 }
 
 // Formata o prazo em pt-BR no horário de Fortaleza (America/Fortaleza, UTC-3),
@@ -193,7 +193,7 @@ function buildConversationNoteBody({
     "Conversa:",
     transcript || "(sem histórico)",
     "",
-    "Registrado automaticamente pelo Leak, o agente pessoal e social do Mikael (portfólio datazeromi)."
+    "Registrado automaticamente pelo Leak, o agente pessoal e social do Mikael (portfólio datazeromi, origem dashboard/datazeromi)."
   ]
     .join("\n")
     .slice(0, 8000);
@@ -307,4 +307,51 @@ export async function registerVisitorMessage({ name, message }) {
     body,
     timeoutMs: 5000
   });
+}
+
+// Registra no hub quando a Muza chama o Mikael (@mikael) numa thread do Leak.
+export async function registerMuzaEscalation({
+  threadId,
+  visitorName,
+  mode = "github",
+  language = "pt",
+  contact,
+  summary,
+  transcript,
+  timeoutMs
+}) {
+  const who = clampText(visitorName, 120) || "Visitante";
+  const cleanContact = clampText(contact, 200);
+  const cleanSummary = clampText(summary, 2000);
+  const body = [
+    "Origem: Muza — dashboard/datazeromi (via Leak)",
+    `Thread: ${cleanTextSafe(threadId, 80) || "não informado"}`,
+    `Nome: ${who}`,
+    `Contato: ${cleanContact || "não informado"}`,
+    `Modo do chat: ${mode === "world" ? "world" : "github"}`,
+    `Idioma: ${language === "en" ? "en" : "pt"}`,
+    cleanSummary ? `Resumo: ${cleanSummary}` : null,
+    "",
+    "Conversa:",
+    transcript || "(sem histórico)",
+    "",
+    "Registrado automaticamente pela Muza ao chamar o Mikael (@mikael) no chat do portfólio (dashboard/datazeromi)."
+  ]
+    .filter((line) => line !== null)
+    .join("\n")
+    .slice(0, 8000);
+
+  return createMyagentNote({
+    title: `Muza chamou o Mikael — ${who}`,
+    body,
+    source: SOURCE,
+    timeoutMs
+  });
+}
+
+function cleanTextSafe(value, maxLength) {
+  return String(value ?? "")
+    .replace(/\u0000/g, "")
+    .trim()
+    .slice(0, maxLength);
 }
