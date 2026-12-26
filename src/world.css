@@ -138,6 +138,34 @@
   border-color: rgba(255, 255, 255, 0.36);
 }
 
+/* Foto extra do perfil no mobile, na área vazia à direita do botão. */
+.welcome-profile-photo {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.welcome-profile-photo .welcome-profile-avatar {
+  width: clamp(44px, 14vw, 60px);
+  height: clamp(44px, 14vw, 60px);
+}
+
+.welcome-profile-photo:hover .welcome-profile-avatar,
+.welcome-profile-photo:focus-visible .welcome-profile-avatar {
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .welcome-profile-photo {
+    display: inline-flex;
+  }
+}
+
 .welcome-main {
   margin: auto 0;
   display: grid;

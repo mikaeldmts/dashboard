@@ -38,8 +38,8 @@ const PROJECT_CATALOG = [
   {
     id: "ferreraz",
     name: "Toca do Coelho",
-    url: "https://ferreraz.vercel.app",
-    host: "ferreraz.vercel.app",
+    url: "https://tocadocoelho.vercel.app",
+    host: "tocadocoelho.vercel.app",
     preview: true
   },
   {
@@ -369,6 +369,21 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             >
               {t("welcome.visitSaas")}
               <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+            <a
+              className="welcome-profile-photo"
+              href={ghProfile.html_url || "https://github.com/mikaeldmts"}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("welcome.profileAria", { login: ghProfile.login })}
+            >
+              <ProfileAvatar
+                className="welcome-profile-avatar"
+                src={ghProfile.avatar_url}
+                alt=""
+                login={ghProfile.login}
+                size={56}
+              />
             </a>
           </div>
 

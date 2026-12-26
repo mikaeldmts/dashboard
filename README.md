@@ -27,7 +27,7 @@ This repository is the code behind that work: a portfolio, an interactive observ
 | Mikael's hub / myagent | [mikaeldmts.space](https://www.mikaeldmts.space) | Hub and API of the Leak & Muza ecosystem. |
 | datazeromi | [datazeromi.vercel.app](https://datazeromi.vercel.app) | This site: portfolio, Realtime World Analysis observatory and Leak & Muza entry points. |
 | 6Point | [6point.vercel.app](https://6point.vercel.app) | Online demo product: an AI second brain with long-term memory, voice mode and a Telegram bot. |
-| Toca do Coelho | [ferreraz.vercel.app](https://ferreraz.vercel.app) | Online demo product: late-night snack bar storefront with menu, opening hours and store status. |
+| Toca do Coelho | [tocadocoelho.vercel.app](https://tocadocoelho.vercel.app) | Online demo product: late-night snack bar storefront with menu, opening hours and store status. |
 | Leak & Muza (myagent) | [myagent-mikael.vercel.app](https://myagent-mikael.vercel.app/) | Full production deployment of the two agents. |
 
 6Point and Toca do Coelho are demo products online. They are published demos, not paying-client statements.

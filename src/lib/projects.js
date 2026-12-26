@@ -26,8 +26,8 @@ const PROJECT_DEFINITIONS = [
     Icon: Layers,
     action: {
       type: "href",
-      href: "https://ferreraz.vercel.app",
-      host: "ferreraz.vercel.app"
+      href: "https://tocadocoelho.vercel.app",
+      host: "tocadocoelho.vercel.app"
     }
   },
   {

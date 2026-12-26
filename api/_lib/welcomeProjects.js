@@ -15,8 +15,8 @@ export const WELCOME_PROJECTS = [
   {
     id: "ferreraz",
     name: "Toca do Coelho",
-    url: "https://ferreraz.vercel.app",
-    host: "ferreraz.vercel.app",
+    url: "https://tocadocoelho.vercel.app",
+    host: "tocadocoelho.vercel.app",
     preview: true
   },
   {
