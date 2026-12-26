@@ -22,6 +22,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { StageBackdrop } from "./StageBackdrop.jsx";
 import { AgentBilling, AgentCallDemo, AgentMarquee } from "./AgentShowcase.jsx";
 import { MascotFigure, MascotPorter } from "./MascotCameo.jsx";
+import { ContributionsCard } from "./ContributionsCard.jsx";
 
 // Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
 // Quais aparecem e em que ordem vem de /api/chat?action=welcome e é editado
@@ -556,6 +557,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             </motion.aside>
           </div>
         </section>
+
+        <ContributionsCard variant="band" />
 
         <AgentMarquee />
 

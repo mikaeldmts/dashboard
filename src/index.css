@@ -2501,3 +2501,218 @@ h2 {
 .ot-terminal.leak-agent-muza .ot-ecosystem-note {
   background: rgba(251, 191, 36, 0.045);
 }
+
+/* ================================================================
+   GitHub contributions heatmap
+   ================================================================ */
+.contrib-band,
+.contrib-card {
+  min-width: 0;
+}
+
+.contrib-band {
+  margin: 8px 0 28px;
+  padding: 26px 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+.contrib-head {
+  min-width: 0;
+}
+
+.contrib-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 8px 0 18px;
+}
+
+.contrib-figure strong {
+  font-family: var(--mono);
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  color: var(--text);
+}
+
+.contrib-figure span {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.contrib-card .contrib-figure {
+  margin-bottom: 14px;
+}
+
+.contrib-card .contrib-figure strong {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.contrib-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(52, 211, 153, 0.45) transparent;
+}
+
+.contrib-plot {
+  width: max-content;
+  min-width: 100%;
+}
+
+.contrib-months,
+.contrib-weeks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 12px;
+  gap: 3px;
+}
+
+.contrib-months {
+  height: 16px;
+  margin-bottom: 6px;
+}
+
+.contrib-months span {
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.contrib-week {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+}
+
+.contrib-cell {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  padding: 0;
+  border-radius: 2px;
+  display: block;
+  animation: contribIn 0.42s var(--ease-out) both;
+  animation-delay: calc(min(var(--col), 16) * 16ms);
+}
+
+button.contrib-cell {
+  cursor: pointer;
+}
+
+button.contrib-cell:hover,
+button.contrib-cell:focus-visible {
+  outline: 1px solid var(--emerald);
+  outline-offset: 1px;
+}
+
+.contrib-cell.is-pad {
+  background: transparent;
+  animation: none;
+}
+
+.contrib-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.contrib-tip {
+  margin: 0;
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  min-height: 1.2em;
+}
+
+.contrib-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.contrib-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: block;
+}
+
+.contrib-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+
+.contrib-stats div {
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.contrib-stats dt {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contrib-stats dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+@keyframes contribIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .contrib-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .contrib-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-cell {
+    animation: none;
+  }
+}
+
+.contrib-band.is-static .contrib-cell,
+.contrib-card.is-static .contrib-cell {
+  animation: none;
+}
+

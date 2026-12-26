@@ -63,7 +63,23 @@ export default {
     "app.status.planetOnline": "Planeta · Online",
     "app.status.libraryOnline": "Biblioteca · Online",
     "app.status.projectsOnline": "Projetos · Online",
-    "skill.desc.default": "Tecnologia utilizada em projetos reais do GitHub."
+    "skill.desc.default": "Tecnologia utilizada em projetos reais do GitHub.",
+    "contrib.kicker": "GitHub · último ano",
+    "contrib.year": "contribuições no último ano",
+    "contrib.aria": "Contribuições do GitHub no último ano",
+    "contrib.less": "Menos",
+    "contrib.more": "Mais",
+    "contrib.hint": "Passe o cursor num dia",
+    "contrib.day": "{date} · {count} contribuições",
+    "contrib.dayOne": "{date} · 1 contribuição",
+    "contrib.dayZero": "{date} · sem contribuições",
+    "contrib.current": "Sequência atual",
+    "contrib.best": "Melhor sequência",
+    "contrib.busiest": "Dia mais ativo",
+    "contrib.busiestValue": "{date} · {count}",
+    "contrib.days": "{count} dias",
+    "contrib.dayUnit": "{count} dia",
+    "contrib.none": "Nenhum"
   },
   en: {
     "hero.kicker": "GitHub Intelligence Panel",
@@ -128,6 +144,22 @@ export default {
     "app.status.planetOnline": "Planet · Online",
     "app.status.libraryOnline": "Library · Online",
     "app.status.projectsOnline": "Projects · Online",
-    "skill.desc.default": "Technology used in real GitHub projects."
+    "skill.desc.default": "Technology used in real GitHub projects.",
+    "contrib.kicker": "GitHub · last year",
+    "contrib.year": "contributions in the last year",
+    "contrib.aria": "GitHub contributions in the last year",
+    "contrib.less": "Less",
+    "contrib.more": "More",
+    "contrib.hint": "Hover a day",
+    "contrib.day": "{date} · {count} contributions",
+    "contrib.dayOne": "{date} · 1 contribution",
+    "contrib.dayZero": "{date} · no contributions",
+    "contrib.current": "Current streak",
+    "contrib.best": "Longest streak",
+    "contrib.busiest": "Most active day",
+    "contrib.busiestValue": "{date} · {count}",
+    "contrib.days": "{count} days",
+    "contrib.dayUnit": "{count} day",
+    "contrib.none": "None"
   }
 };

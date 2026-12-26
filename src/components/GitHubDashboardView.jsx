@@ -7,6 +7,7 @@ import { LanguagesCard } from "./LanguagesCard.jsx";
 import { LeakPanel } from "./LeakChat.jsx";
 import { SkillsGrid } from "./SkillsGrid.jsx";
 import { TelemetryCard } from "./TelemetryCard.jsx";
+import { ContributionsCard } from "./ContributionsCard.jsx";
 import { useI18n } from "../lib/i18n.jsx";
 
 const layoutContainerVariants = {
@@ -68,6 +69,8 @@ export function GitHubDashboardView({
           <HeroCard profile={profile} variants={cardVariants} />
           <TelemetryCard profile={profile} syncedAt={syncedAt} variants={cardVariants} />
         </div>
+
+        <ContributionsCard variant="card" showStats variants={cardVariants} />
 
         <div className="bento-mid">
           <DonutChart
