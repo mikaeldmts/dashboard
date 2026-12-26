@@ -8,6 +8,51 @@ export function getStarRating(percentage) {
   return Math.max(1, Math.min(totalStars, Math.round((percentage / 100) * totalStars)));
 }
 
+// Frentes fixas de operações e dados, sempre no topo do Top Skills do GitHub Dashboard.
+const CORE_SKILLS = [
+  {
+    id: "powerbi",
+    percentage: 95,
+    color: "#f2c811",
+    icon: "chart"
+  },
+  {
+    id: "sap",
+    percentage: 90,
+    color: "#0faaff",
+    icon: "erp"
+  },
+  {
+    id: "automation",
+    percentage: 93,
+    color: "#34d399",
+    icon: "workflow"
+  },
+  {
+    id: "pythonData",
+    percentage: 91,
+    color: "#3776ab",
+    icon: "table"
+  }
+];
+
+export function buildCoreSkills(lang = "pt") {
+  const safeLang = lang === "en" ? "en" : "pt";
+  const type = translate(safeLang, "skills.typeCore");
+  const metric = translate(safeLang, "skills.core.metric");
+  return CORE_SKILLS.map((skill) => ({
+    name: translate(safeLang, `skills.core.${skill.id}.name`),
+    percentage: skill.percentage,
+    type,
+    metric,
+    color: skill.color,
+    icon: skill.icon,
+    description: translate(safeLang, `skills.core.${skill.id}.description`),
+    stars: getStarRating(skill.percentage),
+    core: true
+  }));
+}
+
 export function analyzeSkillsFromRepos(repos = [], lang = "pt") {
   const safeRepos = Array.isArray(repos) ? repos : [];
   const languageStats = {};
@@ -148,7 +193,9 @@ export function analyzeLanguagesForDonut(repos = [], lang = "pt") {
 export function useSkillsAnalysis(repos) {
   const { lang } = useI18n();
   return useMemo(() => {
-    const skills = analyzeSkillsFromRepos(repos, lang);
+    const coreSkills = buildCoreSkills(lang);
+    const autoSkills = analyzeSkillsFromRepos(repos, lang);
+    const skills = [...coreSkills, ...autoSkills];
     const donut = analyzeLanguagesForDonut(repos, lang);
 
     return {

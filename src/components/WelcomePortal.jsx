@@ -229,7 +229,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
     return () => controller.abort();
   }, []);
 
-  const saasUrl = products[0]?.url || PROJECT_CATALOG[0].url;
+  const saasUrl =
+    PROJECT_CATALOG.find((product) => product.id === "6point")?.url || PROJECT_CATALOG[0].url;
 
   useEffect(() => {
     const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
@@ -444,6 +445,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               </div>
 
               <p className="welcome-role-line">{POSITIONING_LINE}</p>
+              <p className="welcome-motto-line">{t("welcome.archLine")}</p>
 
               <h2 className="welcome-subhead">{t("intro.title")}</h2>
               <p className="welcome-lead">

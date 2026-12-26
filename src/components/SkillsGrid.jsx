@@ -1,7 +1,9 @@
 import { motion } from "framer-motion";
 import {
   Atom,
+  Boxes,
   Braces,
+  ChartColumn,
   Code2,
   Container,
   Cpu,
@@ -14,15 +16,26 @@ import {
   Palette,
   Plug,
   Server,
-  Terminal
+  Table2,
+  Terminal,
+  Workflow
 } from "lucide-react";
 import { getSkillMeta, hexToRgb } from "../lib/github.js";
 import { useI18n } from "../lib/i18n.jsx";
 
-function SkillIconGlyph({ skillName, color }) {
+function SkillIconGlyph({ skillName, icon, color }) {
   const meta = getSkillMeta(skillName);
+  const iconKey = icon || meta.icon;
 
-  switch (meta.icon) {
+  switch (iconKey) {
+    case "chart":
+      return <ChartColumn size={17} style={{ color }} aria-hidden="true" />;
+    case "erp":
+      return <Boxes size={17} style={{ color }} aria-hidden="true" />;
+    case "workflow":
+      return <Workflow size={17} style={{ color }} aria-hidden="true" />;
+    case "table":
+      return <Table2 size={17} style={{ color }} aria-hidden="true" />;
     case "js":
     case "ts":
     case "csharp":
@@ -164,7 +177,7 @@ export function SkillsGrid({
                       borderColor: `rgba(${rgb}, 0.3)`
                     }}
                   >
-                    <SkillIconGlyph skillName={skill.name} color={skill.color} />
+                    <SkillIconGlyph skillName={skill.name} icon={skill.icon} color={skill.color} />
                   </span>
                   <h3>{skill.name}</h3>
                 </div>

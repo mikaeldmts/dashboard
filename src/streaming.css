@@ -55,7 +55,7 @@
   object-fit: cover;
 }
 
-/* Previews dos meus SaaS, logo abaixo da janela do My Streaming. */
+/* Previews dos meus produtos demo online, logo abaixo da janela do My Streaming. */
 .welcome-saas-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -618,6 +618,16 @@
   color: var(--muted);
 }
 
+.welcome-motto-line {
+  margin: -10px 0 0;
+  max-width: 620px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
 .welcome-subhead {
   margin: 0;
   max-width: 660px;
