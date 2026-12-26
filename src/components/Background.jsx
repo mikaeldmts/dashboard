@@ -1,8 +1,8 @@
-import { useCallback, useMemo } from "react";
-import { Particles, ParticlesProvider } from "@tsparticles/react";
-import { loadSlim } from "@tsparticles/slim";
+import { lazy, Suspense, useMemo } from "react";
 import { useReducedMotion } from "framer-motion";
 import { getPerfProfile } from "../lib/performance.js";
+
+const ParticleDust = lazy(() => import("./ParticleDust.jsx"));
 
 // Poeira em suspensão no facho do projetor: só tons de cinza.
 const DUST_COLORS = ["#f0f0f0", "#cfcfcf", "#a8a8a8", "#8c8c8c"];
@@ -96,11 +96,6 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
 
 export function Background() {
   const shouldReduceMotion = useReducedMotion();
-
-  const initParticles = useCallback(async (engine) => {
-    await loadSlim(engine);
-  }, []);
-
   const options = useMemo(
     () => createParticlesOptions(Boolean(shouldReduceMotion), getPerfProfile()),
     [shouldReduceMotion]
@@ -115,9 +110,9 @@ export function Background() {
       <div className="ambient-glow ambient-glow-3" />
 
       {!shouldReduceMotion && (
-        <ParticlesProvider init={initParticles}>
-          <Particles id="tsparticles" className="particles-canvas-layer" options={options} />
-        </ParticlesProvider>
+        <Suspense fallback={null}>
+          <ParticleDust options={options} />
+        </Suspense>
       )}
 
       <div className="bg-vignette" />

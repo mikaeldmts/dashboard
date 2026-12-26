@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ExternalLink } from "lucide-react";
+import "../projects.view.css";
 import { getProjects } from "../lib/projects.js";
 import { useI18n } from "../lib/i18n.jsx";
 

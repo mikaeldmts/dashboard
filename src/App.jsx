@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
-import { GitHubDashboardView } from "./components/GitHubDashboardView.jsx";
 import { LeakChat } from "./components/LeakChat.jsx";
 import { MascotOverlay } from "./components/MascotCameo.jsx";
-import { ProjectsView } from "./components/ProjectsView.jsx";
-import { StreamingView } from "./components/StreamingView.jsx";
-import { Topbar } from "./components/Topbar.jsx";
 import { WelcomePortal } from "./components/WelcomePortal.jsx";
-import { WorldAnalysisView } from "./components/WorldAnalysisView.jsx";
 import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 import { useI18n } from "./lib/i18n.jsx";
+
+const GitHubDashboardView = lazy(() => import("./components/GitHubDashboardView.jsx"));
+const ProjectsView = lazy(() => import("./components/ProjectsView.jsx"));
+const StreamingView = lazy(() => import("./components/StreamingView.jsx"));
+const Topbar = lazy(() => import("./components/Topbar.jsx"));
+const WorldAnalysisView = lazy(() => import("./components/WorldAnalysisView.jsx"));
 
 const KNOWN_VIEWS = ["welcome", "world", "github", "projects", "streaming"];
 
@@ -41,6 +42,19 @@ function syncLocation(view) {
 export function App() {
   const { t, lang } = useI18n();
   const [activeView, setActiveView] = useState(resolveInitialView);
+
+  useEffect(() => {
+    const boot = document.getElementById("boot");
+    if (!boot) return undefined;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      boot.remove();
+      return undefined;
+    }
+    boot.classList.add("is-leaving");
+    const timer = window.setTimeout(() => boot.remove(), 180);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => setActiveView(resolveInitialView());
@@ -189,6 +203,7 @@ export function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.28 }}
           >
+            <Suspense fallback={null}>
             <Topbar
               activeView={activeView}
               onSelectView={handleNavigate}
@@ -262,6 +277,7 @@ export function App() {
                 ghStatusText={ghStatusText}
               />
             )}
+            </Suspense>
           </motion.div>
         )}
       </AnimatePresence>

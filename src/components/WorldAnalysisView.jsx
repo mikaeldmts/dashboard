@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import "../world.view.css";
 import {
   Activity,
   ArrowLeft,

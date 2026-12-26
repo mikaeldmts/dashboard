@@ -94,7 +94,9 @@ export default defineConfig(({ mode }) => {
           manualChunks(id) {
             if (!id.includes("node_modules")) return undefined;
             if (id.includes("firebase") || id.includes("@firebase")) return "vendor-firebase";
-            if (id.includes("@tsparticles")) return "vendor-particles";
+            // @tsparticles/react contém "react" no caminho. Se cair no chunk
+            // do React, a abertura volta a pré-carregar as partículas.
+            if (id.includes("@tsparticles")) return undefined;
             if (id.includes("framer-motion") || id.includes("motion-")) return "vendor-motion";
             if (id.includes("d3-") || id.includes("topojson") || id.includes("world-atlas")) return "vendor-globe";
             if (id.includes("@vercel/blob")) return "vendor-blob";

@@ -11,6 +11,8 @@
     "sync:profile": "node ./scripts/sync-profile.mjs"
   },
   "dependencies": {
+    "@fontsource/inter": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
     "@neondatabase/serverless": "^1.2.1",
     "@tsparticles/engine": "^4.6.0",
     "@tsparticles/react": "^4.6.0",

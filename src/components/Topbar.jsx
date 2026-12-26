@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Folder, Globe2, PlaySquare, RefreshCw } from "lucide-react";
+import "../shell.css";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { useI18n } from "../lib/i18n.jsx";

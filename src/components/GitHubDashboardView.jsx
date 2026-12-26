@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Lock } from "lucide-react";
+import "../github-dashboard.css";
 import { DonutChart } from "./DonutChart.jsx";
 import { Footer } from "./Footer.jsx";
 import { HeroCard } from "./HeroCard.jsx";

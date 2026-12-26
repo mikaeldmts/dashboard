@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "./fonts.js";
 import "./index.css";
 import "./world.css";
-import "./github-dashboard.css";
 import "./streaming.css";
 import "./pages.css";
 import "./cinema.css";
