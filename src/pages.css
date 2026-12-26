@@ -774,6 +774,11 @@
     text-align: left;
   }
 
+  /* No mobile a foto do topo sai: fica só no círculo à direita e na linha do nome. */
+  .welcome-hero .welcome-profile-identity .welcome-profile-avatar {
+    display: none;
+  }
+
   .welcome-hero .welcome-main {
     padding-top: 0;
   }
