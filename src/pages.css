@@ -608,6 +608,16 @@
   flex-shrink: 0;
 }
 
+.welcome-role-line {
+  margin: 0;
+  max-width: 680px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
 .welcome-subhead {
   margin: 0;
   max-width: 660px;

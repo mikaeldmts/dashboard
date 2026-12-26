@@ -44,7 +44,7 @@ export default {
       "Use o botão de atualizar para buscar dados novos do GitHub ou da inteligência global; ele pausa quando a API pede uma pausa temporária.",
     "intro.step2.title": "GitHub Dashboard — meu perfil ao vivo",
     "intro.step2.body":
-      "É a minha página principal de engenharia. No topo, o Leak responde suas perguntas sobre a minha trajetória, meus projetos, skills, linguagens e idiomas — com os dados ao vivo do meu perfil no GitHub. Em assuntos específicos e complexos, ele chama a Muza com o comando @muza. Abaixo ficam os cartões: meu perfil, a telemetria com a data da última sincronização, o gráfico das linguagens que uso nos meus repositórios, os cinco idiomas que falo e o meu Top 4 de skills.",
+      "É o meu perfil ao vivo — operações, dados e projetos de IA. No topo, o Leak responde suas perguntas sobre a minha trajetória, meus projetos, skills, linguagens e idiomas — com os dados ao vivo do meu perfil no GitHub. Em assuntos específicos e complexos, ele chama a Muza com o comando @muza. Abaixo ficam os cartões: meu perfil, a telemetria com a data da última sincronização, o gráfico das linguagens que uso nos meus repositórios, os cinco idiomas que falo e o meu Top 4 de skills.",
     "intro.step2.tip1":
       "Passe o mouse nas fatias e na legenda do gráfico de linguagens para ver a porcentagem de cada uma.",
     "intro.step2.tip2":
@@ -65,7 +65,7 @@ export default {
     "intro.step4.tip2": "A busca por texto filtra depois de uma pequena pausa na digitação.",
     "intro.step5.title": "My Projects — meus projetos reunidos",
     "intro.step5.body":
-      "Reuni nessa página todos os meus projetos em produção e experimentos: o Realtime World Analysis, o 6Point, o Ferreraz e o Leak & Muza (myagent). Cada card explica o que o projeto faz, seus destaques e as tecnologias. O observatório abre dentro do datazeromi; os outros projetos abrem em uma nova aba.",
+      "Reuni nessa página todos os meus projetos em produção e experimentos: o Realtime World Analysis, o 6Point, a Toca do Coelho e o Leak & Muza (myagent). Cada card explica o que o projeto faz, seus destaques e as tecnologias. O observatório abre dentro do datazeromi; os outros projetos abrem em uma nova aba.",
     "intro.step5.tip1":
       "Você chega à página My Projects pelo botão da página de boas-vindas ou pelo menu hamburguer.",
     "intro.step5.tip2": "Os mesmos projetos aparecem na lista rápida do menu hamburguer.",
@@ -191,10 +191,10 @@ export default {
     "welcome.previewOpen": "Abrir agora",
     "welcome.previewOpenTab": "Abrir em nova aba",
     "welcome.previewOpenAria": "Abrir {name} em nova aba",
-    "welcome.saas.6point.title": "6Point — meu SaaS em produção",
-    "welcome.saas.6point.frameTitle": "Preview do meu SaaS 6Point",
-    "welcome.saas.ferreraz.title": "Ferreraz — meu SaaS em produção",
-    "welcome.saas.ferreraz.frameTitle": "Preview do meu SaaS Ferreraz",
+    "welcome.saas.6point.title": "6Point — produto demo online",
+    "welcome.saas.6point.frameTitle": "Preview do produto demo 6Point",
+    "welcome.saas.ferreraz.title": "Toca do Coelho — produto demo online",
+    "welcome.saas.ferreraz.frameTitle": "Preview do produto demo Toca do Coelho",
     "welcome.saas.myagent.title": "Leak & Muza — meu ecossistema de IA em produção",
     "welcome.saas.myagent.frameTitle": "Preview do meu ecossistema Leak & Muza",
     "welcome.enterDashboard": "Entrar no Dashboard",
@@ -230,8 +230,8 @@ export default {
     "nav.title": "Mikael · Intelligence Suite",
     "nav.close": "Fechar menu",
     "nav.listAria": "Ambientes do dashboard",
-    "nav.github.badge": "ENGENHARIA",
-    "nav.github.subtitle": "Telemetria de perfil, distribuição de linguagens, idiomas e proficiência",
+    "nav.github.badge": "OPERAÇÕES & DADOS",
+    "nav.github.subtitle": "Perfil ao vivo — operações, dados e projetos de IA: telemetria, linguagens e proficiência",
     "nav.streaming.badge": "CONTEÚDO",
     "nav.streaming.subtitle": "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
     "nav.projects.badge": "PÁGINA",
@@ -298,7 +298,7 @@ export default {
       "Use the refresh button to fetch new GitHub or global intelligence data; it pauses when the API asks for a temporary pause.",
     "intro.step2.title": "GitHub Dashboard — my live profile",
     "intro.step2.body":
-      "It is my main engineering page. At the top, Leak answers your questions about my career, projects, skills, programming languages and spoken languages — using live data from my GitHub profile. For specific and complex matters, he calls Muza with the @muza command. Below are the cards: my profile, telemetry with the last sync date, the chart of languages I use in my repositories, the five languages I speak and my Top 4 skills.",
+      "It is my live profile — operations, data and AI projects. At the top, Leak answers your questions about my career, projects, skills, programming languages and spoken languages — using live data from my GitHub profile. For specific and complex matters, he calls Muza with the @muza command. Below are the cards: my profile, telemetry with the last sync date, the chart of languages I use in my repositories, the five languages I speak and my Top 4 skills.",
     "intro.step2.tip1":
       "Hover over the slices and the legend of the language chart to see the percentage of each one.",
     "intro.step2.tip2":
@@ -319,7 +319,7 @@ export default {
     "intro.step4.tip2": "Text search filters after a short pause in typing.",
     "intro.step5.title": "My Projects — my projects in one place",
     "intro.step5.body":
-      "On this page I gathered all my production projects and experiments: Realtime World Analysis, 6Point, Ferreraz and Leak & Muza (myagent). Each card explains what the project does, its highlights and technologies. The observatory opens inside datazeromi; the other projects open in a new tab.",
+      "On this page I gathered all my production projects and experiments: Realtime World Analysis, 6Point, Toca do Coelho and Leak & Muza (myagent). Each card explains what the project does, its highlights and technologies. The observatory opens inside datazeromi; the other projects open in a new tab.",
     "intro.step5.tip1":
       "You reach the My Projects page from the welcome page button or from the hamburger menu.",
     "intro.step5.tip2": "The same projects appear in the quick list of the hamburger menu.",
@@ -445,10 +445,10 @@ export default {
     "welcome.previewOpen": "Open now",
     "welcome.previewOpenTab": "Open in a new tab",
     "welcome.previewOpenAria": "Open {name} in a new tab",
-    "welcome.saas.6point.title": "6Point — my SaaS in production",
-    "welcome.saas.6point.frameTitle": "Preview of my SaaS 6Point",
-    "welcome.saas.ferreraz.title": "Ferreraz — my SaaS in production",
-    "welcome.saas.ferreraz.frameTitle": "Preview of my SaaS Ferreraz",
+    "welcome.saas.6point.title": "6Point — demo product online",
+    "welcome.saas.6point.frameTitle": "Preview of the 6Point demo product",
+    "welcome.saas.ferreraz.title": "Toca do Coelho — demo product online",
+    "welcome.saas.ferreraz.frameTitle": "Preview of the Toca do Coelho demo product",
     "welcome.saas.myagent.title": "Leak & Muza — my AI ecosystem in production",
     "welcome.saas.myagent.frameTitle": "Preview of my Leak & Muza ecosystem",
     "welcome.enterDashboard": "Enter the Dashboard",
@@ -484,8 +484,8 @@ export default {
     "nav.title": "Mikael · Intelligence Suite",
     "nav.close": "Close menu",
     "nav.listAria": "Dashboard areas",
-    "nav.github.badge": "ENGINEERING",
-    "nav.github.subtitle": "Profile telemetry, language distribution, spoken languages and proficiency",
+    "nav.github.badge": "OPERATIONS & DATA",
+    "nav.github.subtitle": "Live profile — operations, data and AI projects: telemetry, languages and proficiency",
     "nav.streaming.badge": "CONTENT",
     "nav.streaming.subtitle": "Personal library of videos, classes and texts I publish and curate",
     "nav.projects.badge": "PAGE",

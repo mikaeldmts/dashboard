@@ -37,7 +37,7 @@ const PROJECT_CATALOG = [
   },
   {
     id: "ferreraz",
-    name: "Ferreraz",
+    name: "Toca do Coelho",
     url: "https://ferreraz.vercel.app",
     host: "ferreraz.vercel.app",
     preview: true
@@ -142,7 +142,39 @@ function ProfileAvatar({ className, src, alt, login, size }) {
 
 const QUICK_TIP_KEYS = ["intro.tip1", "intro.tip2", "intro.tip3", "intro.tip4"];
 
-const TOOLS = ["React", "Node.js", "Python", "Groq AI", "Firebase", "Vercel", "d3-geo", "REST APIs"];
+const TOOLS = {
+  pt: [
+    "React",
+    "Node.js",
+    "Python",
+    "Power BI",
+    "SQL",
+    "SAP ERP",
+    "Automação de processos",
+    "Groq AI",
+    "Firebase",
+    "Vercel",
+    "d3-geo",
+    "REST APIs"
+  ],
+  en: [
+    "React",
+    "Node.js",
+    "Python",
+    "Power BI",
+    "SQL",
+    "SAP ERP",
+    "Process Automation",
+    "Groq AI",
+    "Firebase",
+    "Vercel",
+    "d3-geo",
+    "REST APIs"
+  ]
+};
+
+const POSITIONING_LINE =
+  "Business Operations & Data Analyst | Process Automation & Applied AI | Power BI, Python, SQL, SAP ERP";
 
 const DOCK_SECTIONS = [
   { id: "welcome-top", key: "welcome.dockHome" },
@@ -395,6 +427,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 />
                 <span className="welcome-identity-name">Mikael F. de Matos · @{ghProfile.login}</span>
               </div>
+
+              <p className="welcome-role-line">{POSITIONING_LINE}</p>
 
               <h2 className="welcome-subhead">{t("intro.title")}</h2>
               <p className="welcome-lead">
@@ -847,7 +881,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           <div className="welcome-tools-block">
             <span className="intro-kicker">{t("welcome.toolsLabel")}</span>
             <div className="welcome-tools-stack">
-              {TOOLS.map((tool) => (
+              {(TOOLS[lang] || TOOLS.pt).map((tool) => (
                 <span key={tool}>{tool}</span>
               ))}
             </div>
