@@ -284,9 +284,11 @@ h2 {
   position: sticky;
   top: 0;
   z-index: 40;
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  background: rgba(10, 10, 10, 0.72);
+  /* WebKit: position:sticky + backdrop-filter, com overflow-x:clip no
+     html/body, para de pintar o miolo da página. O topo continua visível
+     e só sobram camadas próprias (as linhas vivas, que usam máscara).
+     Fundo sólido cobre o que passa por baixo, sem o filtro que dispara o bug. */
+  background: rgba(8, 8, 8, 0.96);
   border-bottom: 1px solid var(--line);
 }
 

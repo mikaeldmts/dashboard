@@ -2,6 +2,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createParticlesOptions } from "../src/components/Background.jsx";
+import { LanguageProvider } from "../src/lib/i18n.jsx";
+import { OpeningGate } from "../src/components/OpeningGate.jsx";
+import { resolveInitialView } from "../src/App.jsx";
 
 function renderStill(ui) {
   return render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -47,5 +50,38 @@ describe("views that leave the opening bundle", () => {
     });
     expect(screen.queryByText("MY STREAMING // PERSONAL LIBRARY")).not.toBeInTheDocument();
     expect(screen.queryByText("3D PLANETARY SENSORS")).not.toBeInTheDocument();
+  });
+});
+
+describe("opening gate", () => {
+  it("shows the first-person door and enters the welcome page", () => {
+    const onEnter = vi.fn();
+    render(
+      <MotionConfig reducedMotion="always">
+        <LanguageProvider initialLanguage="pt">
+          <OpeningGate onEnter={onEnter} />
+        </LanguageProvider>
+      </MotionConfig>
+    );
+    expect(screen.getByRole("heading", { name: "O que é este site?" })).toBeInTheDocument();
+    expect(screen.getByText(/observatório e portfólio de Mikael Ferreira/i)).toBeInTheDocument();
+    expect(screen.getByText(/Hoje eu construo automações, dados e agentes de IA/i)).toBeInTheDocument();
+    screen.getByRole("button", { name: /Entrar/i }).click();
+    expect(onEnter).toHaveBeenCalledTimes(1);
+  });
+
+  it("lands on a direct view and only uses the gate when there is no view", () => {
+    const prev = window.location.href;
+    window.history.replaceState({}, "", "/");
+    expect(resolveInitialView()).toBe("gate");
+    window.history.replaceState({}, "", "/?view=how");
+    expect(resolveInitialView()).toBe("how");
+    window.history.replaceState({}, "", "/?view=intro");
+    expect(resolveInitialView()).toBe("welcome");
+    window.history.replaceState({}, "", "/?view=nope");
+    expect(resolveInitialView()).toBe("welcome");
+    window.history.replaceState({}, "", "/?post=abc");
+    expect(resolveInitialView()).toBe("streaming");
+    window.history.replaceState({}, "", prev);
   });
 });

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
 import { LeakChat } from "./components/LeakChat.jsx";
 import { MascotOverlay } from "./components/MascotCameo.jsx";
 import { WelcomePortal } from "./components/WelcomePortal.jsx";
+import { OpeningGate } from "./components/OpeningGate.jsx";
 import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
@@ -18,6 +19,7 @@ const Topbar = lazy(() => import("./components/Topbar.jsx"));
 const WorldAnalysisView = lazy(() => import("./components/WorldAnalysisView.jsx"));
 
 const KNOWN_VIEWS = [
+  "gate",
   "welcome",
   "world",
   "github",
@@ -38,11 +40,15 @@ function normalizeView(view) {
   return KNOWN_VIEWS.includes(view) ? view : "welcome";
 }
 
-function resolveInitialView() {
-  if (typeof window === "undefined") return "welcome";
+export function resolveInitialView() {
+  if (typeof window === "undefined") return "gate";
   const params = new URLSearchParams(window.location.search);
   if (params.get("post")) return "streaming";
-  return normalizeView(params.get("view"));
+  const raw = params.get("view");
+  // Sem ?view= a abertura é a porta. Link direto (?view=how e os demais) entra na página.
+  if (!raw) return "gate";
+  if (raw === "intro") return "welcome";
+  return KNOWN_VIEWS.includes(raw) ? raw : "welcome";
 }
 
 function syncLocation(view) {
@@ -196,14 +202,14 @@ export function App() {
       <Background />
 
       <AnimatePresence mode="wait">
-        {activeView === "welcome" ? (
-          <motion.div
-            key="welcome-portal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
+        {activeView === "gate" ? (
+          <OpeningGate
+            key="opening-gate"
+            onEnter={() => handleNavigate("welcome")}
+            onNavigate={handleNavigate}
+          />
+        ) : activeView === "welcome" ? (
+          <div key="welcome-portal" className="view-shell">
             <WelcomePortal
               profile={profile}
               onEnterGithub={() => handleNavigate("github")}
@@ -211,15 +217,9 @@ export function App() {
               onEnterStreaming={() => handleNavigate("streaming")}
               onNavigate={handleNavigate}
             />
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            key={`suite-${activeView}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
-          >
+          <div key={`suite-${activeView}`} className="view-shell">
             <Suspense fallback={null}>
             <Topbar
               activeView={activeView}
@@ -286,7 +286,7 @@ export function App() {
               />
             )}
             </Suspense>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
 

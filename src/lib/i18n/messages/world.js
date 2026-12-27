@@ -270,7 +270,7 @@ export default {
     "world.made.kicker": "COMO FOI FEITO",
     "world.made.title": "Como foi feito",
     "world.made.lead":
-      "O Realtime World Analysis lê padrões e acontecimentos do mundo em tempo real, dentro deste portfólio — a análise fica nesta página.",
+      "O Realtime World Analysis lê padrões e acontecimentos do mundo em tempo real, dentro do meu portfólio — a análise fica nesta página.",
     "world.made.whatLabel": "O QUE É",
     "world.made.what":
       "Serve para acompanhar o mundo num só lugar: manchetes, sismos, eventos naturais e, quando um país está aberto, séries macroeconômicas. A página reúne esses sinais e devolve uma síntese com destaques e cenários.",
@@ -591,7 +591,7 @@ export default {
     "world.made.kicker": "HOW IT WAS MADE",
     "world.made.title": "How it was made",
     "world.made.lead":
-      "Realtime World Analysis reads patterns and events in the world in real time, inside this portfolio — the analysis stays on this page.",
+      "Realtime World Analysis reads patterns and events in the world in real time, inside my portfolio — the analysis stays on this page.",
     "world.made.whatLabel": "WHAT IT IS",
     "world.made.what":
       "It is for following the world in one place: headlines, earthquakes, natural events and, when a country is open, macroeconomic series. The page gathers those signals and returns a synthesis with highlights and scenarios.",

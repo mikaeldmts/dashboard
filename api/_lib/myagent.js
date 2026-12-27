@@ -193,7 +193,7 @@ function buildConversationNoteBody({
     "Conversa:",
     transcript || "(sem histórico)",
     "",
-    "Registrado automaticamente pelo Leak, o agente pessoal e social do Mikael (portfólio datazeromi, origem dashboard/datazeromi)."
+    "Registrado automaticamente pelo Leak, meu agente para assuntos simples (meu portfólio datazeromi, origem dashboard/datazeromi)."
   ]
     .join("\n")
     .slice(0, 8000);
@@ -335,14 +335,14 @@ export async function registerMuzaEscalation({
     "Conversa:",
     transcript || "(sem histórico)",
     "",
-    "Registrado automaticamente pela Muza ao chamar o Mikael (@mikael) no chat do portfólio (dashboard/datazeromi)."
+    "Registrado automaticamente pela Muza, minha agente para assuntos complexos, ao me chamar (@mikael) no chat do meu portfólio (dashboard/datazeromi)."
   ]
     .filter((line) => line !== null)
     .join("\n")
     .slice(0, 8000);
 
   return createMyagentNote({
-    title: `Muza chamou o Mikael — ${who}`,
+    title: `A Muza me chamou — ${who}`,
     body,
     source: SOURCE,
     timeoutMs

@@ -16,8 +16,7 @@ import { FALLBACK_PROFILE } from "../lib/constants.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { StageBackdrop } from "./StageBackdrop.jsx";
-import { AgentBilling, AgentCallDemo, AgentMarquee } from "./AgentShowcase.jsx";
-import { MascotFigure, MascotPorter } from "./MascotCameo.jsx";
+import { MascotFigure } from "./MascotCameo.jsx";
 import { AgentLine } from "./AgentLine.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
@@ -73,27 +72,6 @@ const GREETINGS = [
   { lang: "HE", word: "ברוכים הבאים למצפה העולמי", note: "ניתוח עולמי בזמן אמת" }
 ];
 
-const PORTER_POOL = [
-  { targetId: "welcome-agents", lineKey: "mascot.porterAgents", ctaKey: "welcome.dockAgents" },
-  { targetId: "welcome-suite", lineKey: "mascot.porterSuite", ctaKey: "welcome.dockSuite" }
-];
-
-// Duas aparições por visita: sorteia fronteiras, agente e lado.
-function pickPorters() {
-  const pool = [...PORTER_POOL];
-  for (let index = pool.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [pool[index], pool[swap]] = [pool[swap], pool[index]];
-  }
-  return pool.slice(0, 2).map((item) => ({
-    ...item,
-    key: item.targetId,
-    agent: Math.random() < 0.5 ? "leak" : "muza",
-    side: Math.random() < 0.5 ? "left" : "right"
-  }));
-}
-
-// Avatar do GitHub com queda para iniciais quando a imagem não carrega.
 function ProfileAvatar({ className, src, alt, login, size }) {
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
@@ -269,8 +247,6 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
     else if (code === "EN") setLang("en");
   }
 
-  const [porters] = useState(pickPorters);
-
   function goToSection(id) {
     const target = document.getElementById(id);
     if (!target) return;
@@ -283,22 +259,6 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
       return;
     }
     goToSection(item.id);
-  }
-
-  function renderPorter(targetId) {
-    const porter = porters.find((item) => item.targetId === targetId);
-    if (!porter) return null;
-    return (
-      <MascotPorter
-        key={porter.key}
-        agent={porter.agent}
-        side={porter.side}
-        line={t(porter.lineKey)}
-        ctaLabel={t(porter.ctaKey)}
-        tag={t(porter.agent === "leak" ? "mascot.leakTag" : "mascot.muzaTag")}
-        onFollow={() => goToSection(targetId)}
-      />
-    );
   }
 
   return (
@@ -384,7 +344,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           <div className="welcome-main">
             <motion.div
               className="welcome-copy"
-              initial={{ opacity: 0, y: 18 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
@@ -409,7 +369,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                     key={activeGreeting.lang}
                     className="welcome-salutation"
                     dir={activeGreeting.lang === "HE" ? "rtl" : "ltr"}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.24 }}
@@ -477,17 +437,11 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   <span>My Streaming</span>
                 </button>
               </div>
-
-              <AgentBilling />
             </motion.div>
           </div>
         </section>
 
         <ContributionsCard variant="band" />
-
-        <AgentMarquee />
-
-        {renderPorter("welcome-agents")}
 
         <section
           id="welcome-agents"
@@ -501,13 +455,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           </div>
 
           <div className="welcome-agents-grid">
-            <motion.article
-              className="welcome-agent-card welcome-agent-card--leak"
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <article className="welcome-agent-card welcome-agent-card--leak">
               <div className="welcome-agent-head">
                 <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-leak" aria-hidden="true">
                   <MascotFigure agent="leak" size={40} state="idle" />
@@ -526,15 +474,9 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 <li>{t("welcome.agentsLeakTag2")}</li>
                 <li>{t("welcome.agentsLeakTag3")}</li>
               </ul>
-            </motion.article>
+            </article>
 
-            <motion.article
-              className="welcome-agent-card welcome-agent-card--muza"
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <article className="welcome-agent-card welcome-agent-card--muza">
               <div className="welcome-agent-head">
                 <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-muza" aria-hidden="true">
                   <MascotFigure agent="muza" size={40} state="waiting" />
@@ -553,10 +495,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 <li>{t("welcome.agentsMuzaTag2")}</li>
                 <li>{t("welcome.agentsMuzaTag3")}</li>
               </ul>
-            </motion.article>
+            </article>
           </div>
-
-          <AgentCallDemo />
 
           <p className="welcome-agents-flow">{t("welcome.agentsFlow")}</p>
 
@@ -578,8 +518,6 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             </a>
           </div>
         </section>
-
-        {renderPorter("welcome-suite")}
 
         <section
           id="welcome-suite"
@@ -761,8 +699,6 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           </div>
         </section>
       </div>
-
-      <AgentMarquee reverse />
 
       <nav className="welcome-dock" aria-label={t("welcome.dockAria")}>
         {DOCK_SECTIONS.map((item) => (

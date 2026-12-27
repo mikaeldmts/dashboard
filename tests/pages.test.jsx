@@ -74,7 +74,7 @@ describe("portfolio pages", () => {
       "href",
       "https://mikaeldmts.space"
     );
-    expect(screen.getByText(/pode chamar o Mikael em tempo real/i)).toBeInTheDocument();
+    expect(screen.getByText(/pode me chamar em tempo real/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /LinkedIn/i })).toHaveAttribute(
       "href",
       "https://www.linkedin.com/in/mikaelferreira"
@@ -87,7 +87,7 @@ describe("portfolio pages", () => {
 
   it("says what the site is: observatory, portfolio, projects, dashboard, agents and world analysis", () => {
     renderUi(<AboutPage onNavigate={() => {}} />);
-    expect(screen.getByRole("heading", { name: /observatório e o portfólio/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /meu observatório e o meu portfólio/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Projetos" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Leak e Muza" })).toBeInTheDocument();

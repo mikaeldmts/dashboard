@@ -68,12 +68,7 @@ export function Topbar({
 
 
   return (
-    <motion.header
-      className="topbar"
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <header className="topbar">
       <div className={`topbar-inner ${activeView === "world" ? "topbar-inner-wide" : ""}`}>
         <div className="brand">
           {typeof onSelectView === "function" && (
@@ -141,7 +136,7 @@ export function Topbar({
           )}
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 }
 

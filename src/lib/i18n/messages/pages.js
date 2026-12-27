@@ -11,8 +11,15 @@ export default {
     "pages.switch.contact": "Entre em contato",
     "pages.backWelcome": "Voltar às boas-vindas",
 
+    "gate.kicker": "DATAZEROMI",
+    "gate.title": "O que é este site?",
+    "gate.lead": "Você está entrando no observatório e portfólio de Mikael Ferreira.",
+    "gate.body":
+      "São sete anos de operação administrativa, fiscal e logística. Hoje eu construo automações, dados e agentes de IA sobre essa experiência.",
+    "gate.enter": "Entrar",
+
     "welcome.summary":
-      "Observatório e portfólio do Mikael. Aqui ficam o essencial: quem eu sou, o Leak e a Muza, a prévia do My Streaming e a prévia dos projetos. O resto tem página própria.",
+      "O meu observatório e o meu portfólio. Aqui ficam o essencial: quem eu sou, os meus agentes Leak e Muza, a prévia do My Streaming e a prévia dos projetos. O resto tem página própria.",
     "welcome.railNow": "BOAS-VINDAS · RESUMO",
     "welcome.dockHow": "Método",
     "welcome.dockProposal": "Proposta",
@@ -43,9 +50,9 @@ export default {
     "nav.contact.subtitle": "LinkedIn, GitHub e o myagent, onde o Leak e a Muza atendem",
 
     "about.kicker": "O QUE É ESTE SITE",
-    "about.title": "O datazeromi é o observatório e o portfólio do Mikael",
+    "about.title": "O datazeromi é o meu observatório e o meu portfólio",
     "about.lead":
-      "Este site é o lugar onde eu mostro o que construo e o que acompanho no mundo. Não é um produto fechado: é o observatório e o portfólio de Mikael F. de Matos.",
+      "Este site é o lugar onde eu mostro o que construo e o que acompanho no mundo. Não é um produto fechado: é o meu observatório e o meu portfólio.",
     "about.findKicker": "O QUE VOCÊ ENCONTRA",
     "about.findLead": "Quatro portas. Cada uma abre no próprio datazeromi.",
     "about.find.projects.title": "Projetos",
@@ -56,7 +63,7 @@ export default {
       "O GitHub Dashboard é o perfil ao vivo: linguagens de programação, idiomas, informações do perfil e as contribuições do GitHub.",
     "about.find.agents.title": "Leak e Muza",
     "about.find.agents.text":
-      "Leak e Muza são os agentes de inteligência artificial. O Leak recebe, responde e registra. A Muza entra quando o Leak chama, com @muza, em assunto específico e complexo.",
+      "Leak e Muza são os meus agentes de inteligência artificial. O Leak trata de assuntos simples, com um motor de IA via API. A Muza é a minha agente para assuntos mais complexos, com vários motores e normas de segurança.",
     "about.find.world.title": "World Analysis",
     "about.find.world.text":
       "O Realtime World Analysis é o observatório: globo, acontecimentos e leitura do mundo em tempo real. Ele também aparece dentro de My Projects.",
@@ -111,7 +118,7 @@ export default {
       "O aceite é a assinatura da proposta. É ela que abre a imersão e o prazo combinado.",
     "proposal.cta": "Falar pelo myagent",
     "proposal.ctaBody":
-      "Para combinar o escopo, o contato é pelo myagent em mikaeldmts.space. Quem atende é a automação de inteligência artificial — Leak e Muza — e essa automação pode chamar o Mikael em tempo real quando for necessário.",
+      "Para combinar o escopo, o contato é pelo myagent em mikaeldmts.space. Quem atende são os meus agentes — Leak e Muza — e essa automação pode me chamar em tempo real quando for necessário.",
 
     "contact.kicker": "ENTRE EM CONTATO COMIGO",
     "contact.title": "Entre em contato comigo",
@@ -120,7 +127,7 @@ export default {
     "contact.myagent.kicker": "MYAGENT · EM DESTAQUE",
     "contact.myagent.title": "mikaeldmts.space",
     "contact.myagent.body":
-      "Pelo myagent você é atendido pela automação de inteligência artificial do Mikael — o Leak e a Muza. Essa automação pode chamar o Mikael em tempo real quando for necessário.",
+      "Pelo myagent você é atendido pelos meus agentes de inteligência artificial — o Leak e a Muza. Essa automação pode me chamar em tempo real quando for necessário.",
     "contact.linkedin.title": "LinkedIn",
     "contact.linkedin.body": "Perfil profissional: linkedin.com/in/mikaelferreira",
     "contact.github.title": "GitHub",
@@ -138,8 +145,15 @@ export default {
     "pages.switch.contact": "Contact me",
     "pages.backWelcome": "Back to welcome",
 
+    "gate.kicker": "DATAZEROMI",
+    "gate.title": "What is this site?",
+    "gate.lead": "You are entering Mikael Ferreira's observatory and portfolio.",
+    "gate.body":
+      "Seven years in administrative, tax and logistics operations. Today I build automations, data and AI agents on that experience.",
+    "gate.enter": "Enter",
+
     "welcome.summary":
-      "Mikael's observatory and portfolio. What stays here is the short version: who I am, Leak and Muza, the My Streaming preview and the projects preview. The rest has its own page.",
+      "My observatory and my portfolio. What stays here is the short version: who I am, my agents Leak and Muza, the My Streaming preview and the projects preview. The rest has its own page.",
     "welcome.railNow": "WELCOME · SUMMARY",
     "welcome.dockHow": "Method",
     "welcome.dockProposal": "Proposal",
@@ -170,9 +184,9 @@ export default {
     "nav.contact.subtitle": "LinkedIn, GitHub and myagent, where Leak and Muza answer",
 
     "about.kicker": "WHAT THIS SITE IS",
-    "about.title": "datazeromi is Mikael's observatory and portfolio",
+    "about.title": "datazeromi is my observatory and my portfolio",
     "about.lead":
-      "This site is where I show what I build and what I follow in the world. It is not a closed product: it is the observatory and portfolio of Mikael F. de Matos.",
+      "This site is where I show what I build and what I follow in the world. It is not a closed product: it is my observatory and my portfolio.",
     "about.findKicker": "WHAT YOU FIND",
     "about.findLead": "Four doors. Each one opens inside datazeromi.",
     "about.find.projects.title": "Projects",
@@ -183,7 +197,7 @@ export default {
       "GitHub Dashboard is the live profile: programming languages, spoken languages, profile information and GitHub contributions.",
     "about.find.agents.title": "Leak and Muza",
     "about.find.agents.text":
-      "Leak and Muza are the artificial intelligence agents. Leak welcomes, answers and registers. Muza comes in when Leak calls her, with @muza, for a specific and complex matter.",
+      "Leak and Muza are my artificial intelligence agents. Leak handles simple matters, with one AI engine via API. Muza is my agent for more complex matters, with several engines and security rules.",
     "about.find.world.title": "World Analysis",
     "about.find.world.text":
       "Realtime World Analysis is the observatory: globe, events and a reading of the world in real time. It also sits inside My Projects.",
@@ -238,7 +252,7 @@ export default {
       "Acceptance is the signature of the proposal. That signature opens the immersion and the agreed timeline.",
     "proposal.cta": "Talk through myagent",
     "proposal.ctaBody":
-      "To agree the scope, contact is through myagent at mikaeldmts.space. The person is served by the artificial intelligence automation — Leak and Muza — and that automation can call Mikael in real time when needed.",
+      "To agree the scope, contact is through myagent at mikaeldmts.space. My agents — Leak and Muza — take the conversation, and that automation can call me in real time when needed.",
 
     "contact.kicker": "CONTACT ME",
     "contact.title": "Contact me",
@@ -247,7 +261,7 @@ export default {
     "contact.myagent.kicker": "MYAGENT · FEATURED",
     "contact.myagent.title": "mikaeldmts.space",
     "contact.myagent.body":
-      "Through myagent you are served by Mikael's artificial intelligence automation — Leak and Muza. That automation can call Mikael in real time when needed.",
+      "Through myagent you are served by my artificial intelligence agents — Leak and Muza. That automation can call me in real time when needed.",
     "contact.linkedin.title": "LinkedIn",
     "contact.linkedin.body": "Professional profile: linkedin.com/in/mikaelferreira",
     "contact.github.title": "GitHub",

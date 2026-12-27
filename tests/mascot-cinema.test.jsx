@@ -181,7 +181,7 @@ describe("Welcome salutation language", () => {
     const ptTab = screen.getByRole("tab", { name: "PT-BR" });
     fireEvent.click(ptTab);
     expect(ptTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("EM CENA NESTE PORTFÓLIO")).toBeInTheDocument();
-    expect(screen.getByText("Leak e Muza, meus dois agentes de IA")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Leak e Muza, meus agentes" })).toBeInTheDocument();
+    expect(screen.getByText(/O Leak é o meu agente para assuntos simples/i)).toBeInTheDocument();
   });
 });

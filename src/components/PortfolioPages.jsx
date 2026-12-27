@@ -1,5 +1,4 @@
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -113,12 +112,7 @@ export function AboutPage({ onNavigate }) {
   const { t } = useI18n();
 
   return (
-    <motion.main
-      className="doc-page"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <main className="doc-page">
       <PageSwitcher current="about" onNavigate={onNavigate} />
       <header className="doc-hero">
         <div className="doc-hero-copy">
@@ -195,7 +189,7 @@ export function AboutPage({ onNavigate }) {
           ))}
         </ul>
       </section>
-    </motion.main>
+    </main>
   );
 }
 
@@ -203,12 +197,7 @@ export function HowPage({ onNavigate }) {
   const { t } = useI18n();
 
   return (
-    <motion.main
-      className="doc-page"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <main className="doc-page">
       <PageSwitcher current="how" onNavigate={onNavigate} />
       <header className="doc-hero">
         <div className="doc-hero-copy">
@@ -244,7 +233,7 @@ export function HowPage({ onNavigate }) {
           <strong>{t("dashboard.how.commitLabel")}</strong> {t("dashboard.how.commit")}
         </p>
       </DocPrint>
-    </motion.main>
+    </main>
   );
 }
 
@@ -252,12 +241,7 @@ export function ProposalPage({ onNavigate }) {
   const { t } = useI18n();
 
   return (
-    <motion.main
-      className="doc-page"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <main className="doc-page">
       <PageSwitcher current="proposal" onNavigate={onNavigate} />
       <header className="doc-hero">
         <div className="doc-hero-copy">
@@ -349,7 +333,7 @@ export function ProposalPage({ onNavigate }) {
           {t("proposal.ctaBody")} {MYAGENT_URL}
         </p>
       </DocPrint>
-    </motion.main>
+    </main>
   );
 }
 
@@ -357,12 +341,7 @@ export function ContactPage({ onNavigate }) {
   const { t } = useI18n();
 
   return (
-    <motion.main
-      className="doc-page"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <main className="doc-page">
       <PageSwitcher current="contact" onNavigate={onNavigate} />
       <header className="doc-hero">
         <div className="doc-hero-copy">
@@ -408,7 +387,7 @@ export function ContactPage({ onNavigate }) {
           </span>
         </a>
       </div>
-    </motion.main>
+    </main>
   );
 }
 
