@@ -1,23 +1,23 @@
-// Mensagens da seção "Como eu trabalho" (boas-vindas e dashboard).
+// Mensagens de "Como eu trabalho": ponte curta nas boas-vindas e método completo na página própria.
 export default {
   pt: {
-    // ---------------------------------------------------- Boas-vindas (curta)
     "welcome.how.kicker": "QUEM SOU EU E COMO EU TRABALHO",
     "welcome.how.who":
       "Sete anos de operação administrativa, fiscal e logística; hoje construo automações e agentes de IA sobre essa experiência.",
-    "welcome.how.step1": "Imersão na rotina real",
-    "welcome.how.step2": "Mapeamento com número",
-    "welcome.how.step3": "Priorização validada com o gestor",
-    "welcome.how.step4": "Protótipo com o usuário do lado",
-    "welcome.how.step5": "Entrega com dono e medição",
-    "welcome.how.commitLabel": "COMPROMISSO · 30 DIAS",
-    "welcome.how.commit": "Em 30 dias, o mapa completo e a primeira automação rodando.",
+    "welcome.how.bridge":
+      "O método completo, a proposta comercial e o contato ficam em páginas próprias. Escolha por onde seguir.",
+    "welcome.how.linkAbout": "O que é este site",
+    "welcome.how.linkHow": "Como eu trabalho",
+    "welcome.how.linkProposal": "Proposta comercial",
+    "welcome.how.linkContact": "Entre em contato comigo",
 
-    // ------------------------------------------------------ Dashboard (detalhe)
     "dashboard.how.kicker": "COMO EU TRABALHO",
     "dashboard.how.title": "Como eu trabalho",
     "dashboard.how.lead":
       "Cinco etapas para automatizar rotinas reais, sempre com número antes de construir.",
+    "dashboard.how.summary":
+      "Cinco etapas, com número antes de construir. O detalhe, o compromisso de 30 dias e os sete anos de operação ficam na página própria.",
+    "dashboard.how.open": "Abrir a página Como eu trabalho",
     "dashboard.how.step1.title": "Imersão",
     "dashboard.how.step1.body":
       "Sento com quem executa, observo a rotina de verdade — não o processo do papel — e anoto onde o tempo some: tarefa repetitiva, copiar e colar entre sistemas, conferência manual, espera por informação. Uma a três semanas numa empresa pequena.",
@@ -41,19 +41,20 @@ export default {
     "welcome.how.kicker": "WHO I AM AND HOW I WORK",
     "welcome.how.who":
       "Seven years in administrative, tax and logistics operations; today I build automations and AI agents on top of that experience.",
-    "welcome.how.step1": "Immersion in the real routine",
-    "welcome.how.step2": "Mapping with numbers",
-    "welcome.how.step3": "Prioritization validated with the manager",
-    "welcome.how.step4": "Prototype with the user beside me",
-    "welcome.how.step5": "Delivery with an owner and measurement",
-    "welcome.how.commitLabel": "COMMITMENT · 30 DAYS",
-    "welcome.how.commit": "In 30 days, the complete map and the first automation running.",
+    "welcome.how.bridge":
+      "The full method, the commercial proposal and contact each have their own page. Choose where to go next.",
+    "welcome.how.linkAbout": "What this site is",
+    "welcome.how.linkHow": "How I work",
+    "welcome.how.linkProposal": "Commercial proposal",
+    "welcome.how.linkContact": "Contact me",
 
-    // ------------------------------------------------------ Dashboard (detail)
     "dashboard.how.kicker": "HOW I WORK",
     "dashboard.how.title": "How I work",
     "dashboard.how.lead":
       "Five steps to automate real routines, always with numbers before building.",
+    "dashboard.how.summary":
+      "Five steps, with numbers before building. The detail, the 30-day commitment and the seven years of operations live on their own page.",
+    "dashboard.how.open": "Open the How I work page",
     "dashboard.how.step1.title": "Immersion",
     "dashboard.how.step1.body":
       "I sit with the people who do the work, watch the real routine — not the process on paper — and note where time disappears: repetitive tasks, copy and paste between systems, manual checks, waiting for information. One to three weeks in a small company.",

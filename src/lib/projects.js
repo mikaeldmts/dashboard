@@ -1,6 +1,6 @@
 import { ExternalLink, Globe2, Layers, Sparkles } from "lucide-react";
 
-// Meus projetos em produção e experimentos. A mesma lista alimenta a página
+// Demonstrações online e o observatório. A mesma lista alimenta a página
 // dedicada My Projects e a lista rápida do menu hamburguer, em português e inglês.
 const PROJECT_DEFINITIONS = [
   {

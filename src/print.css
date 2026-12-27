@@ -4,7 +4,8 @@
    print, com tipografia de relatório e quebras de página controladas.
    ================================================================ */
 
-.world-report-portal {
+.world-report-portal,
+.doc-print-portal {
   display: none;
 }
 
@@ -21,11 +22,13 @@
     overflow: visible !important;
   }
 
-  body > *:not(.world-report-portal) {
+  body > *:not(.world-report-portal):not(.doc-print-portal) {
     display: none !important;
   }
 
-  .world-report-portal {
+  .world-report-portal,
+  .doc-print-portal,
+  .doc-print-portal[hidden] {
     display: block !important;
   }
 
@@ -328,6 +331,71 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 7pt;
     letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4b5563;
+  }
+
+  .doc-print {
+    display: block;
+    background: #ffffff;
+    color: #111827;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .doc-print-kicker {
+    margin: 0 0 2mm;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #4b5563;
+  }
+
+  .doc-print h1 {
+    margin: 0 0 5mm;
+    font-size: 22pt;
+    line-height: 1.15;
+  }
+
+  .doc-print h2 {
+    margin: 5mm 0 1.5mm;
+    font-size: 13pt;
+    line-height: 1.25;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .doc-print p,
+  .doc-print li {
+    margin: 0 0 2mm;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-print ol,
+  .doc-print ul {
+    margin: 0 0 3mm;
+    padding-left: 5mm;
+  }
+
+  .doc-print li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 2.5mm;
+  }
+
+  .doc-print strong {
+    display: block;
+  }
+
+  .doc-print-foot {
+    margin-top: 8mm;
+    padding-top: 3mm;
+    border-top: 1pt solid #111827;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8pt;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #4b5563;
   }

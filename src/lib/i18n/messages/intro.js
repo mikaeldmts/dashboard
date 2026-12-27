@@ -32,13 +32,13 @@ export default {
       "O datazeromi também é um observatório: eu acompanho geopolítica, economia, tecnologia, clima e sensores sísmicos em tempo real num globo 3D, com análises e previsões geradas por IA.",
     "intro.about3.title": "Meu hub de conteúdo, projetos e IA",
     "intro.about3.text":
-      "Aqui também ficam minha biblioteca de vídeos e textos (My Streaming), meus projetos em produção (My Projects) e o Leak e a Muza, meu ecossistema de IA que conversa com você em vários pontos do site.",
+      "Aqui também ficam minha biblioteca de vídeos e textos (My Streaming), as demonstrações online em My Projects e o Leak e a Muza, meu ecossistema de IA que conversa com você em vários pontos do site.",
     "intro.sec2Kicker": "04 · INSTRUÇÕES",
     "intro.sec2Title": "Como usar o datazeromi",
     "intro.sec2Lead": "Sete passos rápidos para você circular por todos os ambientes sem se perder.",
     "intro.step1.title": "O mapa da navegação",
     "intro.step1.body":
-      "Dentro dos ambientes, o menu hamburguer fica no canto superior esquerdo. Ele abre a lista com o GitHub Dashboard, o My Projects (que também expande a lista rápida dos meus projetos), o My Streaming e os atalhos para voltar às boas-vindas ou rever esta introdução. No topo direito ficam o indicador de status da conexão e o botão de atualizar os dados do ambiente atual.",
+      "Dentro dos ambientes, o menu hamburguer fica no canto superior esquerdo. A parte nova do menu, nesta ordem, é: o que é este site, como eu trabalho, proposta comercial e entre em contato comigo. Junto dela ficam o GitHub Dashboard, o My Projects (que também expande a lista rápida dos projetos) e o My Streaming, além do atalho para voltar às boas-vindas. No topo direito ficam o idioma, o indicador de status e, quando o ambiente tem dados ao vivo, o botão de atualizar.",
     "intro.step1.tip1": "Clique no menu hamburguer para trocar de ambiente a qualquer momento.",
     "intro.step1.tip2":
       "Use o botão de atualizar para buscar dados novos do GitHub ou da inteligência global; ele pausa quando a API pede uma pausa temporária.",
@@ -65,7 +65,7 @@ export default {
     "intro.step4.tip2": "A busca por texto filtra depois de uma pequena pausa na digitação.",
     "intro.step5.title": "My Projects — meus projetos reunidos",
     "intro.step5.body":
-      "Reuni nessa página todos os meus projetos em produção e experimentos: o Realtime World Analysis, o 6Point, a Toca do Coelho e o Leak & Muza (myagent). Cada card explica o que o projeto faz, seus destaques e as tecnologias. O observatório abre dentro do datazeromi; os outros projetos abrem em uma nova aba.",
+      "Reuni nessa página o Realtime World Analysis e as demonstrações online: Overthinker/myagent, 6Point e Toca do Coelho. O datazeromi é o observatório e o portfólio onde elas aparecem. Cada card explica o que o projeto faz. O observatório abre dentro do datazeromi; as demonstrações abrem em uma nova aba.",
     "intro.step5.tip1":
       "Você chega à página My Projects pelo botão da página de boas-vindas ou pelo menu hamburguer.",
     "intro.step5.tip2": "Os mesmos projetos aparecem na lista rápida do menu hamburguer.",
@@ -76,7 +76,7 @@ export default {
       "Se quiser agendar uma entrevista ou conversa, diga o assunto e responda as perguntas do Leak.",
     "intro.step7.title": "Boas-vindas — a porta de entrada",
     "intro.step7.body":
-      "A página de boas-vindas é o portal principal do datazeromi — e você está nela agora: aqui ficam os três botões de acesso rápido — Entrar no Dashboard (abre o GitHub Dashboard), My Projects (abre a minha página de projetos) e My Streaming (abre a minha biblioteca) — além de uma prévia dos meus produtos demo online, do último vídeo que publiquei e deste guia completo.",
+      "A página de boas-vindas é a porta de entrada: nome, foto, posicionamento, a prévia do último vídeo do My Streaming, a prévia dos projetos e a explicação do Leak e da Muza. O bloco curto de quem eu sou aponta para as páginas do método, da proposta, do contato e desta explicação do site.",
     "intro.step7.tip1":
       "Você pode voltar às boas-vindas depois pelo menu hamburguer, em \"Voltar à página de boas-vindas\".",
     "intro.sec3Kicker": "05 · DICAS",
@@ -87,7 +87,7 @@ export default {
       "O datazeromi funciona no computador e no celular: o globo, os cartões e os filtros se ajustam à tela.",
     "intro.tip3": "Pressione Esc para fechar o menu hamburguer.",
     "intro.tip4":
-      "Você pode rever este guia quando quiser: ele fica no menu hamburguer, em \"Rever a página de introdução\".",
+      "Você pode rever este guia quando quiser: ele fica na página O que é este site, no menu hamburguer.",
     "intro.ctaAria": "Ações finais de boas-vindas",
     "intro.ctaKicker": "TUDO PRONTO · ESCOLHA POR ONDE COMEÇAR",
     "intro.ctaTitle": "Agora pode entrar.",
@@ -236,7 +236,7 @@ export default {
     "nav.streaming.badge": "CONTEÚDO",
     "nav.streaming.subtitle": "Biblioteca pessoal de vídeos, aulas e textos publicados e curados por mim",
     "nav.projects.badge": "PÁGINA",
-    "nav.projects.subtitle": "Minha página dedicada aos projetos em produção e experimentos",
+    "nav.projects.subtitle": "Página do observatório em tempo real e das demonstrações online",
     "nav.collapseProjects": "Recolher lista de projetos",
     "nav.expandProjects": "Expandir lista de projetos",
     "nav.reviewIntro": "Rever a página de introdução",
@@ -244,16 +244,16 @@ export default {
     "nav.footnote": "Dados globais & IA sincronizados em tempo real",
 
     // ------------------------------------------------------------- ProjectsView
-    "projects.kicker": "MY PROJECTS // PORTFÓLIO EM PRODUÇÃO",
+    "projects.kicker": "MY PROJECTS // DEMONSTRAÇÕES ONLINE",
     "projects.title": "Meus projetos",
-    "projects.lead": "Reuni nesta página os projetos que eu construí e coloquei no ar. Alguns abrem dentro do próprio datazeromi, como o meu observatório; os outros abrem em uma nova aba, prontos para você testar.",
+    "projects.lead": "Reuni nesta página o observatório em tempo real e as demonstrações online. O Realtime World Analysis abre dentro do datazeromi. Overthinker/myagent, 6Point e Toca do Coelho abrem em uma nova aba.",
     "projects.statsAria": "Resumo dos meus projetos",
     "projects.statProjects": "projetos",
     "projects.statInside": "dentro do portfólio",
-    "projects.statOutside": "em produção fora do portfólio",
+    "projects.statOutside": "demonstrações online",
     "projects.listAria": "Lista dos meus projetos",
     "projects.techAria": "Tecnologias de {name}",
-    "projects.foot": "Meus projetos em produção e experimentos · atualizados sempre que entra algo novo no ar"
+    "projects.foot": "Demonstrações online e o observatório em tempo real · atualizados sempre que entra algo novo no ar"
   },
   en: {
     // ---------------------------------------------------------------- IntroPage
@@ -287,13 +287,13 @@ export default {
       "datazeromi is also an observatory: I follow geopolitics, economy, technology, climate and seismic sensors in real time on a 3D globe, with analyses and forecasts generated by AI.",
     "intro.about3.title": "My hub for content, projects and AI",
     "intro.about3.text":
-      "This is also where my library of videos and texts (My Streaming), my production projects (My Projects) and Leak and Muza live — my AI ecosystem that talks to you in several parts of the site.",
+      "This is also where my library of videos and texts (My Streaming), the online demos in My Projects and Leak and Muza live — my AI ecosystem that talks to you in several parts of the site.",
     "intro.sec2Kicker": "04 · INSTRUCTIONS",
     "intro.sec2Title": "How to use datazeromi",
     "intro.sec2Lead": "Seven quick steps so you can move through every area without getting lost.",
     "intro.step1.title": "The navigation map",
     "intro.step1.body":
-      "Inside the areas, the hamburger menu is in the top-left corner. It opens the list with GitHub Dashboard, My Projects (which also expands the quick list of my projects), My Streaming and shortcuts to go back to the welcome page or review this introduction. On the top right are the connection status indicator and the button to refresh the data of the current area.",
+      "Inside the areas, the hamburger menu is in the top-left corner. The new part of the menu, in this order, is: what this site is, how I work, commercial proposal and contact me. Alongside it are GitHub Dashboard, My Projects (which also expands the quick project list) and My Streaming, plus the shortcut back to the welcome page. On the top right are the language switch, the status indicator and, when the area has live data, the refresh button.",
     "intro.step1.tip1": "Click the hamburger menu to switch areas at any time.",
     "intro.step1.tip2":
       "Use the refresh button to fetch new GitHub or global intelligence data; it pauses when the API asks for a temporary pause.",
@@ -320,7 +320,7 @@ export default {
     "intro.step4.tip2": "Text search filters after a short pause in typing.",
     "intro.step5.title": "My Projects — my projects in one place",
     "intro.step5.body":
-      "On this page I gathered all my production projects and experiments: Realtime World Analysis, 6Point, Toca do Coelho and Leak & Muza (myagent). Each card explains what the project does, its highlights and technologies. The observatory opens inside datazeromi; the other projects open in a new tab.",
+      "On this page I gathered Realtime World Analysis and the online demos: Overthinker/myagent, 6Point and Toca do Coelho. datazeromi is the observatory and portfolio where they appear. Each card explains what the project does. The observatory opens inside datazeromi; the demos open in a new tab.",
     "intro.step5.tip1":
       "You reach the My Projects page from the welcome page button or from the hamburger menu.",
     "intro.step5.tip2": "The same projects appear in the quick list of the hamburger menu.",
@@ -331,7 +331,7 @@ export default {
       "If you want to schedule an interview or conversation, tell me the subject and answer Leak's questions.",
     "intro.step7.title": "Welcome — the entrance",
     "intro.step7.body":
-      "The welcome page is the main datazeromi portal — and you are on it right now: it has the three quick access buttons — Enter the Dashboard (opens GitHub Dashboard), My Projects (opens my projects page) and My Streaming (opens my library) — plus a preview of my demo products online, the last video I published and this full guide.",
+      "The welcome page is the front door: name, photo, positioning, a preview of the latest My Streaming video, a preview of the projects and the explanation of Leak and Muza. The short block about who I am points to the pages for the method, the proposal, contact and this explanation of the site.",
     "intro.step7.tip1":
       "You can return to the welcome page later from the hamburger menu, under \"Back to the welcome page\".",
     "intro.sec3Kicker": "05 · TIPS",
@@ -342,7 +342,7 @@ export default {
       "datazeromi works on desktop and mobile: the globe, cards and filters adapt to the screen.",
     "intro.tip3": "Press Esc to close the hamburger menu.",
     "intro.tip4":
-      "You can review this guide anytime: it is in the hamburger menu, under \"Review the introduction page\".",
+      "You can review this guide anytime: it lives on the What this site is page, in the hamburger menu.",
     "intro.ctaAria": "Final welcome actions",
     "intro.ctaKicker": "ALL SET · CHOOSE WHERE TO START",
     "intro.ctaTitle": "Now you can come in.",
@@ -491,7 +491,7 @@ export default {
     "nav.streaming.badge": "CONTENT",
     "nav.streaming.subtitle": "Personal library of videos, classes and texts I publish and curate",
     "nav.projects.badge": "PAGE",
-    "nav.projects.subtitle": "My dedicated page for production projects and experiments",
+    "nav.projects.subtitle": "Page for the real-time observatory and the online demos",
     "nav.collapseProjects": "Collapse project list",
     "nav.expandProjects": "Expand project list",
     "nav.reviewIntro": "Review the introduction page",
@@ -499,15 +499,15 @@ export default {
     "nav.footnote": "Global data & AI synced in real time",
 
     // ------------------------------------------------------------- ProjectsView
-    "projects.kicker": "MY PROJECTS // PRODUCTION PORTFOLIO",
+    "projects.kicker": "MY PROJECTS // ONLINE DEMOS",
     "projects.title": "My projects",
-    "projects.lead": "On this page I gathered the projects I built and shipped. Some open inside datazeromi itself, like my observatory; the others open in a new tab, ready for you to try.",
+    "projects.lead": "On this page I gathered the real-time observatory and the online demos. Realtime World Analysis opens inside datazeromi. Overthinker/myagent, 6Point and Toca do Coelho open in a new tab.",
     "projects.statsAria": "Summary of my projects",
     "projects.statProjects": "projects",
     "projects.statInside": "inside the portfolio",
-    "projects.statOutside": "in production outside the portfolio",
+    "projects.statOutside": "online demos",
     "projects.listAria": "List of my projects",
     "projects.techAria": "Technologies of {name}",
-    "projects.foot": "My production projects and experiments · updated whenever something new goes live"
+    "projects.foot": "Online demos and the real-time observatory · updated whenever something new goes live"
   }
 };

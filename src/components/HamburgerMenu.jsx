@@ -1,7 +1,22 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Compass, ExternalLink, Folder, PlaySquare, Sparkles, Terminal, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Compass,
+  ExternalLink,
+  FileText,
+  Folder,
+  Info,
+  Mail,
+  PlaySquare,
+  Route,
+  Sparkles,
+  Terminal,
+  X
+} from "lucide-react";
+import "../shell.css";
 import { getProjectMenuItems } from "../lib/projects.js";
 import { useI18n } from "../lib/i18n.jsx";
 
@@ -16,6 +31,13 @@ const MENU_ITEMS = [
     title: "My Streaming",
     Icon: PlaySquare
   }
+];
+
+export const INSTITUTIONAL_ITEMS = [
+  { id: "about", Icon: Info },
+  { id: "how", Icon: Route },
+  { id: "proposal", Icon: FileText },
+  { id: "contact", Icon: Mail }
 ];
 
 export function HamburgerMenu({ activeView, onSelectView }) {
@@ -96,6 +118,36 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                   </div>
 
                   <nav className="nav-drawer-list" aria-label={t("nav.listAria")}>
+                    {INSTITUTIONAL_ITEMS.map(({ id, Icon }) => {
+                      const isActive = activeView === id;
+                      return (
+                        <button
+                          key={id}
+                          id={`nav-option-${id}`}
+                          type="button"
+                          className={`nav-drawer-item ${isActive ? "active" : ""}`}
+                          onClick={() => handlePick(id)}
+                          aria-current={isActive ? "page" : undefined}
+                        >
+                          <div className="nav-drawer-item-icon">
+                            <Icon size={19} aria-hidden="true" />
+                          </div>
+                          <div className="nav-drawer-item-body">
+                            <div className="nav-drawer-item-top">
+                              <strong>{t(`nav.${id}.title`)}</strong>
+                              <span className="nav-drawer-badge">{t(`nav.${id}.badge`)}</span>
+                            </div>
+                            <p>{t(`nav.${id}.subtitle`)}</p>
+                          </div>
+                          {isActive && (
+                            <span className="nav-drawer-check" aria-hidden="true">
+                              <Check size={15} />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+
                     {MENU_ITEMS.map(({ id, title, Icon }) => {
                       const isActive = activeView === id;
                       return (
@@ -244,15 +296,6 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                   </nav>
 
                   <div className="nav-drawer-footer">
-                    <button
-                      id="nav-option-intro"
-                      type="button"
-                      className="nav-drawer-welcome-btn"
-                      onClick={() => handlePick("welcome", "intro-o-que-e")}
-                    >
-                      <Sparkles size={15} aria-hidden="true" />
-                      <span>{t("nav.reviewIntro")}</span>
-                    </button>
                     <button
                       id="nav-option-welcome"
                       type="button"

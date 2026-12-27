@@ -1173,3 +1173,350 @@
     animation: none !important;
   }
 }
+
+.welcome-how-bridge {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.welcome-how-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.welcome-how-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(28, 28, 28, 0.78);
+  color: #f2f2f2;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.welcome-how-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.welcome-how-link:hover {
+  border-color: rgba(240, 240, 240, 0.4);
+}
+
+@media (max-width: 640px) {
+  .welcome-how-link {
+    flex: 1 1 100%;
+  }
+}
+
+/* Páginas próprias: o que é, método, proposta, contato */
+.doc-page {
+  width: min(980px, calc(100% - 32px));
+  margin: 22px auto 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.doc-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.doc-switch button {
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 18, 18, 0.72);
+  color: #cfcfcf;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.doc-switch button.is-current {
+  color: #f5f5f5;
+  border-color: rgba(240, 240, 240, 0.42);
+  background: rgba(240, 240, 240, 0.12);
+}
+
+.doc-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(165deg, rgba(23, 23, 23, 0.84) 0%, rgba(14, 14, 14, 0.9) 100%);
+}
+
+.doc-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.doc-kicker {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.doc-hero h1,
+.doc-block-head h2,
+.doc-card h2,
+.doc-card h3,
+.doc-card-edge h2 {
+  margin: 0;
+  color: #f5f5f5;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.doc-hero h1 {
+  font-size: clamp(1.45rem, 3vw, 2.1rem);
+  line-height: 1.15;
+}
+
+.doc-hero p,
+.doc-card p,
+.doc-note,
+.doc-cta p,
+.doc-block-head p,
+.contact-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.doc-agents {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.doc-pdf-btn,
+.doc-text-btn,
+.work-method-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 240, 240, 0.28);
+  background: rgba(240, 240, 240, 0.08);
+  color: #f5f5f5;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.doc-text-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+  background: transparent;
+}
+
+.doc-block,
+.doc-card,
+.doc-cta,
+.contact-card {
+  min-width: 0;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 16, 16, 0.78);
+}
+
+.doc-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doc-block-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-grid,
+.contact-grid,
+.doc-stack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.doc-grid,
+.contact-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.doc-stack {
+  grid-template-columns: 1fr;
+}
+
+.doc-card,
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.doc-card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(240, 240, 240, 0.22);
+  color: #d4d4d4;
+}
+
+.doc-card-edge {
+  border-color: rgba(240, 240, 240, 0.28);
+}
+
+.doc-invest,
+.doc-terms,
+.intro-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.doc-invest li,
+.doc-terms li {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.doc-invest strong {
+  display: block;
+  color: #f3f3f3;
+}
+
+.doc-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.contact-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contact-card.is-featured {
+  grid-column: 1 / -1;
+  border-color: rgba(240, 240, 240, 0.38);
+  background: linear-gradient(165deg, rgba(32, 32, 32, 0.92), rgba(12, 12, 12, 0.94));
+}
+
+.contact-card strong {
+  font-size: 1.15rem;
+  color: #f5f5f5;
+  overflow-wrap: anywhere;
+}
+
+.contact-card-agents {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e8e8e8;
+}
+
+.doc-page .intro-steps {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .doc-page {
+    width: min(980px, calc(100% - 24px));
+    margin-top: 16px;
+  }
+
+  .doc-hero,
+  .doc-card,
+  .doc-block,
+  .doc-cta,
+  .contact-card {
+    padding: 14px;
+  }
+
+  .doc-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-card.is-featured {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-page,
+  .doc-page *,
+  .welcome-how-link,
+  .doc-switch button,
+  .doc-pdf-btn,
+  .doc-text-btn,
+  .contact-card {
+    transition: none !important;
+    animation: none !important;
+  }
+}

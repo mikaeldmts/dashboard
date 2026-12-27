@@ -451,6 +451,14 @@
   }
 }
 
+.work-method-open {
+  align-self: flex-start;
+}
+
+.work-method-summary .work-method-heading p {
+  max-width: 68ch;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .work-method,
   .work-method * {

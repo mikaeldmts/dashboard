@@ -9,7 +9,7 @@ import { LeakPanel } from "./LeakChat.jsx";
 import { SkillsGrid } from "./SkillsGrid.jsx";
 import { TelemetryCard } from "./TelemetryCard.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
-import { WorkMethodSection } from "./HowIWork.jsx";
+import { DashboardHowSummary } from "./HowIWork.jsx";
 import { useI18n } from "../lib/i18n.jsx";
 
 const layoutContainerVariants = {
@@ -39,7 +39,8 @@ export function GitHubDashboardView({
   totalLanguagesCount,
   totalBytes,
   chartNote,
-  ghStatusText
+  ghStatusText,
+  onSelectView
 }) {
   const { t } = useI18n();
   return (
@@ -94,7 +95,10 @@ export function GitHubDashboardView({
           variants={cardVariants}
         />
 
-        <WorkMethodSection variants={cardVariants} />
+        <DashboardHowSummary
+          variants={cardVariants}
+          onOpen={() => onSelectView?.("how")}
+        />
       </div>
 
       <Footer />

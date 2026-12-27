@@ -3,15 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  Compass,
-  Cpu,
   Folder,
-  Globe2,
   MessageSquare,
   Play,
   PlaySquare,
   Radio,
-  ShieldAlert,
   Sparkles,
   Terminal
 } from "lucide-react";
@@ -24,6 +20,7 @@ import { AgentBilling, AgentCallDemo, AgentMarquee } from "./AgentShowcase.jsx";
 import { MascotFigure, MascotPorter } from "./MascotCameo.jsx";
 import { AgentLine } from "./AgentLine.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
+import { HamburgerMenu } from "./HamburgerMenu.jsx";
 import { WelcomeHow } from "./HowIWork.jsx";
 
 // Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
@@ -76,26 +73,9 @@ const GREETINGS = [
   { lang: "HE", word: "ברוכים הבאים למצפה העולמי", note: "ניתוח עולמי בזמן אמת" }
 ];
 
-const ABOUT_CARDS = [
-  { id: "about1", Icon: Cpu },
-  { id: "about2", Icon: Globe2 },
-  { id: "about3", Icon: Sparkles }
-];
-
-const GUIDE_STEPS = [
-  { id: "01", key: "step1", Icon: Compass, tipCount: 2 },
-  { id: "02", key: "step2", Icon: Terminal, tipCount: 2 },
-  { id: "03", key: "step3", Icon: Globe2, tipCount: 3 },
-  { id: "04", key: "step4", Icon: PlaySquare, tipCount: 2 },
-  { id: "05", key: "step5", Icon: Folder, tipCount: 2 },
-  { id: "06", key: "step6", Icon: MessageSquare, tipCount: 1 },
-  { id: "07", key: "step7", Icon: Sparkles, tipCount: 1 }
-];
-
 const PORTER_POOL = [
   { targetId: "welcome-agents", lineKey: "mascot.porterAgents", ctaKey: "welcome.dockAgents" },
-  { targetId: "welcome-suite", lineKey: "mascot.porterSuite", ctaKey: "welcome.dockSuite" },
-  { targetId: "intro-dicas", lineKey: "mascot.porterTips", ctaKey: "welcome.dockTips" }
+  { targetId: "welcome-suite", lineKey: "mascot.porterSuite", ctaKey: "welcome.dockSuite" }
 ];
 
 // Duas aparições por visita: sorteia fronteiras, agente e lado.
@@ -142,8 +122,6 @@ function ProfileAvatar({ className, src, alt, login, size }) {
   );
 }
 
-const QUICK_TIP_KEYS = ["intro.tip1", "intro.tip2", "intro.tip3", "intro.tip4"];
-
 const TOOLS = {
   pt: [
     "React",
@@ -180,18 +158,19 @@ const POSITIONING_LINE =
 
 const DOCK_SECTIONS = [
   { id: "welcome-top", key: "welcome.dockHome" },
-  { id: "intro-o-que-e", key: "welcome.dockAbout" },
   { id: "welcome-agents", key: "welcome.dockAgents" },
   { id: "welcome-suite", key: "welcome.dockSuite" },
-  { id: "intro-como-usar", key: "welcome.dockGuide" },
-  { id: "intro-dicas", key: "welcome.dockTips" }
+  { id: "page-about", key: "welcome.dockAbout", view: "about" },
+  { id: "page-how", key: "welcome.dockHow", view: "how" },
+  { id: "page-proposal", key: "welcome.dockProposal", view: "proposal" },
+  { id: "page-contact", key: "welcome.dockContact", view: "contact" }
 ];
 
 function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnterStreaming }) {
+export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnterStreaming, onNavigate }) {
   const { t, lang, setLang } = useI18n();
   const locale = lang === "en" ? "en-US" : "pt-BR";
   const ghProfile = profile?.avatar_url ? profile : FALLBACK_PROFILE;
@@ -256,7 +235,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
       },
       { rootMargin: "-40% 0px -50% 0px", threshold: 0 }
     );
-    DOCK_SECTIONS.forEach(({ id }) => {
+    DOCK_SECTIONS.forEach(({ id, view }) => {
+      if (view) return;
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -269,7 +249,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-      if (max > 0 && window.scrollY >= max - 120) setActiveSection("intro-dicas");
+      if (max > 0 && window.scrollY >= max - 120) setActiveSection("welcome-suite");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -297,6 +277,14 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
     target.scrollIntoView({ block: "start" });
   }
 
+  function goToDock(item) {
+    if (item.view) {
+      onNavigate?.(item.view);
+      return;
+    }
+    goToSection(item.id);
+  }
+
   function renderPorter(targetId) {
     const porter = porters.find((item) => item.targetId === targetId);
     if (!porter) return null;
@@ -318,16 +306,19 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
       <div className="welcome-shell welcome-shell--journey">
         <header className="welcome-rail">
           <div className="welcome-rail-brand">
+            {typeof onNavigate === "function" && (
+              <HamburgerMenu activeView="welcome" onSelectView={onNavigate} />
+            )}
             <span className="welcome-rail-code">{t("welcome.railCode")}</span>
             <span className="welcome-rail-sep" aria-hidden="true">
               /
             </span>
-            <span className="welcome-rail-sub">{t("intro.railSub")}</span>
+            <span className="welcome-rail-sub">{t("welcome.railSub")}</span>
           </div>
           <div className="welcome-rail-end">
             <div className="welcome-rail-step">
               <Sparkles size={12} aria-hidden="true" />
-              <span>{t("intro.railStep")}</span>
+              <span>{t("welcome.railNow")}</span>
             </div>
             <LanguageSwitcher />
             <div className="welcome-rail-clock" aria-live="off">
@@ -448,18 +439,9 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
 
               <p className="welcome-role-line">{POSITIONING_LINE}</p>
               <p className="welcome-motto-line">{t("welcome.archLine")}</p>
+              <p className="welcome-lead">{t("welcome.summary")}</p>
 
-              <WelcomeHow />
-
-              <h2 className="welcome-subhead">{t("intro.title")}</h2>
-              <p className="welcome-lead">
-                {t("intro.lead1a")}
-                <strong>Mikael F. de Matos</strong>
-                {t("intro.lead1b")}
-                <strong>datazeromi</strong>
-                {t("intro.lead1c")}
-              </p>
-              <p className="welcome-lead welcome-lead-secondary">{t("intro.lead2")}</p>
+              <WelcomeHow onNavigate={onNavigate} />
 
               <div className="welcome-cta-row">
                 <motion.button
@@ -496,150 +478,14 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 </button>
               </div>
 
-              <div className="welcome-hero-actions">
-                <a
-                  className="intro-toc-link"
-                  href="#intro-o-que-e"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goToSection("intro-o-que-e");
-                  }}
-                >
-                  <span>{t("intro.tocCta")}</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </a>
-              </div>
-
               <AgentBilling />
-
-              <nav className="intro-toc welcome-toc" aria-label={t("intro.tocLabel")}>
-                <a
-                  href="#intro-o-que-e"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goToSection("intro-o-que-e");
-                  }}
-                >
-                  {t("intro.tocWhat")}
-                </a>
-                <a
-                  href="#welcome-agents"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goToSection("welcome-agents");
-                  }}
-                >
-                  {t("welcome.tocAgents")}
-                </a>
-                <a
-                  href="#welcome-suite"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goToSection("welcome-suite");
-                  }}
-                >
-                  {t("welcome.tocSuite")}
-                </a>
-                <a
-                  href="#intro-como-usar"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goToSection("intro-como-usar");
-                  }}
-                >
-                  {t("intro.tocHow")}
-                </a>
-                <a
-                  href="#intro-dicas"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    goToSection("intro-dicas");
-                  }}
-                >
-                  {t("intro.tocTips")}
-                </a>
-              </nav>
             </motion.div>
-
-            <motion.aside
-              className="welcome-spec-panel"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              aria-label={t("welcome.specAria")}
-            >
-              <div className="welcome-spec-header">
-                <span>{t("welcome.specKicker")}</span>
-                <strong>{t("welcome.specTitle")}</strong>
-              </div>
-
-              <div className="welcome-spec-list">
-                <div className="welcome-spec-item">
-                  <div className="welcome-spec-icon">
-                    <Compass size={17} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h2>Realtime World Analysis</h2>
-                    <p>{t("welcome.spec1.text")}</p>
-                  </div>
-                </div>
-
-                <div className="welcome-spec-item welcome-spec-item--agents">
-                  <div className="welcome-spec-icon welcome-spec-icon--duo">
-                    <MascotFigure agent="leak" size={24} state="idle" />
-                    <MascotFigure agent="muza" size={24} state="waiting" />
-                  </div>
-                  <div>
-                    <div className="welcome-spec-title-row">
-                      <h2>Leak &amp; Muza</h2>
-                      <span className="welcome-agent-mini is-leak">Leak</span>
-                      <span className="welcome-agent-mini is-muza">Muza</span>
-                    </div>
-                    <p>{t("welcome.spec2.text")}</p>
-                  </div>
-                </div>
-
-                <div className="welcome-spec-item">
-                  <div className="welcome-spec-icon">
-                    <ShieldAlert size={17} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h2>{t("welcome.spec3.title")}</h2>
-                    <p>{t("welcome.spec3.text")}</p>
-                  </div>
-                </div>
-              </div>
-            </motion.aside>
           </div>
         </section>
 
         <ContributionsCard variant="band" />
 
         <AgentMarquee />
-
-        <section
-          id="intro-o-que-e"
-          className="intro-section welcome-section"
-          aria-labelledby="intro-o-que-e-title"
-        >
-          <div className="intro-section-head">
-            <span className="intro-kicker">{t("intro.sec1Kicker")}</span>
-            <h2 id="intro-o-que-e-title">{t("intro.sec1Title")}</h2>
-            <p>{t("intro.sec1Lead")}</p>
-          </div>
-
-          <div className="intro-about-grid">
-            {ABOUT_CARDS.map(({ id, Icon }) => (
-              <article key={id} className="intro-about-card">
-                <span className="intro-about-icon">
-                  <Icon size={18} aria-hidden="true" />
-                </span>
-                <h3>{t(`intro.${id}.title`)}</h3>
-                <p>{t(`intro.${id}.text`)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
 
         {renderPorter("welcome-agents")}
 
@@ -914,107 +760,20 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             </div>
           </div>
         </section>
-
-        <section
-          id="intro-como-usar"
-          className="intro-section welcome-section"
-          aria-labelledby="intro-como-usar-title"
-        >
-          <div className="intro-section-head">
-            <span className="intro-kicker">{t("intro.sec2Kicker")}</span>
-            <h2 id="intro-como-usar-title">{t("intro.sec2Title")}</h2>
-            <p>{t("intro.sec2Lead")}</p>
-          </div>
-
-          <ol className="intro-steps">
-            {GUIDE_STEPS.map(({ id, key, Icon, tipCount }) => (
-              <motion.li
-                key={id}
-                className="intro-step"
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="intro-step-side">
-                  <span className="intro-step-num">{id}</span>
-                  <span className="intro-step-icon">
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                </div>
-                <div className="intro-step-body">
-                  <h3>{t(`intro.${key}.title`)}</h3>
-                  <p>{t(`intro.${key}.body`)}</p>
-                  {tipCount > 0 && (
-                    <ul className="intro-step-tips">
-                      {Array.from({ length: tipCount }).map((_, tipIndex) => (
-                        <li key={tipIndex}>{t(`intro.${key}.tip${tipIndex + 1}`)}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </motion.li>
-            ))}
-          </ol>
-        </section>
-
-        {renderPorter("intro-dicas")}
-
-        <section
-          id="intro-dicas"
-          className="intro-section welcome-section"
-          aria-labelledby="intro-dicas-title"
-        >
-          <div className="intro-section-head">
-            <span className="intro-kicker">{t("intro.sec3Kicker")}</span>
-            <h2 id="intro-dicas-title">{t("intro.sec3Title")}</h2>
-          </div>
-          <ul className="intro-tips-list">
-            {QUICK_TIP_KEYS.map((tipKey) => (
-              <li key={tipKey}>{t(tipKey)}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section
-          className="intro-cta-panel welcome-section welcome-final-cta"
-          aria-label={t("intro.ctaAria")}
-        >
-          <div className="intro-cta-copy">
-            <span className="intro-kicker">{t("intro.ctaKicker")}</span>
-            <h2>{t("intro.ctaTitle")}</h2>
-            <p>{t("intro.ctaBody")}</p>
-          </div>
-          <div className="welcome-final-actions">
-            <button type="button" className="intro-cta-btn" onClick={onEnterGithub}>
-              <Sparkles size={17} aria-hidden="true" />
-              <span>{t("intro.ctaBtn")}</span>
-              <ArrowRight size={16} className="intro-cta-arrow" aria-hidden="true" />
-            </button>
-            <button type="button" className="welcome-secondary-btn" onClick={onEnterProjects}>
-              <Folder size={14} aria-hidden="true" />
-              <span>My Projects</span>
-            </button>
-            <button type="button" className="welcome-secondary-btn" onClick={onEnterStreaming}>
-              <PlaySquare size={14} aria-hidden="true" />
-              <span>My Streaming</span>
-            </button>
-          </div>
-        </section>
       </div>
 
       <AgentMarquee reverse />
 
       <nav className="welcome-dock" aria-label={t("welcome.dockAria")}>
-        {DOCK_SECTIONS.map(({ id, key }) => (
+        {DOCK_SECTIONS.map((item) => (
           <button
-            key={id}
+            key={item.id}
             type="button"
-            className={`welcome-dock-btn ${activeSection === id ? "active" : ""}`}
-            onClick={() => goToSection(id)}
-            aria-current={activeSection === id ? "true" : undefined}
+            className={`welcome-dock-btn ${!item.view && activeSection === item.id ? "active" : ""}`}
+            onClick={() => goToDock(item)}
+            aria-current={!item.view && activeSection === item.id ? "true" : undefined}
           >
-            {t(key)}
+            {t(item.key)}
           </button>
         ))}
       </nav>

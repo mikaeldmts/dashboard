@@ -1,9 +1,20 @@
 import { motion } from "framer-motion";
-import { Folder, Globe2, PlaySquare, RefreshCw } from "lucide-react";
+import { FileText, Folder, Globe2, Info, Mail, PlaySquare, RefreshCw, Route } from "lucide-react";
 import "../shell.css";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { useI18n } from "../lib/i18n.jsx";
+
+const VIEW_COPY = {
+  world: { kicker: "topbar.kicker.world", title: "topbar.title.world" },
+  streaming: { kicker: "topbar.kicker.streaming", title: "topbar.title.streaming" },
+  projects: { kicker: "topbar.kicker.projects", title: "topbar.title.projects" },
+  github: { kicker: "topbar.kicker.github", title: "topbar.title.github" },
+  about: { kicker: "topbar.kicker.about", title: "topbar.title.about" },
+  how: { kicker: "topbar.kicker.how", title: "topbar.title.how" },
+  proposal: { kicker: "topbar.kicker.proposal", title: "topbar.title.proposal" },
+  contact: { kicker: "topbar.kicker.contact", title: "topbar.title.contact" }
+};
 
 function GitHubMark() {
   return (
@@ -19,6 +30,17 @@ function GitHubMark() {
   );
 }
 
+function BrandIcon({ view }) {
+  if (view === "world") return <Globe2 size={18} aria-hidden="true" />;
+  if (view === "streaming") return <PlaySquare size={18} aria-hidden="true" />;
+  if (view === "projects") return <Folder size={18} aria-hidden="true" />;
+  if (view === "about") return <Info size={18} aria-hidden="true" />;
+  if (view === "how") return <Route size={18} aria-hidden="true" />;
+  if (view === "proposal") return <FileText size={18} aria-hidden="true" />;
+  if (view === "contact") return <Mail size={18} aria-hidden="true" />;
+  return <GitHubMark />;
+}
+
 export function Topbar({
   activeView = "github",
   onSelectView,
@@ -29,9 +51,7 @@ export function Topbar({
   onRefresh
 }) {
   const { t } = useI18n();
-  const isWorld = activeView === "world";
-  const isStreaming = activeView === "streaming";
-  const isProjects = activeView === "projects";
+  const copy = VIEW_COPY[activeView] || VIEW_COPY.github;
   const isHealthy = statusVariant === "online" || statusVariant === "cache";
   const isBusy = isLoading || statusVariant === "updating" || statusVariant === "connecting";
   const resolvedStatusText = statusText ?? t("topbar.connecting");
@@ -39,10 +59,10 @@ export function Topbar({
   const refreshLabel = isRateLimited
     ? t("topbar.rateLimited")
     : isBusy
-      ? isWorld
+      ? activeView === "world"
         ? t("topbar.syncingWorld")
         : t("topbar.syncingGithub")
-      : isWorld
+      : activeView === "world"
         ? t("topbar.refreshWorld")
         : t("topbar.refreshGithub");
 
@@ -54,7 +74,7 @@ export function Topbar({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className={`topbar-inner ${isWorld ? "topbar-inner-wide" : ""}`}>
+      <div className={`topbar-inner ${activeView === "world" ? "topbar-inner-wide" : ""}`}>
         <div className="brand">
           {typeof onSelectView === "function" && (
             <HamburgerMenu activeView={activeView} onSelectView={onSelectView} />
@@ -65,35 +85,11 @@ export function Topbar({
             whileHover={{ scale: 1.06, rotate: 4 }}
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
           >
-            {isWorld ? (
-              <Globe2 size={18} aria-hidden="true" />
-            ) : isStreaming ? (
-              <PlaySquare size={18} aria-hidden="true" />
-            ) : isProjects ? (
-              <Folder size={18} aria-hidden="true" />
-            ) : (
-              <GitHubMark />
-            )}
+            <BrandIcon view={activeView} />
           </motion.div>
           <div className="brand-meta">
-            <span className="brand-kicker">
-              {isWorld
-                ? t("topbar.kicker.world")
-                : isStreaming
-                  ? t("topbar.kicker.streaming")
-                  : isProjects
-                    ? t("topbar.kicker.projects")
-                    : t("topbar.kicker.github")}
-            </span>
-            <span className="brand-title">
-              {isWorld
-                ? t("topbar.title.world")
-                : isStreaming
-                  ? t("topbar.title.streaming")
-                  : isProjects
-                    ? t("topbar.title.projects")
-                    : t("topbar.title.github")}
-            </span>
+            <span className="brand-kicker">{t(copy.kicker)}</span>
+            <span className="brand-title">{t(copy.title)}</span>
           </div>
         </div>
 

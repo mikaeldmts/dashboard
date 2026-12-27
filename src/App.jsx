@@ -13,10 +13,24 @@ import { useI18n } from "./lib/i18n.jsx";
 const GitHubDashboardView = lazy(() => import("./components/GitHubDashboardView.jsx"));
 const ProjectsView = lazy(() => import("./components/ProjectsView.jsx"));
 const StreamingView = lazy(() => import("./components/StreamingView.jsx"));
+const PortfolioPages = lazy(() => import("./components/PortfolioPages.jsx"));
 const Topbar = lazy(() => import("./components/Topbar.jsx"));
 const WorldAnalysisView = lazy(() => import("./components/WorldAnalysisView.jsx"));
 
-const KNOWN_VIEWS = ["welcome", "world", "github", "projects", "streaming"];
+const KNOWN_VIEWS = [
+  "welcome",
+  "world",
+  "github",
+  "projects",
+  "streaming",
+  "about",
+  "how",
+  "proposal",
+  "contact"
+];
+
+const STATIC_VIEWS = new Set(["streaming", "projects", "about", "how", "proposal", "contact"]);
+const PAGE_VIEWS = new Set(["about", "how", "proposal", "contact"]);
 
 function normalizeView(view) {
   // As antigas rotas "intro" e "welcome" agora apontam para a página única de boas-vindas.
@@ -120,6 +134,8 @@ export function App() {
       ? "offline"
       : "online";
 
+  const isStaticView = STATIC_VIEWS.has(activeView);
+
   // Minimal world context snapshot passed to Leak (World view mode only)
   const worldSnapshot = useMemo(() => {
     if (activeView !== "world") return null;
@@ -193,6 +209,7 @@ export function App() {
               onEnterGithub={() => handleNavigate("github")}
               onEnterProjects={() => handleNavigate("projects")}
               onEnterStreaming={() => handleNavigate("streaming")}
+              onNavigate={handleNavigate}
             />
           </motion.div>
         ) : (
@@ -212,39 +229,29 @@ export function App() {
                   ? t("app.status.libraryOnline")
                   : activeView === "projects"
                     ? t("app.status.projectsOnline")
-                    : activeView === "world"
-                      ? worldStatusText
-                      : ghStatusText
+                    : PAGE_VIEWS.has(activeView)
+                      ? t("app.status.pageOnline")
+                      : activeView === "world"
+                        ? worldStatusText
+                        : ghStatusText
               }
               statusVariant={
-                activeView === "streaming" || activeView === "projects"
+                isStaticView
                   ? "online"
                   : activeView === "world"
                     ? worldStatusVariant
                     : ghStatusVariant
               }
-              isLoading={
-                activeView === "streaming" || activeView === "projects"
-                  ? false
-                  : activeView === "world"
-                    ? worldIsBusy
-                    : ghIsLoading
-              }
-              isRateLimited={
-                activeView === "world" || activeView === "streaming" || activeView === "projects"
-                  ? false
-                  : ghIsRateLimited
-              }
+              isLoading={isStaticView ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
+              isRateLimited={isStaticView ? false : activeView === "world" ? false : ghIsRateLimited}
               onRefresh={
-                activeView === "streaming" || activeView === "projects"
-                  ? undefined
-                  : activeView === "world"
-                    ? refreshWorld
-                    : refreshGithub
+                isStaticView ? undefined : activeView === "world" ? refreshWorld : refreshGithub
               }
             />
 
-            {activeView === "world" ? (
+            {PAGE_VIEWS.has(activeView) ? (
+              <PortfolioPages view={activeView} onNavigate={handleNavigate} />
+            ) : activeView === "world" ? (
               <WorldAnalysisView
                 globalData={globalData}
                 selectedCountry={selectedCountry}
@@ -275,6 +282,7 @@ export function App() {
                 totalBytes={totalBytes}
                 chartNote={chartNote}
                 ghStatusText={ghStatusText}
+                onSelectView={handleNavigate}
               />
             )}
             </Suspense>
