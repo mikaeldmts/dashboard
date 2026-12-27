@@ -24,6 +24,7 @@ import { AgentBilling, AgentCallDemo, AgentMarquee } from "./AgentShowcase.jsx";
 import { MascotFigure, MascotPorter } from "./MascotCameo.jsx";
 import { AgentLine } from "./AgentLine.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
+import { WelcomeHow } from "./HowIWork.jsx";
 
 // Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
 // Quais aparecem e em que ordem vem de /api/chat?action=welcome e é editado
@@ -447,6 +448,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
 
               <p className="welcome-role-line">{POSITIONING_LINE}</p>
               <p className="welcome-motto-line">{t("welcome.archLine")}</p>
+
+              <WelcomeHow />
 
               <h2 className="welcome-subhead">{t("intro.title")}</h2>
               <p className="welcome-lead">

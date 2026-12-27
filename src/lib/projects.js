@@ -84,13 +84,13 @@ const PROJECT_COPY = {
       actionLabel: "Abrir Toca do Coelho"
     },
     "saas-myagent": {
-      kicker: "AGENTE DE IA EM PRODUÇÃO",
-      subtitle: "Leak e Muza completos em produção, os dois agentes do meu ecossistema de IA",
+      kicker: "DEMONSTRAÇÃO ONLINE · AGENTES DE IA",
+      subtitle: "Leak e Muza completos na demonstração online, os dois agentes do meu ecossistema de IA",
       description:
-        "Problema: um visitante precisa de respostas sobre a minha trajetória e de um canal para registrar conversas e agendamentos. Solução: meu ecossistema de IA completo em produção, no meu hub myagent. O Leak é o primeiro agente e o meu agente pessoal e social: recebe visitantes, registra conversas e cuida da minha agenda. A Muza é a segunda agente e um segundo Mikael: controla todo o meu ecossistema automatizado e só é chamada pelo Leak com o comando @muza, em assuntos específicos e complexos. Além deles, você fala comigo pelo GitHub Dashboard e pelo Realtime World Analysis. Tecnologia: Leak, Muza, myagent e Vercel.",
+        "Problema: um visitante precisa de respostas sobre a minha trajetória e de um canal para registrar conversas e agendamentos. Solução: meu ecossistema de IA completo em demonstração online, no meu hub myagent. O Leak é o primeiro agente e o meu agente pessoal e social: recebe visitantes, registra conversas e cuida da minha agenda. A Muza é a segunda agente e um segundo Mikael: controla todo o meu ecossistema automatizado e só é chamada pelo Leak com o comando @muza, em assuntos específicos e complexos. Além deles, você fala comigo pelo GitHub Dashboard e pelo Realtime World Analysis. Tecnologia: Leak, Muza, myagent e Vercel.",
       highlights: [
         "Leak, o agente pessoal e social, e Muza, a segunda agente",
-        "Assistente de IA completo rodando em produção",
+        "Demonstração online dos dois agentes de IA",
         "Abre em nova aba"
       ],
       tech: ["IA", "Leak", "Muza", "myagent", "Vercel"],
@@ -137,13 +137,13 @@ const PROJECT_COPY = {
       actionLabel: "Open Toca do Coelho"
     },
     "saas-myagent": {
-      kicker: "AI AGENT IN PRODUCTION",
-      subtitle: "Full Leak and Muza in production, the two agents of my AI ecosystem",
+      kicker: "ONLINE DEMO · AI AGENTS",
+      subtitle: "Full Leak and Muza in the online demo, the two agents of my AI ecosystem",
       description:
-        "Problem: a visitor needs answers about my career and a channel to register conversations and meeting requests. Solution: my full AI ecosystem in production, at my myagent hub. Leak is the first agent and my personal and social agent: he welcomes visitors, registers conversations and handles my schedule. Muza is the second agent and a second Mikael: she controls my whole automated ecosystem and is only called by Leak with the @muza command, for specific and complex matters. Besides them, you talk to me through GitHub Dashboard and Realtime World Analysis. Technology: Leak, Muza, myagent and Vercel.",
+        "Problem: a visitor needs answers about my career and a channel to register conversations and meeting requests. Solution: my full AI ecosystem in an online demo, at my myagent hub. Leak is the first agent and my personal and social agent: he welcomes visitors, registers conversations and handles my schedule. Muza is the second agent and a second Mikael: she controls my whole automated ecosystem and is only called by Leak with the @muza command, for specific and complex matters. Besides them, you talk to me through GitHub Dashboard and Realtime World Analysis. Technology: Leak, Muza, myagent and Vercel.",
       highlights: [
         "Leak, the personal and social agent, and Muza, the second agent",
-        "Full AI assistant running in production",
+        "Online demo of the two AI agents",
         "Opens in a new tab"
       ],
       tech: ["AI", "Leak", "Muza", "myagent", "Vercel"],

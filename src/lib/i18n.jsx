@@ -5,6 +5,7 @@ import githubMessages from "./i18n/messages/github.js";
 import worldMessages from "./i18n/messages/world.js";
 import streamingMessages from "./i18n/messages/streaming.js";
 import leakMessages from "./i18n/messages/leak.js";
+import howMessages from "./i18n/messages/how.js";
 
 // Idioma padrão do site (inglês); português fica como idioma secundário.
 export const DEFAULT_LANGUAGE = "en";
@@ -21,7 +22,8 @@ const MESSAGE_SOURCES = [
   githubMessages,
   worldMessages,
   streamingMessages,
-  leakMessages
+  leakMessages,
+  howMessages
 ];
 
 const MESSAGES = {};

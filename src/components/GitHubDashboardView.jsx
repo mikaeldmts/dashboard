@@ -9,6 +9,7 @@ import { LeakPanel } from "./LeakChat.jsx";
 import { SkillsGrid } from "./SkillsGrid.jsx";
 import { TelemetryCard } from "./TelemetryCard.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
+import { WorkMethodSection } from "./HowIWork.jsx";
 import { useI18n } from "../lib/i18n.jsx";
 
 const layoutContainerVariants = {
@@ -92,6 +93,8 @@ export function GitHubDashboardView({
           error={error}
           variants={cardVariants}
         />
+
+        <WorkMethodSection variants={cardVariants} />
       </div>
 
       <Footer />
