@@ -456,6 +456,9 @@
 }
 
 .welcome-saas-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 5px 14px;
   border-radius: 999px;
   font-family: var(--mono);

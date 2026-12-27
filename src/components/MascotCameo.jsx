@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { AGENTS, mascotArt } from "../lib/mascot.js";
+import { AGENTS } from "../lib/mascot.js";
 import { useI18n } from "../lib/i18n.jsx";
+import { AgentLine } from "./AgentLine.jsx";
 
 export const LEAK_LINE_KEYS = [
   "mascot.leak1",
@@ -44,63 +45,19 @@ function randomIndex(length) {
   return Math.floor(Math.random() * length);
 }
 
-export function MascotFigure({ agent = "leak", size = 96, className = "" }) {
+/* Marca viva do agente: uma linha fina na cor dele, nunca um boneco. */
+export function MascotFigure({ agent = "leak", size = 96, state, className = "" }) {
   const key = AGENTS[agent] ? agent : "leak";
-  const rawId = useId();
-  const uid = useMemo(() => `mc${rawId.replace(/[^a-zA-Z0-9]/g, "")}`, [rawId]);
-  const art = useMemo(() => mascotArt(key, uid), [key, uid]);
+  const resolvedState = state ?? (key === "muza" ? "waiting" : "idle");
 
   return (
     <span
       className={`mascot-figure mascot-figure-${key}${className ? ` ${className}` : ""}`}
-      style={{ width: size, height: size }}
+      data-agent={key}
     >
-      <svg
-        className={`ot-bot ot-bot-${key}`}
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 128 164"
-        preserveAspectRatio="xMidYMid meet"
-        width={size}
-        height={size}
-        aria-hidden="true"
-        focusable="false"
-        dangerouslySetInnerHTML={{ __html: art }}
-      />
+      <AgentLine agent={key} state={resolvedState} size={size} decorative />
     </span>
   );
-}
-
-// Os olhos e a inclinação do corpo seguem o cursor do visitante.
-function useMascotLook(rootRef, figureRef, enabled) {
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const root = rootRef.current;
-    if (!root) return undefined;
-
-    let rafId = 0;
-    const handleMove = (event) => {
-      if (event.pointerType === "touch") return;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const rect = (figureRef.current ?? root).getBoundingClientRect();
-        if (!rect.width) return;
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height * 0.4;
-        const dx = event.clientX - centerX;
-        const dy = event.clientY - centerY;
-        const distance = Math.hypot(dx, dy) || 1;
-        const reach = Math.min(1, distance / 260);
-        root.style.setProperty("--look-x", ((dx / distance) * reach).toFixed(3));
-        root.style.setProperty("--look-y", ((dy / distance) * reach).toFixed(3));
-      });
-    };
-
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", handleMove);
-    };
-  }, [enabled, figureRef, rootRef]);
 }
 
 export function MascotCameo({
@@ -118,21 +75,17 @@ export function MascotCameo({
 }) {
   const key = AGENTS[agent] ? agent : "leak";
   const { t } = useI18n();
-  const reduceMotion = useReducedMotion();
-  const rootRef = useRef(null);
-  const figureRef = useRef(null);
   const pokeTimerRef = useRef(0);
   const [lineIndex, setLineIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [poked, setPoked] = useState(false);
-
-  useMascotLook(rootRef, figureRef, !reduceMotion);
 
   useEffect(() => () => window.clearTimeout(pokeTimerRef.current), []);
 
   const currentLine = lines.length ? lines[lineIndex % lines.length] : "";
   const agentName = AGENTS[key].name;
   const resolvedTag = tag ?? t(key === "leak" ? "mascot.leakTag" : "mascot.muzaTag");
+  const lineState = poked ? "speaking" : key === "muza" ? "waiting" : "idle";
 
   const handlePoke = () => {
     if (onPoke) onPoke();
@@ -145,14 +98,12 @@ export function MascotCameo({
   };
 
   const figureProps = {
-    ref: figureRef,
     onPointerEnter: () => setHovered(true),
     onPointerLeave: () => setHovered(false)
   };
 
   return (
     <div
-      ref={rootRef}
       className={`mascot-cameo mascot-cameo--${key} mascot-cameo--bubble-${bubbleSide}${hovered ? " is-hovered" : ""}${poked ? " is-poked" : ""}${className ? ` ${className}` : ""}`}
       data-agent={key}
       aria-hidden={decorative ? "true" : undefined}
@@ -167,7 +118,7 @@ export function MascotCameo({
 
       {decorative ? (
         <div className="mascot-figure-btn" {...figureProps} onClick={handlePoke}>
-          <MascotFigure agent={key} size={size} />
+          <MascotFigure agent={key} size={size} state={lineState} />
         </div>
       ) : (
         <button
@@ -177,7 +128,7 @@ export function MascotCameo({
           onClick={handlePoke}
           {...figureProps}
         >
-          <MascotFigure agent={key} size={size} />
+          <MascotFigure agent={key} size={size} state={lineState} />
         </button>
       )}
     </div>
@@ -192,7 +143,7 @@ export function MascotPorter({ agent = "leak", side = "left", line, ctaLabel, ta
       <MascotCameo
         agent={agent}
         lines={line ? [line] : []}
-        size={96}
+        size={92}
         bubbleSide={bubbleSide}
         tag={tag}
         action={
@@ -206,8 +157,8 @@ export function MascotPorter({ agent = "leak", side = "left", line, ctaLabel, ta
   );
 }
 
-// Camada global: a cada 11–18 s um dos dois entra em cena em um canto
-// aleatório da tela, olha para o cursor e some. Puramente decorativa.
+// Camada global: a cada 11–18 s uma das duas linhas entra em cena em um canto
+// aleatório da tela e some. Puramente decorativa.
 export function MascotOverlay() {
   const { t } = useI18n();
   const reduceMotion = useReducedMotion();
@@ -242,7 +193,9 @@ export function MascotOverlay() {
       const agent = Math.random() < 0.5 ? "leak" : "muza";
       const keys = AGENT_LINE_KEYS[agent];
       const startIndex = randomIndex(keys.length);
-      const agentLines = Array.from({ length: keys.length }, (_, offset) => t(keys[(startIndex + offset) % keys.length]));
+      const agentLines = Array.from({ length: keys.length }, (_, offset) =>
+        t(keys[(startIndex + offset) % keys.length])
+      );
 
       setCameo({
         id: `${agent}-${Date.now()}`,
@@ -288,7 +241,7 @@ export function MascotOverlay() {
           <MascotCameo
             agent={cameo.agent}
             lines={cameo.lines}
-            size={cameo.compact ? 70 : 94}
+            size={cameo.compact ? 76 : 104}
             bubbleSide={bubbleSide}
             decorative
           />

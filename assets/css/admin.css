@@ -1555,3 +1555,55 @@ textarea {
     justify-content: space-between;
   }
 }
+
+/* Marca viva do Leak no painel: a linha fina e fluida do agente. */
+.admin-agent-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--emerald);
+}
+
+.admin-agent-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.45));
+}
+
+.admin-agent-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.94;
+  animation: adminLineBreath 4.6s ease-in-out infinite;
+}
+
+.metric-label-agent,
+.panel-head-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-head-agent {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-agent-mark path {
+    animation: none;
+  }
+}
+
+@keyframes adminLineBreath {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}

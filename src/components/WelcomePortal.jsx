@@ -22,6 +22,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { StageBackdrop } from "./StageBackdrop.jsx";
 import { AgentBilling, AgentCallDemo, AgentMarquee } from "./AgentShowcase.jsx";
 import { MascotFigure, MascotPorter } from "./MascotCameo.jsx";
+import { AgentLine } from "./AgentLine.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
 
 // Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
@@ -582,8 +583,8 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
 
                 <div className="welcome-spec-item welcome-spec-item--agents">
                   <div className="welcome-spec-icon welcome-spec-icon--duo">
-                    <MascotFigure agent="leak" size={20} />
-                    <MascotFigure agent="muza" size={20} />
+                    <MascotFigure agent="leak" size={24} state="idle" />
+                    <MascotFigure agent="muza" size={24} state="waiting" />
                   </div>
                   <div>
                     <div className="welcome-spec-title-row">
@@ -660,7 +661,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             >
               <div className="welcome-agent-head">
                 <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-leak" aria-hidden="true">
-                  <MascotFigure agent="leak" size={46} />
+                  <MascotFigure agent="leak" size={40} state="idle" />
                 </span>
                 <div>
                   <div className="welcome-agent-title-row">
@@ -687,7 +688,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
             >
               <div className="welcome-agent-head">
                 <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-muza" aria-hidden="true">
-                  <MascotFigure agent="muza" size={46} />
+                  <MascotFigure agent="muza" size={40} state="waiting" />
                 </span>
                 <div>
                   <div className="welcome-agent-title-row">
@@ -860,8 +861,14 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                         >
                           <span className="welcome-saas-showcase-glow" aria-hidden="true" />
                           <span className="welcome-saas-showcase-agents">
-                            <span className="welcome-saas-agent is-leak">Leak</span>
-                            <span className="welcome-saas-agent is-muza">Muza</span>
+                            <span className="welcome-saas-agent is-leak">
+                              <AgentLine agent="leak" size={22} decorative />
+                              Leak
+                            </span>
+                            <span className="welcome-saas-agent is-muza">
+                              <AgentLine agent="muza" state="waiting" size={22} decorative />
+                              Muza
+                            </span>
                           </span>
                           <span className="welcome-saas-showcase-name">{product.name}</span>
                           <span className="welcome-saas-showcase-cta">

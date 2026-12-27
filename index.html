@@ -64,26 +64,50 @@
         letter-spacing: 0.22em;
         text-transform: uppercase;
       }
-      .boot-mark i {
+      .boot-line {
         display: block;
-        width: 88px;
-        height: 1px;
-        background: #34d399;
+        width: 132px;
+        height: 22px;
+      }
+      .boot-line svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        color: #34d399;
+        filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.6));
+      }
+      .boot-line path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+        animation: bootRun 3.2s linear infinite;
       }
       .boot.is-leaving {
         opacity: 0;
         transition: opacity 180ms linear;
       }
+      @keyframes bootRun {
+        from { transform: translateX(0); }
+        to { transform: translateX(-40px); }
+      }
       @media (prefers-reduced-motion: reduce) {
         .boot.is-leaving {
           transition: none;
+        }
+        .boot-line path {
+          animation: none;
+          transform: translateX(-20px);
         }
       }
     </style>
   </head>
   <body>
     <div id="boot" class="boot" aria-hidden="true">
-      <p class="boot-mark">datazeromi<i></i></p>
+      <p class="boot-mark">datazeromi<span class="boot-line" aria-hidden="true"><svg viewBox="0 0 160 28" preserveAspectRatio="none"><path d="M-80 14 Q-70 2 -60 14 Q-50 26 -40 14 Q-30 2 -20 14 Q-10 26 0 14 Q10 2 20 14 Q30 26 40 14 Q50 2 60 14 Q70 26 80 14 Q90 2 100 14 Q110 26 120 14 Q130 2 140 14 Q150 26 160 14 Q170 2 180 14 Q190 26 200 14 Q210 2 220 14 Q230 26 240 14"/></svg></span></p>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

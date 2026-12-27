@@ -6,7 +6,7 @@ import { MascotFigure } from "./MascotCameo.jsx";
 const SITE = "mikaeldmts.space";
 
 // Cartela de estreia no hero: o lockup "LEAK & MUZA" da arte de referência,
-// com as duas criaturas clicáveis para responderem ao visitante.
+// com as duas linhas clicáveis para responderem ao visitante.
 export function AgentBilling() {
   const { t } = useI18n();
   const [poked, setPoked] = useState(null);
@@ -53,7 +53,7 @@ export function AgentBilling() {
           onClick={() => poke("leak")}
           aria-label={t("mascot.pokeLabel", { name: "Leak" })}
         >
-          <MascotFigure agent="leak" size={62} />
+          <MascotFigure agent="leak" size={66} state={poked === "leak" ? "speaking" : "idle"} />
           <span className="agent-billing-tag">{t("mascot.leakTag")}</span>
         </button>
         <button
@@ -62,7 +62,7 @@ export function AgentBilling() {
           onClick={() => poke("muza")}
           aria-label={t("mascot.pokeLabel", { name: "Muza" })}
         >
-          <MascotFigure agent="muza" size={62} />
+          <MascotFigure agent="muza" size={66} state={poked === "muza" ? "speaking" : "waiting"} />
           <span className="agent-billing-tag">{t("mascot.muzaTag")}</span>
         </button>
       </div>
@@ -147,6 +147,9 @@ export function AgentCallDemo() {
         ? t("welcome.callLeakIntro")
         : t("welcome.callLeakDone");
 
+  const leakState = phase === 1 ? "executing" : phase === 2 ? "speaking" : "idle";
+  const muzaState = phase === 0 ? "waiting" : phase === 2 ? "speaking" : "waiting";
+
   return (
     <div className="agent-call" role="group" aria-label={t("welcome.callAria")}>
       <div className="agent-call-head">
@@ -167,7 +170,7 @@ export function AgentCallDemo() {
           {phase >= 1 ? (
             <p className="agent-call-msg is-leak">
               <span className="agent-call-avatar is-leak" aria-hidden="true">
-                <MascotFigure agent="leak" size={24} />
+                <MascotFigure agent="leak" size={24} state={leakState} />
               </span>
               <span className="agent-call-who">Leak</span>
               <span>{leakLine}</span>
@@ -177,7 +180,7 @@ export function AgentCallDemo() {
           {phase >= 2 ? (
             <p className="agent-call-msg is-muza">
               <span className="agent-call-avatar is-muza" aria-hidden="true">
-                <MascotFigure agent="muza" size={24} />
+                <MascotFigure agent="muza" size={24} state={muzaState} />
               </span>
               <span className="agent-call-who">Muza</span>
               <span>{t("welcome.callMuzaReply")}</span>

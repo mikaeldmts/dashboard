@@ -29,7 +29,7 @@ describe("Mascot cameos", () => {
     vi.useRealTimers();
   });
 
-  it("renderiza Leak e Muza como SVG inline", () => {
+  it("renderiza Leak e Muza como linhas vivas em SVG inline", () => {
     const { container } = render(
       withProviders(
         <>
@@ -38,9 +38,12 @@ describe("Mascot cameos", () => {
         </>
       )
     );
-    expect(container.querySelectorAll("svg.ot-bot")).toHaveLength(2);
-    expect(container.querySelector("svg.ot-bot-leak")).toBeInTheDocument();
-    expect(container.querySelector("svg.ot-bot-muza")).toBeInTheDocument();
+    expect(container.querySelectorAll("svg.ot-line")).toHaveLength(2);
+    expect(container.querySelector("svg.ot-line-leak")).toBeInTheDocument();
+    expect(container.querySelector("svg.ot-line-muza")).toBeInTheDocument();
+    expect(container.querySelector(".ot-bot")).toBeNull();
+    expect(container.querySelector(".ot-line-muza")).toHaveAttribute("data-agent", "muza");
+    expect(container.querySelector(".ot-line-leak .ot-line-stroke")).toBeInTheDocument();
   });
 
   it("o porter leva à seção pelo CTA e reage ao clique na figura", () => {

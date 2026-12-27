@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, GitBranch, RotateCcw, Sparkles, X } from "lucide-react";
 import { SPOKEN_LANGUAGES } from "../lib/constants.js";
 import { logLeakQuestion } from "../lib/firebase.js";
 import { useI18n } from "../lib/i18n.jsx";
-import { AGENTS as MASCOT_AGENTS, mascotArt } from "../lib/mascot.js";
+import { setAgentTyping } from "../lib/mascot.js";
+import { AgentLine } from "./AgentLine.jsx";
 import { useTypewriter } from "./TerminalStream.jsx";
 
 // ------------------------------------------------------------------ constants
@@ -44,31 +45,17 @@ function normalizeAgent(value) {
   return value === "muza" ? "muza" : "leak";
 }
 
-// ------------------------------------------------------------------ agent mascot (Leak cyan robot / Muza gold robot)
-export function AgentMascot({ agent = "leak", state = "idle", size = 34 }) {
+// ------------------------------------------------------------------ agent line (Leak esmeralda / Muza âmbar)
+export function AgentMascot({ agent = "leak", state = "idle", size = 34, syncTyping = false }) {
   const key = normalizeAgent(agent);
-  const rawId = useId();
-  const uid = useMemo(() => `otm${rawId.replace(/[^a-zA-Z0-9]/g, "")}`, [rawId]);
-  const art = useMemo(() => mascotArt(key, uid), [key, uid]);
   const active = state !== "idle";
   return (
     <span
       className={`leak-mascot leak-mascot-${key}${active ? " is-active" : ""}`}
       data-agent={key}
       data-state={state}
-      style={{ width: size, height: size }}
     >
-      <svg
-        className={`ot-bot ot-bot-${key}`}
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 128 164"
-        preserveAspectRatio="xMidYMid meet"
-        width={size}
-        height={size}
-        role="img"
-        aria-label={MASCOT_AGENTS[key].name}
-        dangerouslySetInnerHTML={{ __html: art }}
-      />
+      <AgentLine agent={key} state={state} size={size} syncTyping={syncTyping} />
     </span>
   );
 }
@@ -147,7 +134,7 @@ function CommandMessage({ msg }) {
 }
 
 // ------------------------------------------------------------------ terminal message
-function TerminalMessage({ msg, mode, onProgress }) {
+function TerminalMessage({ msg, mode, onProgress, onTypingChange }) {
   const { t } = useI18n();
   const agentKey = normalizeAgent(msg.agent);
   const isAssistant = msg.role === "assistant";
@@ -165,6 +152,20 @@ function TerminalMessage({ msg, mode, onProgress }) {
     onProgress?.();
   }, [text, done, onProgress]);
 
+  // O texto digitado alimenta a fala da linha (sílabas, micro-pausas).
+  useEffect(() => {
+    if (!isAssistant) return undefined;
+    setAgentTyping(agentKey, done ? "" : text);
+    return () => setAgentTyping(agentKey, "");
+  }, [agentKey, isAssistant, text, done]);
+
+  // Só avisa o cabeçalho quando começa e quando termina de digitar.
+  useEffect(() => {
+    if (!isAssistant) return undefined;
+    onTypingChange?.(agentKey, !done);
+    return () => onTypingChange?.(agentKey, false);
+  }, [agentKey, isAssistant, done, onTypingChange]);
+
   return (
     <motion.div
       className={`overthinker-msg ${msg.role} ${agentKey}${isMuza ? " is-muza" : ""}`}
@@ -173,7 +174,14 @@ function TerminalMessage({ msg, mode, onProgress }) {
       transition={{ duration: 0.2 }}
     >
       <span className="ot-msg-prompt ot-msg-prompt-agent" aria-hidden="true">
-        {isAssistant && <AgentMascot agent={agentKey} state={done ? "idle" : "working"} size={16} />}
+        {isAssistant && (
+          <AgentMascot
+            agent={agentKey}
+            state={done ? "idle" : "speaking"}
+            size={24}
+            syncTyping={!done}
+          />
+        )}
         <b>{isAssistant ? agentKey : "visitor"}</b>
         {`@${mode === "github" ? "github" : "world"}:~$`}
       </span>
@@ -262,6 +270,8 @@ function LeakChatBody({
   const [messages, setMessages] = useState([initialMessage]);
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
+  const [busyPhase, setBusyPhase] = useState("thinking");
+  const [typingAgent, setTypingAgent] = useState(null);
   const [errorText, setErrorText] = useState("");
   const [activeAgent, setActiveAgent] = useState("leak");
   const [needsMikael, setNeedsMikael] = useState(false);
@@ -293,6 +303,25 @@ function LeakChatBody({
     const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
     if (nearBottom) el.scrollTop = el.scrollHeight;
   }, []);
+
+  const handleTypingChange = useCallback((agentKey, active) => {
+    setTypingAgent((prev) => {
+      if (active) return agentKey;
+      return prev === agentKey ? null : prev;
+    });
+  }, []);
+
+  // Processar vira executar quando a espera fica longa (mais de 6,5 s),
+  // como no myagent: a linha abre em trilhas e recebe pacotes de luz.
+  useEffect(() => {
+    if (!isThinking) {
+      setBusyPhase("thinking");
+      return undefined;
+    }
+    setBusyPhase("thinking");
+    const timer = window.setTimeout(() => setBusyPhase("executing"), 6500);
+    return () => window.clearTimeout(timer);
+  }, [isThinking]);
 
   useEffect(() => {
     // Não rola no estado inicial: o herói do Leak (mascote + título) precisa
@@ -562,6 +591,13 @@ function LeakChatBody({
   }
 
   const agentLabel = currentAgent === "muza" ? "Muza" : "Leak";
+  const headerState = isThinking
+    ? busyPhase
+    : waitingForMuza
+      ? "waiting"
+      : typingAgent === currentAgent
+        ? "speaking"
+        : "idle";
   const headerSubtitle =
     currentAgent === "muza"
       ? t("leak.agent.muzaSub")
@@ -586,7 +622,12 @@ function LeakChatBody({
       <header className="overthinker-header">
         <div className="overthinker-brand">
           <div className={`overthinker-header-orb leak-header-mascot leak-header-mascot-${currentAgent}`}>
-            <AgentMascot agent={currentAgent} state={isThinking ? "working" : "idle"} size={34} />
+            <AgentMascot
+              agent={currentAgent}
+              state={headerState}
+              size={32}
+              syncTyping={headerState === "speaking"}
+            />
           </div>
           <div className="overthinker-title-wrap">
             <div className="overthinker-title-row">
@@ -628,7 +669,7 @@ function LeakChatBody({
         {isPage && !hasUserMessages && !isThinking ? (
           <div className="overthinker-hero">
             <div className="overthinker-hero-orb leak-hero-mascot">
-              <AgentMascot agent="leak" size={68} />
+              <AgentMascot agent="leak" state="idle" size={64} />
             </div>
             <span className="ot-hero-path" aria-hidden="true">
               {`leak@${mode === "github" ? "github" : "world"}:~$`} session --start
@@ -655,6 +696,7 @@ function LeakChatBody({
                   msg={msg}
                   mode={mode}
                   onProgress={handleTypingProgress}
+                  onTypingChange={handleTypingChange}
                 />
               )
             )}
@@ -684,7 +726,7 @@ function LeakChatBody({
               {`@${mode === "github" ? "github" : "world"}:~$`}
             </span>
             <span className="overthinker-thinking-line">
-              <AgentMascot agent="muza" state="working" size={22} />
+              <AgentMascot agent="muza" state="waiting" size={44} />
               <span className="overthinker-thinking-dots" aria-hidden="true">
                 <span /><span /><span />
               </span>
@@ -702,7 +744,7 @@ function LeakChatBody({
               {`@${mode === "github" ? "github" : "world"}:~$`}
             </span>
             <span className="overthinker-thinking-line">
-              <AgentMascot agent={currentAgent} state="working" size={22} />
+              <AgentMascot agent={currentAgent} state={busyPhase} size={44} />
               <span className="overthinker-thinking-dots" aria-hidden="true">
                 <span /><span /><span />
               </span>
@@ -868,7 +910,7 @@ export function LeakChat({ activeView = "world", worldSnapshot = null, statusTex
         <span className="overthinker-aura" aria-hidden="true" />
         <span className="overthinker-conic-ring" aria-hidden="true" />
         <span className="overthinker-trigger-surface leak-trigger-mascot">
-          <AgentMascot agent="leak" size={44} />
+          <AgentMascot agent="leak" state="idle" size={42} />
         </span>
       </motion.button>
 

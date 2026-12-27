@@ -2027,6 +2027,10 @@ h2 {
   flex-shrink: 0;
 }
 
+.ot-msg-prompt-agent .ot-line {
+  filter: drop-shadow(0 0 5px rgba(var(--agent-rgb, 52, 211, 153), 0.35));
+}
+
 .ot-msg-prompt b {
   font-weight: 600;
   color: #34d399;
@@ -2330,58 +2334,94 @@ h2 {
 }
 
 /* ================================================================
-   Agentes Leak e Muza — mascotes e comandos (ecossistema myagent)
+   Agentes Leak e Muza — linhas vivas (ecossistema myagent)
+   Cada agente é UMA linha fina e fluida na cor dele; o movimento é
+   desenhado quadro a quadro pelo motor em src/lib/mascot.js.
    ================================================================ */
+.agent-line {
+  --agent: #34d399;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  color: var(--agent);
+}
+
+.agent-line-leak {
+  --agent: #34d399;
+  --agent-rgb: 52, 211, 153;
+}
+
+.agent-line-muza {
+  --agent: #fbbf24;
+  --agent-rgb: 251, 191, 36;
+}
+
+.ot-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--agent, #34d399);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+}
+
+.ot-line-leak {
+  --agent: #34d399;
+  --agent-rgb: 52, 211, 153;
+}
+
+.ot-line-muza {
+  --agent: #fbbf24;
+  --agent-rgb: 251, 191, 36;
+}
+
+.ot-line-stroke {
+  stroke-width: 2;
+}
+
+.ot-line-glow {
+  stroke-width: 6.5;
+}
+
+.ot-line-spark {
+  stroke-width: 6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-line,
+  .ot-line * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .leak-mascot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 0;
+  flex-shrink: 0;
 }
 
-.leak-mascot svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.38));
-}
-
-.leak-mascot-muza svg {
-  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.42));
-}
-
-.leak-mascot.is-active .ot-bot-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: leak-bot-ping 1.6s ease-out infinite;
-}
-
-.leak-mascot.is-active .ot-bot-ping-2 {
-  animation-delay: 0.8s;
-}
-
-@keyframes leak-bot-ping {
-  0% {
-    transform: scale(0.7);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
+.leak-mascot-muza {
+  --agent: #fbbf24;
 }
 
 .leak-trigger-mascot {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 4px;
 }
 
 .leak-hero-mascot {
   background: rgba(52, 211, 153, 0.06);
   border-color: rgba(52, 211, 153, 0.25);
   overflow: visible;
+  padding: 0 4px;
 }
 
 .overthinker-header-orb.leak-header-mascot {
