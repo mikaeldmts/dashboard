@@ -264,7 +264,63 @@ export default {
     "signal.suite.title": "Malha de Sensores & Correlação de Sinais",
     "signal.suite.status": "{channels} canais · {sources} fontes · ciclo 24h",
     "signal.intlAgency": "Agência Internacional",
-    "signal.worldBank": "Banco Mundial"
+    "signal.worldBank": "Banco Mundial",
+
+    // ------------------------------------------------------------- WorldHowMade
+    "world.made.kicker": "COMO FOI FEITO",
+    "world.made.title": "Como foi feito",
+    "world.made.lead":
+      "O Realtime World Analysis lê padrões e acontecimentos do mundo em tempo real, dentro deste portfólio — a análise fica nesta página.",
+    "world.made.whatLabel": "O QUE É",
+    "world.made.what":
+      "Serve para acompanhar o mundo num só lugar: manchetes, sismos, eventos naturais e, quando um país está aberto, séries macroeconômicas. A página reúne esses sinais e devolve uma síntese com destaques e cenários.",
+    "world.made.demoLabel": "DEMONSTRAÇÃO",
+    "world.made.demo":
+      "Esta vista é uma demonstração. É a prova do que dá para construir com inteligência artificial, APIs e automação aplicadas à análise de dados.",
+    "world.made.placeLabel": "DENTRO DO PORTFÓLIO",
+    "world.made.place":
+      "A leitura acontece aqui, para análise direta. 6Point, Toca do Coelho e Leak & Muza (myagent) levam para páginas próprias, em outra aba. Este observatório não.",
+    "world.made.stackLabel": "TECNOLOGIAS",
+    "world.made.stackIntro": "Só o que o código desta página realmente usa.",
+    "world.made.stack.ui":
+      "Interface em React, empacotada com Vite. O globo usa d3-geo, topojson-client e o mapa world-atlas. Os gráficos são SVG desenhados na própria página.",
+    "world.made.stack.route":
+      "A rota serverless /api/world-intel monta o pulso global e o dossiê de cada país.",
+    "world.made.stack.news":
+      "As manchetes vêm do RSS do Google Notícias: por tema no pulso global e pelo nome do país no dossiê.",
+    "world.made.stack.sensors":
+      "Sismos M4.5+ vêm do feed diário da USGS. Eventos naturais abertos vêm da NASA EONET.",
+    "world.made.stack.bank":
+      "No dossiê de um país, o Banco Mundial entra com crescimento do PIB, inflação, população e usuários de internet.",
+    "world.made.stack.ai":
+      "Síntese, destaques e cenários saem da API de chat da Groq, em JSON. Se a chamada não responde, a página usa uma leitura local de reserva.",
+    "world.made.stack.monid":
+      "A API Monid só entra quando a chave está configurada no servidor, com seções de redes, web aberta, marketplace, B2B, clima, mercados e blockchain.",
+    "world.made.archLabel": "ARQUITETURA",
+    "world.made.arch1":
+      "A página chama /api/world-intel, no modo global ou com o país escolhido.",
+    "world.made.arch2":
+      "A função busca as fontes em paralelo, classifica as manchetes por palavras-chave de domínio, descarta repetidas e pede à Groq um JSON com índice, síntese, destaques e três cenários.",
+    "world.made.arch3":
+      "O React desenha o globo, a lista, os gráficos e o carrossel. A varredura espectral e a janela orbital são movimento local, gerado por uma semente — não são satélites nem sensores extras.",
+    "world.made.auto":
+      "Há cache curto em memória no servidor. O navegador pede o pulso global de novo a cada 4 minutos. Com a vista aberta, um carrossel em memória compõe uma leitura nova a cada 40 segundos; recarregar a página zera essa lista.",
+    "world.made.useLabel": "COMO USAR",
+    "world.made.use.bar.title": "Faixa de comando",
+    "world.made.use.bar.body":
+      "Mostra o índice de intensidade, o escopo ativo, os sismos de 24h da USGS e os eventos abertos da NASA. “Salvar análises” abre a impressão do navegador para guardar o carrossel em PDF. Com um país aberto, “Voltar ao Pulso Global” fecha o dossiê.",
+    "world.made.use.filter.title": "Filtros e busca",
+    "world.made.use.filter.body":
+      "Os botões de domínio filtram a lista de acontecimentos. A busca encontra um país e abre o dossiê dele.",
+    "world.made.use.globe.title": "Globo",
+    "world.made.use.globe.body":
+      "Arraste para girar. Clique em um território para analisar aquele país. Dá para pausar o giro e recentralizar a visão.",
+    "world.made.use.brief.title": "Síntese e lista",
+    "world.made.use.brief.body":
+      "O terminal escreve o briefing do ciclo atual. As setas e os pontos do carrossel trocam de leitura; o chip ao vivo pausa ou retoma a geração. Cada notícia abre a fonte em outra aba.",
+    "world.made.use.charts.title": "Sensores, radar e cenários",
+    "world.made.use.charts.body":
+      "A malha mostra contagens da USGS, da NASA e, quando houver, da Monid. O radar e os gráficos resumem a intensidade e, no país, as séries do Banco Mundial. O deck de baixo lista os cenários da síntese."
   },
   en: {
     "world.scope.global": "Global Pulse",
@@ -529,6 +585,62 @@ export default {
     "signal.suite.title": "Sensor Mesh & Signal Correlation",
     "signal.suite.status": "{channels} channels · {sources} sources · 24h cycle",
     "signal.intlAgency": "International Agency",
-    "signal.worldBank": "World Bank"
+    "signal.worldBank": "World Bank",
+
+    // ------------------------------------------------------------- WorldHowMade
+    "world.made.kicker": "HOW IT WAS MADE",
+    "world.made.title": "How it was made",
+    "world.made.lead":
+      "Realtime World Analysis reads patterns and events in the world in real time, inside this portfolio — the analysis stays on this page.",
+    "world.made.whatLabel": "WHAT IT IS",
+    "world.made.what":
+      "It is for following the world in one place: headlines, earthquakes, natural events and, when a country is open, macroeconomic series. The page gathers those signals and returns a synthesis with highlights and scenarios.",
+    "world.made.demoLabel": "DEMONSTRATION",
+    "world.made.demo":
+      "This view is a demonstration. It is proof of what can be built with artificial intelligence, APIs and automation applied to data analysis.",
+    "world.made.placeLabel": "INSIDE THE PORTFOLIO",
+    "world.made.place":
+      "The reading happens here, for direct analysis. 6Point, Toca do Coelho and Leak & Muza (myagent) go to their own pages, in another tab. This observatory does not.",
+    "world.made.stackLabel": "TECHNOLOGIES",
+    "world.made.stackIntro": "Only what this page's code actually uses.",
+    "world.made.stack.ui":
+      "The interface is React, bundled with Vite. The globe uses d3-geo, topojson-client and the world-atlas map. The charts are SVG drawn on the page.",
+    "world.made.stack.route":
+      "The serverless route /api/world-intel builds the global pulse and each country dossier.",
+    "world.made.stack.news":
+      "Headlines come from Google News RSS: by topic on the global pulse, and by the country name on a dossier.",
+    "world.made.stack.sensors":
+      "M4.5+ earthquakes come from the USGS daily feed. Open natural events come from NASA EONET.",
+    "world.made.stack.bank":
+      "On a country dossier, the World Bank supplies GDP growth, inflation, population and internet users.",
+    "world.made.stack.ai":
+      "The brief, highlights and scenarios come from the Groq chat API, as JSON. If that call does not answer, the page uses a local fallback reading.",
+    "world.made.stack.monid":
+      "The Monid API is included only when its key is configured on the server, with sections for social, open web, marketplace, B2B, weather, markets and blockchain.",
+    "world.made.archLabel": "ARCHITECTURE",
+    "world.made.arch1":
+      "The page calls /api/world-intel, either for the global pulse or for the selected country.",
+    "world.made.arch2":
+      "The function fetches the sources in parallel, classifies headlines by domain keywords, drops duplicates and asks Groq for JSON with an index, a brief, highlights and three scenarios.",
+    "world.made.arch3":
+      "React draws the globe, the list, the charts and the carousel. The spectral sweep and the orbital window are local motion from a seed — not extra satellites or sensors.",
+    "world.made.auto":
+      "The server keeps a short in-memory cache. The browser asks for the global pulse again every 4 minutes. While this view is open, an in-memory carousel composes a new reading every 40 seconds; reloading the page clears that list.",
+    "world.made.useLabel": "HOW TO USE",
+    "world.made.use.bar.title": "Command strip",
+    "world.made.use.bar.body":
+      "Shows the intensity index, the active scope, USGS 24h quakes and open NASA events. “Save analyses” opens the browser print dialog so the carousel can be kept as a PDF. With a country open, “Back to Global Pulse” closes the dossier.",
+    "world.made.use.filter.title": "Filters and search",
+    "world.made.use.filter.body":
+      "Domain buttons filter the event list. Search finds a country and opens its dossier.",
+    "world.made.use.globe.title": "Globe",
+    "world.made.use.globe.body":
+      "Drag to rotate. Click a territory to analyse that country. Rotation can be paused and the view recentered.",
+    "world.made.use.brief.title": "Brief and list",
+    "world.made.use.brief.body":
+      "The terminal types the current cycle's briefing. Carousel arrows and dots switch readings; the live chip pauses or resumes generation. Each news card opens its source in another tab.",
+    "world.made.use.charts.title": "Sensors, radar and scenarios",
+    "world.made.use.charts.body":
+      "The mesh shows counts from USGS, NASA and, when present, Monid. The radar and charts summarise intensity and, for a country, World Bank series. The deck below lists the scenarios from the synthesis."
   }
 };

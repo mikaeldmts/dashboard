@@ -38,6 +38,7 @@ import {
 } from "./WorldCharts.jsx";
 import { LiveIngestRail, SignalAcquisitionSuite } from "./SignalAcquisitionSuite.jsx";
 import { WorldMonidPanel } from "./WorldMonidPanel.jsx";
+import { WorldHowMade } from "./WorldHowMade.jsx";
 
 const DOMAIN_FILTER_IDS = ["all", "conflict", "tech", "economy", "climate"];
 
@@ -585,6 +586,8 @@ export function WorldAnalysisView({
         aiModel={analysis.card?.aiModel || intel?.aiModel}
         history={analysis}
       />
+
+      <WorldHowMade />
 
       {isExporting && (
         <WorldReport

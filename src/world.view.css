@@ -2468,7 +2468,10 @@
   .world-intel-console,
   .world-panel-card,
   .prediction-card,
-  .signal-card {
+  .signal-card,
+  .world-made,
+  .world-made-note,
+  .world-made-panel {
     background: rgba(20, 20, 20, 0.94);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -2497,6 +2500,241 @@
   font-weight: 600;
   color: var(--text);
 }
+
+/* ================================================================
+   Como foi feito — fechamento do observatório
+   ================================================================ */
+.world-made {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(19, 19, 19, 0.78);
+  overflow: hidden;
+}
+
+.world-made-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.world-made-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.world-made-heading h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #f5f5f5;
+  overflow-wrap: anywhere;
+}
+
+.world-made-heading p,
+.world-made-intro,
+.world-made-auto,
+.world-made-note p,
+.world-made-stack li,
+.world-made-arch p,
+.world-made-use p {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.world-made-agents {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.world-made-story {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.world-made-note,
+.world-made-panel {
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 12, 0.55);
+}
+
+.world-made-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.world-made-note span,
+.world-made-panel > .world-card-kicker {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.world-made-note.is-demo {
+  border-color: rgba(52, 211, 153, 0.32);
+  background: rgba(52, 211, 153, 0.06);
+}
+
+.world-made-note.is-demo span {
+  color: #7fe3bd;
+}
+
+.world-made-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 12px;
+}
+
+.world-made-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.world-made-stack,
+.world-made-arch,
+.world-made-use {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.world-made-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.world-made-stack li {
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.world-made-arch {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.world-made-arch li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+
+.world-made-arch li span {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: #d4d4d4;
+  padding-top: 3px;
+}
+
+.world-made-auto {
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.world-made-use {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.world-made-use li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.world-made-use-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(240, 240, 240, 0.2);
+  background: rgba(240, 240, 240, 0.08);
+  color: #d4d4d4;
+}
+
+.world-made-use h3 {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f5f5f5;
+  overflow-wrap: anywhere;
+}
+
+.world-made-use li:last-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .world-made {
+    padding: 16px;
+  }
+
+  .world-made-story,
+  .world-made-split,
+  .world-made-use {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .world-made-use li:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .world-made {
+    padding: 14px;
+  }
+
+  .world-made-use li,
+  .world-made-arch li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-made,
+  .world-made * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 
 .monid-head-stats {
   display: flex;
