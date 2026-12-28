@@ -24,7 +24,7 @@ function buildInitialState(username, lang) {
   };
 }
 
-export function useGithubData(usernameOverride) {
+export function useGithubData(usernameOverride, { enabled = true } = {}) {
   const { lang } = useI18n();
   const runtimeConfig = resolveAppConfig();
   const username = usernameOverride || runtimeConfig.githubUsername;
@@ -142,6 +142,16 @@ export function useGithubData(usernameOverride) {
 
   useEffect(() => {
     mountedRef.current = true;
+    if (!enabled) {
+      if (activeControllerRef.current) {
+        activeControllerRef.current.abort();
+        activeControllerRef.current = null;
+      }
+      return () => {
+        mountedRef.current = false;
+      };
+    }
+
     runSync({ force: false });
 
     const intervalId = setInterval(() => {
@@ -156,7 +166,7 @@ export function useGithubData(usernameOverride) {
         activeControllerRef.current = null;
       }
     };
-  }, [runSync, refreshMs]);
+  }, [runSync, refreshMs, enabled]);
 
   const refresh = useCallback(() => {
     return runSync({ force: true });

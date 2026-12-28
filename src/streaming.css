@@ -32,7 +32,7 @@
   justify-content: space-between;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -169,7 +169,7 @@
 
 .welcome-featured-meta {
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--muted);
@@ -186,7 +186,7 @@
   background: none;
   color: var(--accent-soft);
   font-family: var(--mono);
-  font-size: 0.63rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   cursor: pointer;
@@ -218,9 +218,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-.streaming-card,
-  .streaming-cover-img,
-  .streaming-play-badge,
   .welcome-featured-play span {
     transition: none !important;
     transform: none !important;
@@ -256,7 +253,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -269,7 +266,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   color: var(--muted);
 }
 
@@ -371,7 +368,7 @@
   background: rgba(0, 0, 0, 0.45);
   color: var(--text-secondary);
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -407,7 +404,7 @@
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.84));
   color: #f2f2f2;
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -490,7 +487,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-soft);

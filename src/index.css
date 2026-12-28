@@ -2,8 +2,6 @@
    Design Tokens
    ================================================================ */
 :root {
-  --bg-0: #000000;
-  --bg-1: #080808;
   --surface-0: rgba(19, 19, 19, 0.72);
   --surface-1: rgba(27, 27, 27, 0.68);
   --surface-2: rgba(35, 35, 35, 0.55);
@@ -21,8 +19,6 @@
   --leak: var(--emerald);
   --muza: var(--amber);
   --stage-bg: #0c0c0d;
-  --stage-light: rgba(255, 255, 255, 0.1);
-  --stage-line: rgba(255, 255, 255, 0.16);
   --stage-grain: 0.055;
   --mono: "JetBrains Mono", monospace;
   --sans: "Inter", system-ui, -apple-system, sans-serif;
@@ -30,10 +26,8 @@
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-cameo: 6px;
-  --shadow-cameo: 0 18px 42px rgba(0, 0, 0, 0.55);
   --shadow-bubble: 0 10px 26px rgba(0, 0, 0, 0.45);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --transition: 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
@@ -336,7 +330,7 @@ h2 {
 
 .brand-kicker {
   font-family: var(--mono);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--muted);
@@ -742,7 +736,7 @@ h2 {
 
 .donut-center-name {
   margin-top: 2px;
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: var(--text-secondary);
   max-width: 84px;
@@ -754,7 +748,7 @@ h2 {
 .donut-center-meta {
   margin-top: 1px;
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   color: var(--muted);
 }
 
@@ -1447,7 +1441,7 @@ h2 {
   border: 1px solid rgba(52, 211, 153, 0.26);
   color: var(--emerald);
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -1598,7 +1592,7 @@ h2 {
   background: rgba(240, 240, 240, 0.09);
   border: 1px solid rgba(240, 240, 240, 0.2);
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   color: var(--accent-soft);
 }
 
@@ -1610,7 +1604,7 @@ h2 {
   border-bottom: 1px solid rgba(240, 240, 240, 0.08);
   background: rgba(52, 211, 153, 0.05);
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   line-height: 1.45;
   color: rgba(220, 220, 220, 0.72);
   flex-shrink: 0;
@@ -1863,7 +1857,7 @@ h2 {
   background: linear-gradient(180deg, rgba(32, 32, 32, 0.96), rgba(12, 12, 12, 0.97));
   border-bottom: 1px solid rgba(52, 211, 153, 0.18);
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   color: rgba(200, 200, 200, 0.66);
   letter-spacing: 0.02em;
 }
@@ -1938,7 +1932,7 @@ h2 {
 
 .ot-terminal .overthinker-title-wrap p {
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.01em;
 }
 
@@ -2011,7 +2005,7 @@ h2 {
 .ot-msg-prompt {
   display: block;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.01em;
   color: rgba(240, 240, 240, 0.44);
   white-space: nowrap;
@@ -2129,7 +2123,7 @@ h2 {
   background: rgba(52, 211, 153, 0.08);
   border-color: rgba(52, 211, 153, 0.24);
   color: #a7f3d0;
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
 }
 
 /* Comandos sugeridos -------------------------------------------- */
@@ -2147,7 +2141,7 @@ h2 {
   border-color: rgba(240, 240, 240, 0.13);
   background: rgba(240, 240, 240, 0.03);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   color: #bdbdbd;
 }
 
@@ -2164,7 +2158,7 @@ h2 {
 
 .ot-chip-key {
   color: rgba(240, 240, 240, 0.3);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
 }
 
@@ -2204,7 +2198,7 @@ h2 {
 .ot-input-prompt {
   flex-shrink: 0;
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   color: rgba(240, 240, 240, 0.46);
   white-space: nowrap;
 }
@@ -2255,7 +2249,7 @@ h2 {
 
 .ot-hero-path {
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.02em;
   color: rgba(52, 211, 153, 0.82);
 }
@@ -2314,7 +2308,7 @@ h2 {
   background: transparent;
   color: rgba(240, 240, 240, 0.62);
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -2623,7 +2617,7 @@ h2 {
 
 .contrib-months span {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 0.6875rem;
   line-height: 16px;
   color: var(--muted);
   white-space: nowrap;
@@ -2685,7 +2679,7 @@ button.contrib-cell:focus-visible {
   gap: 4px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   flex-shrink: 0;
 }
@@ -2714,7 +2708,7 @@ button.contrib-cell:focus-visible {
   margin: 0 0 4px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2758,3 +2752,132 @@ button.contrib-cell:focus-visible {
   animation: none;
 }
 
+.view-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+/* ================================================================
+   Desempenho em telas pequenas
+   Nada é removido: mesmos cartões, mesmas animações. O desfoque de
+   fundo (que obriga a GPU a recompor a página inteira a cada quadro)
+   dá lugar a uma superfície praticamente opaca, invisível no tema
+   escuro, e o brilho ambiente perde raio de desfoque.
+   ================================================================ */
+@media (max-width: 900px) {
+
+  .card,
+  .streaming-hero,
+  .streaming-detail-card,
+  .streaming-article {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ambient-glow {
+    filter: blur(58px);
+    opacity: 0.18;
+  }
+}
+
+/* ================================================================
+   Carregamento de view e erro de chunk (nunca tela preta/vazia)
+   ================================================================ */
+.view-fallback {
+  position: relative;
+  z-index: 2;
+  min-height: 60dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 16px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.view-fallback-line {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.view-fallback-line .ot-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.view-fallback p {
+  margin: 0;
+}
+
+.view-error {
+  position: relative;
+  z-index: 2;
+  width: min(560px, calc(100% - 32px));
+  min-height: 50dvh;
+  margin: 12vh auto 48px;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(165deg, rgba(23, 23, 23, 0.9) 0%, rgba(12, 12, 12, 0.95) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.view-error-line {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.view-error-line .ot-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.view-error h1 {
+  margin: 0;
+  color: #f5f5f5;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.view-error p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.view-error-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 247, 247, 0.62);
+  background: linear-gradient(180deg, #f4f4f4 0%, #d7d7d7 100%);
+  color: #0c0c0c;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.view-error-retry:hover {
+  filter: brightness(1.05);
+}

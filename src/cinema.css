@@ -213,8 +213,6 @@
 
 /* ---------- Cameo (figura + balão) ---------- */
 .mascot-cameo {
-  --look-x: 0;
-  --look-y: 0;
   --cameo-accent: #f0f0ef;
   position: relative;
   display: inline-flex;
@@ -297,7 +295,7 @@
   display: block;
   margin-bottom: 4px;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cameo-accent);
@@ -417,7 +415,7 @@
   background: rgba(255, 255, 255, 0.04);
   color: #f4f4f2;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -457,7 +455,7 @@
 }
 
 .welcome-identity-avatar.avatar-fallback {
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 
 /* ---------- Integração nas seções existentes ---------- */
@@ -636,7 +634,7 @@
 .agent-billing-eyebrow {
   flex-basis: 100%;
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
@@ -676,7 +674,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -736,7 +734,7 @@
 
 .agent-billing-tag {
   font-family: var(--mono);
-  font-size: 0.54rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   line-height: 1.2;
   white-space: nowrap;
@@ -850,7 +848,7 @@
   gap: 14px;
   padding: 0 18px;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -909,7 +907,7 @@
   border: 1px solid currentColor;
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 0.54rem;
+  font-size: 0.6875rem;
   line-height: 1.3;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -951,7 +949,7 @@
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1074,7 +1072,7 @@
 .agent-call-who {
   grid-column: 2;
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }

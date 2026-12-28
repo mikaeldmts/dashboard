@@ -1,0 +1,247 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { MotionConfig } from "framer-motion";
+import { describe, expect, it, vi } from "vitest";
+import { App } from "../src/App.jsx";
+import { createParticlesOptions } from "../src/components/Background.jsx";
+import { ErrorBoundary, ViewLoading } from "../src/components/ErrorBoundary.jsx";
+import { HamburgerMenu } from "../src/components/HamburgerMenu.jsx";
+import { useGithubData } from "../src/hooks/useGithubData.js";
+import { LanguageProvider, useI18n } from "../src/lib/i18n.jsx";
+import { sanitizeContentHtml } from "../src/lib/streaming.js";
+import { applyViewMeta, canonicalUrl, resolveViewMeta } from "../src/lib/viewMeta.js";
+
+const ROOT = process.cwd();
+
+function renderUi(ui, lang = "pt") {
+  return render(
+    <MotionConfig reducedMotion="always">
+      <LanguageProvider initialLanguage={lang}>{ui}</LanguageProvider>
+    </MotionConfig>
+  );
+}
+
+describe("meta por view (A4)", () => {
+  it("has distinct title, description and canonical per view and language", () => {
+    const howPt = resolveViewMeta("how", "pt");
+    const howEn = resolveViewMeta("how", "en");
+    const proposalPt = resolveViewMeta("proposal", "pt");
+    const proposalEn = resolveViewMeta("proposal", "en");
+
+    expect(howPt.title).toMatch(/Como eu trabalho/);
+    expect(howEn.title).toMatch(/How I work/);
+    expect(howPt.description).toMatch(/30 dias/);
+    expect(howEn.description).toMatch(/30 days/);
+    expect(proposalPt.title).toMatch(/Proposta comercial/);
+    expect(proposalEn.title).toMatch(/Commercial proposal/);
+    expect(proposalPt.description).toMatch(/Valores combinados caso a caso/);
+    expect(proposalPt.title).not.toBe(howPt.title);
+    expect(proposalPt.description).not.toBe(howPt.description);
+    expect(canonicalUrl("how")).toBe("https://datazeromi.vercel.app/?view=how");
+    expect(canonicalUrl("proposal")).toBe("https://datazeromi.vercel.app/?view=proposal");
+    expect(canonicalUrl("gate")).toBe("https://datazeromi.vercel.app/");
+  });
+
+  it("updates document title, description, OG and canonical on the client", () => {
+    applyViewMeta("how", "pt");
+    expect(document.title).toBe("Como eu trabalho · Método em 30 dias · Mikael F. de Matos");
+    expect(document.querySelector('meta[name="description"]').getAttribute("content")).toMatch(/30 dias/);
+    expect(document.querySelector('meta[property="og:title"]').getAttribute("content")).toMatch(/Como eu trabalho/);
+    expect(document.querySelector('meta[property="og:url"]').getAttribute("content")).toBe(
+      "https://datazeromi.vercel.app/?view=how"
+    );
+    expect(document.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
+      "https://datazeromi.vercel.app/?view=how"
+    );
+
+    applyViewMeta("proposal", "en");
+    expect(document.title).toMatch(/Commercial proposal/);
+    expect(document.querySelector('meta[name="description"]').getAttribute("content")).toMatch(/case by case/);
+    expect(document.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
+      "https://datazeromi.vercel.app/?view=proposal"
+    );
+  });
+
+  it("ships rewrites for shared links, robots.txt and the default canonical", () => {
+    const vercel = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+    const hasView = (view) =>
+      vercel.rewrites.some(
+        (rule) =>
+          rule.source === "/" &&
+          rule.destination === `/${view}.html` &&
+          rule.has.some((cond) => cond.type === "query" && cond.key === "view" && cond.value === view)
+      );
+    expect(hasView("how")).toBe(true);
+    expect(hasView("proposal")).toBe(true);
+    expect(hasView("welcome")).toBe(true);
+    expect(existsSync(join(ROOT, "public/robots.txt"))).toBe(true);
+    expect(readFileSync(join(ROOT, "public/robots.txt"), "utf8")).toMatch(/User-agent: \*/);
+    expect(readFileSync(join(ROOT, "index.html"), "utf8")).toMatch(/rel="canonical"/);
+  });
+});
+
+describe("ErrorBoundary e fallback de carregamento (A1)", () => {
+  it("shows a short first-person message and the retry button when a view throws", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onRetry = vi.fn();
+    let shouldThrow = true;
+    function Bomb() {
+      if (shouldThrow) throw new Error("chunk failed");
+      return <p>conteúdo recuperado</p>;
+    }
+
+    render(
+      <ErrorBoundary
+        onRetry={onRetry}
+        title="Não consegui carregar esta página."
+        body="Pode ter sido a rede ou uma atualização no site. Tente de novo."
+        retry="Tentar de novo"
+      >
+        <Bomb />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Não consegui carregar esta página/i })).toBeInTheDocument();
+    expect(screen.getByText(/Pode ter sido a rede/i)).toBeInTheDocument();
+    shouldThrow = false;
+    fireEvent.click(screen.getByRole("button", { name: /Tentar de novo/i }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+
+  it("renders the live line fallback instead of null while a view loads", () => {
+    render(<ViewLoading label="Carregando..." />);
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando...");
+    expect(document.querySelector(".view-fallback .agent-line")).toBeTruthy();
+  });
+});
+
+describe("dados só na view que usa e presença depois do Entrar (A2)", () => {
+  it("does not fetch GitHub while disabled and fetches when enabled", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ login: "mikaeldmts", public_repos: 1 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      })
+    );
+
+    const { rerender } = renderHook(({ enabled }) => useGithubData(undefined, { enabled }), {
+      initialProps: { enabled: false }
+    });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+  });
+
+  it("makes no GitHub, world-intel or presence request on the gate, then starts after Entrar", async () => {
+    window.scrollTo = vi.fn();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/chat?action=welcome")) {
+        return new Response(JSON.stringify({ projects: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+      if (url.includes("/api/streaming")) {
+        return new Response(JSON.stringify({ posts: [], categories: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    });
+
+    render(
+      <MotionConfig reducedMotion="always">
+        <LanguageProvider initialLanguage="pt">
+          <App />
+        </LanguageProvider>
+      </MotionConfig>
+    );
+
+    expect(screen.getByRole("heading", { name: "O que é este site?" })).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    const urlsBefore = fetchSpy.mock.calls.map((call) => String(call[0]));
+    expect(urlsBefore.some((url) => url.includes("/api/github"))).toBe(false);
+    expect(urlsBefore.some((url) => url.includes("/api/world-intel"))).toBe(false);
+    expect(urlsBefore.some((url) => url.includes("action=presence"))).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: /Entrar/i }));
+
+    await waitFor(() => {
+      const urls = fetchSpy.mock.calls.map((call) => String(call[0]));
+      expect(urls.some((url) => url.includes("/api/github"))).toBe(true);
+      expect(urls.some((url) => url.includes("action=presence"))).toBe(true);
+    });
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument()
+    );
+  });
+
+  it("caps the particles at about 30 fps", () => {
+    expect(createParticlesOptions(false).fpsLimit).toBe(30);
+    expect(createParticlesOptions(false, { lowPower: true }).fpsLimit).toBe(30);
+  });
+});
+
+describe("idioma padrão pelo navegador (A6)", () => {
+  it("starts in Portuguese when navigator.language is pt and in English otherwise", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window.navigator, "language");
+    const original = window.navigator.language;
+
+    function Probe() {
+      const { t } = useI18n();
+      return <span>{t("gate.enter")}</span>;
+    }
+
+    try {
+      Object.defineProperty(window.navigator, "language", { configurable: true, get: () => "pt-BR" });
+      const pt = render(<LanguageProvider><Probe /></LanguageProvider>);
+      expect(pt.getByText("Entrar")).toBeInTheDocument();
+      pt.unmount();
+
+      Object.defineProperty(window.navigator, "language", { configurable: true, get: () => "en-US" });
+      const en = render(<LanguageProvider><Probe /></LanguageProvider>);
+      expect(en.getByText("Enter")).toBeInTheDocument();
+      en.unmount();
+    } finally {
+      if (descriptor) Object.defineProperty(window.navigator, "language", descriptor);
+      else Object.defineProperty(window.navigator, "language", { configurable: true, get: () => original });
+    }
+  });
+});
+
+describe("menu acessível e HTML sanitizado (A6)", () => {
+  it("moves focus into the menu on open and returns it to the trigger on close", async () => {
+    renderUi(<HamburgerMenu activeView="gate" onSelectView={() => {}} />);
+    const trigger = document.getElementById("hamburger-menu-btn");
+    fireEvent.click(trigger);
+
+    const drawer = document.getElementById("main-navigation-drawer");
+    expect(drawer).toBeTruthy();
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("removes scripts, event handlers and javascript URLs from streaming HTML", () => {
+    const dirty =
+      '<p>Olá</p><script>alert(1)</script><img src="https://x.test/a.png" onerror="alert(1)"><a href="javascript:alert(1)">x</a>';
+    const clean = sanitizeContentHtml(dirty);
+    expect(clean).toContain("<p>Olá</p>");
+    expect(clean).toContain('src="https://x.test/a.png"');
+    expect(clean).not.toMatch(/script/i);
+    expect(clean).not.toMatch(/onerror/i);
+    expect(clean).not.toMatch(/javascript:/i);
+  });
+});

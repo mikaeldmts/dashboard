@@ -13,7 +13,7 @@ import {
   Upload,
   Video
 } from "lucide-react";
-import { POST_TYPES } from "../lib/streaming.js";
+import { POST_TYPES, sanitizeContentHtml } from "../lib/streaming.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { fetchStreamingFeed, fetchStreamingPost } from "../lib/streamingClient.js";
 
@@ -165,7 +165,7 @@ function VideoPlayer({ post }) {
   }
 
   return (
-    <a className="streaming-external" href={post.videoUrl || post.mediaUrl} target="_blank" rel="noopener noreferrer">
+    <a className="streaming-external" href={post.videoUrl || post.mediaUrl} target="_blank" rel="noreferrer">
       <ExternalLink size={16} aria-hidden="true" />
       {t("stream.watchExternal")}
     </a>
@@ -211,6 +211,13 @@ function PostDetail({ slug, onBack }) {
 
   // Repete a busca quando o idioma muda, para atualizar mensagens de erro.
   const errorText = error && error.startsWith("stream.") ? t(error) : error;
+
+  // Segunda camada de sanitização no cliente (o backend já sanitiza):
+  // remove scripts, eventos e URLs perigosas antes de injetar o HTML.
+  const safeContentHtml = useMemo(
+    () => sanitizeContentHtml(post?.contentHtml || ""),
+    [post?.contentHtml]
+  );
 
   return (
     <div className="streaming-detail">
@@ -264,14 +271,14 @@ function PostDetail({ slug, onBack }) {
           {post.type === "text" && (
             <div
               className="streaming-prose"
-              // O HTML é sanitizado no backend (src/lib/streaming.js: sanitizeContentHtml).
-              dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+              // Sanitizado no backend e de novo aqui (sanitizeContentHtml).
+              dangerouslySetInnerHTML={{ __html: safeContentHtml }}
             />
           )}
 
           {post.type !== "text" && post.videoUrl && post.provider !== "upload" && (
             <div className="streaming-detail-actions">
-              <a href={post.videoUrl} target="_blank" rel="noopener noreferrer">
+              <a href={post.videoUrl} target="_blank" rel="noreferrer">
                 <ExternalLink size={14} aria-hidden="true" />
                 {t("stream.openOn", { provider: post.provider || t("stream.originSite") })}
               </a>

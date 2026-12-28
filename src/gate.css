@@ -1,0 +1,166 @@
+/* Abertura e estilos globais usados pela porta de entrada. */
+/* ================================================================
+   Abertura — porta de entrada, não a página do menu
+   ================================================================ */
+.gate-stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 28px 36px;
+  overflow-x: hidden;
+}
+
+.gate-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18vh 6vw 12vh;
+}
+
+.gate-lines .agent-line {
+  max-width: min(760px, 92vw);
+  opacity: 0.92;
+}
+
+.gate-lines .agent-line-muza {
+  align-self: flex-end;
+}
+
+.gate-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gate-brand {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  color: #d8d8d8;
+}
+
+.gate-stage-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0 18px;
+}
+
+.gate-copy {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.gate-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.gate-title {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: #f7f7f7;
+}
+
+.gate-lead,
+.gate-body {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.gate-body {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.gate-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 8px;
+  padding: 0 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(247, 247, 247, 0.72);
+  background: linear-gradient(180deg, #f4f4f4 0%, #d7d7d7 100%);
+  color: #0c0c0c;
+  font-family: var(--sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  box-shadow: 0 18px 40px -18px rgba(255, 255, 255, 0.45);
+}
+
+.gate-enter:hover {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 640px) {
+  .gate-stage {
+    padding: 16px 16px 28px;
+  }
+
+  .gate-lines {
+    padding: 14vh 16px 8vh;
+  }
+
+  .gate-title {
+    max-width: none;
+  }
+
+  .gate-enter {
+    width: 100%;
+  }
+
+  .gate-lead,
+  .gate-body {
+    font-size: 0.98rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gate-copy {
+    animation: doc-page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-copy,
+  .gate-enter,
+  .gate-lines {
+    animation: none !important;
+    transition: none !important;
+  }
+}

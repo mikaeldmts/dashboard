@@ -344,6 +344,14 @@
     line-height: 1.5;
   }
 
+  .doc-print,
+  .doc-print * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
   .doc-print-kicker {
     margin: 0 0 2mm;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

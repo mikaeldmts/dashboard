@@ -112,7 +112,7 @@
 .nav-drawer-kicker {
   display: block;
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   color: var(--muted);
   margin-bottom: 3px;
@@ -219,7 +219,7 @@
 
 .nav-drawer-badge {
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   padding: 2px 6px;
   border-radius: 5px;
@@ -365,7 +365,7 @@
   justify-content: center;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   color: var(--muted);
 }
 
@@ -421,4 +421,12 @@
 
 .nav-drawer-projects-head .nav-drawer-projects-chevron {
   margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+      background: rgba(9, 9, 9, 0.96);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
 }

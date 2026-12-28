@@ -17,7 +17,7 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
     fullScreen: {
       enable: false
     },
-    fpsLimit: lean ? 40 : 60,
+    fpsLimit: 30,
     detectRetina: !lean,
     resize: {
       enable: true
@@ -94,7 +94,7 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
   };
 }
 
-export function Background() {
+export function Background({ particles = true }) {
   const shouldReduceMotion = useReducedMotion();
   const options = useMemo(
     () => createParticlesOptions(Boolean(shouldReduceMotion), getPerfProfile()),
@@ -109,7 +109,7 @@ export function Background() {
       <div className="ambient-glow ambient-glow-2" />
       <div className="ambient-glow ambient-glow-3" />
 
-      {!shouldReduceMotion && (
+      {particles && !shouldReduceMotion && (
         <Suspense fallback={null}>
           <ParticleDust options={options} />
         </Suspense>

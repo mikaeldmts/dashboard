@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import "../gate.css";
 import { useI18n } from "../lib/i18n.jsx";
 import { AgentLine } from "./AgentLine.jsx";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";

@@ -68,8 +68,16 @@ function detectInitialLanguage() {
   } catch {
     // URL inválida
   }
-  // Sem escolha salva nem ?lang=, o visitante recebe inglês por padrão.
-  // Português só entra quando o visitante troca no seletor ou usa ?lang=pt.
+  // Sem escolha salva nem ?lang=, o idioma vem do navegador: português
+  // quando navigator.language começa com "pt"; qualquer outro cai em inglês.
+  try {
+    const nav = window.navigator || {};
+    const preferred =
+      nav.language || (Array.isArray(nav.languages) && nav.languages[0]) || "";
+    if (preferred) return normalizeLanguage(preferred);
+  } catch {
+    // navigator indisponível
+  }
   return DEFAULT_LANGUAGE;
 }
 
@@ -102,10 +110,6 @@ export function LanguageProvider({ children, initialLanguage }) {
     if (typeof document === "undefined") return;
     const htmlLang = lang === "en" ? "en" : "pt-BR";
     document.documentElement.lang = htmlLang;
-    const description = document.querySelector('meta[name="description"]');
-    if (description) {
-      description.setAttribute("content", translate(lang, "core.metaDescription"));
-    }
   }, [lang]);
 
   const value = useMemo(

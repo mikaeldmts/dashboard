@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import "../world.css";
+import "../streaming.css";
+import "../pages.css";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -148,12 +151,83 @@ function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
+// Relógio isolado: o tique de 1s re-renderiza só esta linha, não o portal inteiro.
+function WelcomeClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(clockTimer);
+  }, []);
+  return (
+    <div className="welcome-rail-clock" aria-live="off">
+      <Radio size={13} aria-hidden="true" />
+      <span>{formatUtcClock(now)}</span>
+    </div>
+  );
+}
+
+// Saudação isolada: a troca a cada 3,4s re-renderiza só as abas e a frase.
+function WelcomeGreeting() {
+  const { t, setLang } = useI18n();
+  const [greetingIndex, setGreetingIndex] = useState(0);
+
+  useEffect(() => {
+    const greetTimer = window.setInterval(() => {
+      setGreetingIndex((prev) => (prev + 1) % GREETINGS.length);
+    }, 3400);
+    return () => window.clearInterval(greetTimer);
+  }, []);
+
+  const activeGreeting = GREETINGS[greetingIndex];
+
+  function selectGreeting(index) {
+    setGreetingIndex(index);
+    const code = GREETINGS[index]?.lang;
+    if (code === "PT-BR") setLang("pt");
+    else if (code === "EN") setLang("en");
+  }
+
+  return (
+    <>
+      <div className="welcome-polyglot-bar" role="tablist" aria-label={t("welcome.greetingsAria")}>
+        {GREETINGS.map((item, idx) => (
+          <button
+            key={item.lang}
+            type="button"
+            role="tab"
+            aria-selected={idx === greetingIndex}
+            className={`welcome-lang-tab ${idx === greetingIndex ? "active" : ""}`}
+            onClick={() => selectGreeting(idx)}
+          >
+            {item.lang}
+          </button>
+        ))}
+      </div>
+
+      <div className="welcome-salutation-slot">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={activeGreeting.lang}
+            className="welcome-salutation"
+            dir={activeGreeting.lang === "HE" ? "rtl" : "ltr"}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24 }}
+          >
+            <span>{activeGreeting.word}</span>
+            <small>{activeGreeting.note}</small>
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
+
 export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnterStreaming, onNavigate }) {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const locale = lang === "en" ? "en-US" : "pt-BR";
   const ghProfile = profile?.avatar_url ? profile : FALLBACK_PROFILE;
-  const [greetingIndex, setGreetingIndex] = useState(0);
-  const [now, setNow] = useState(() => new Date());
   const [featured, setFeatured] = useState(null);
   const [products, setProducts] = useState(PROJECT_CATALOG);
   const [isPlayingFeatured, setIsPlayingFeatured] = useState(false);
@@ -191,17 +265,6 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
   const saasUrl =
     PROJECT_CATALOG.find((product) => product.id === "6point")?.url || PROJECT_CATALOG[0].url;
 
-  useEffect(() => {
-    const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
-    const greetTimer = window.setInterval(() => {
-      setGreetingIndex((prev) => (prev + 1) % GREETINGS.length);
-    }, 3400);
-    return () => {
-      window.clearInterval(clockTimer);
-      window.clearInterval(greetTimer);
-    };
-  }, []);
-
   // Seção ativa para o menu flutuante da jornada.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return undefined;
@@ -238,15 +301,6 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
     };
   }, []);
 
-  const activeGreeting = GREETINGS[greetingIndex];
-
-  function selectGreeting(index) {
-    setGreetingIndex(index);
-    const code = GREETINGS[index]?.lang;
-    if (code === "PT-BR") setLang("pt");
-    else if (code === "EN") setLang("en");
-  }
-
   function goToSection(id) {
     const target = document.getElementById(id);
     if (!target) return;
@@ -281,10 +335,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               <span>{t("welcome.railNow")}</span>
             </div>
             <LanguageSwitcher />
-            <div className="welcome-rail-clock" aria-live="off">
-              <Radio size={13} aria-hidden="true" />
-              <span>{formatUtcClock(now)}</span>
-            </div>
+            <WelcomeClock />
           </div>
           <span
             className="welcome-rail-progress"
@@ -348,37 +399,7 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="welcome-polyglot-bar" role="tablist" aria-label={t("welcome.greetingsAria")}>
-                {GREETINGS.map((item, idx) => (
-                  <button
-                    key={item.lang}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === greetingIndex}
-                    className={`welcome-lang-tab ${idx === greetingIndex ? "active" : ""}`}
-                    onClick={() => selectGreeting(idx)}
-                  >
-                    {item.lang}
-                  </button>
-                ))}
-              </div>
-
-              <div className="welcome-salutation-slot">
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={activeGreeting.lang}
-                    className="welcome-salutation"
-                    dir={activeGreeting.lang === "HE" ? "rtl" : "ltr"}
-                    initial={false}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24 }}
-                  >
-                    <span>{activeGreeting.word}</span>
-                    <small>{activeGreeting.note}</small>
-                  </motion.p>
-                </AnimatePresence>
-              </div>
+              <WelcomeGreeting />
 
               <span className="welcome-kicker">{t("intro.kicker")}</span>
 

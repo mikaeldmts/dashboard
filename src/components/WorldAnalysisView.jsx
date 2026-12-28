@@ -523,7 +523,7 @@ export function WorldAnalysisView({
                         key={`${item.url}-${idx}`}
                         href={item.url}
                         target="_blank"
-                        rel="noopener noreferrer"
+                        rel="noreferrer"
                         className="intel-news-card"
                       >
                         <div className="intel-news-meta">

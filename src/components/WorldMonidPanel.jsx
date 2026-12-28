@@ -60,7 +60,7 @@ function ItemWrap({ url, className, children }) {
         className={className}
         href={url}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="noreferrer"
       >
         {children}
       </a>

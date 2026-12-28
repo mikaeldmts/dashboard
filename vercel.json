@@ -1,0 +1,49 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "welcome" }],
+      "destination": "/welcome.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "how" }],
+      "destination": "/how.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "proposal" }],
+      "destination": "/proposal.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "about" }],
+      "destination": "/about.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "contact" }],
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "projects" }],
+      "destination": "/projects.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "streaming" }],
+      "destination": "/streaming.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "github" }],
+      "destination": "/github.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "view", "value": "world" }],
+      "destination": "/world.html"
+    }
+  ]
+}

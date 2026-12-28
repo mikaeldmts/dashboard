@@ -1,15 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { Background } from "./components/Background.jsx";
-import { LeakChat } from "./components/LeakChat.jsx";
 import { MascotOverlay } from "./components/MascotCameo.jsx";
-import { WelcomePortal } from "./components/WelcomePortal.jsx";
 import { OpeningGate } from "./components/OpeningGate.jsx";
+import { ErrorBoundary, ViewLoading } from "./components/ErrorBoundary.jsx";
 import { useGithubData } from "./hooks/useGithubData.js";
 import { useSkillsAnalysis } from "./hooks/useSkillsAnalysis.js";
 import { useWorldIntel } from "./hooks/useWorldIntel.js";
 import { startPresenceTracking } from "./lib/firebase.js";
 import { useI18n } from "./lib/i18n.jsx";
+import { applyViewMeta } from "./lib/viewMeta.js";
 
 const GitHubDashboardView = lazy(() => import("./components/GitHubDashboardView.jsx"));
 const ProjectsView = lazy(() => import("./components/ProjectsView.jsx"));
@@ -17,6 +17,8 @@ const StreamingView = lazy(() => import("./components/StreamingView.jsx"));
 const PortfolioPages = lazy(() => import("./components/PortfolioPages.jsx"));
 const Topbar = lazy(() => import("./components/Topbar.jsx"));
 const WorldAnalysisView = lazy(() => import("./components/WorldAnalysisView.jsx"));
+const WelcomePortal = lazy(() => import("./components/WelcomePortal.jsx"));
+const LeakChat = lazy(() => import("./components/LeakChat.jsx"));
 
 const KNOWN_VIEWS = [
   "gate",
@@ -63,6 +65,11 @@ export function App() {
   const { t, lang } = useI18n();
   const [activeView, setActiveView] = useState(resolveInitialView);
 
+  const isGate = activeView === "gate";
+  const usesGithub = activeView === "welcome" || activeView === "github";
+  const usesWorld = activeView === "world";
+  const presenceActive = !isGate;
+
   useEffect(() => {
     const boot = document.getElementById("boot");
     if (!boot) return undefined;
@@ -82,11 +89,17 @@ export function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  // Presença em tempo real: alimenta a métrica "online agora" do painel admin.
+  // Meta por view e idioma: título, descrição, OG, Twitter e canonical.
   useEffect(() => {
+    applyViewMeta(activeView, lang);
+  }, [activeView, lang]);
+
+  // Presença em tempo real: só começa depois do Entrar, nunca na porta.
+  useEffect(() => {
+    if (!presenceActive) return undefined;
     const stopTracking = startPresenceTracking();
     return typeof stopTracking === "function" ? stopTracking : undefined;
-  }, []);
+  }, [presenceActive]);
 
   const {
     profile,
@@ -99,7 +112,7 @@ export function App() {
     isRateLimited: ghIsRateLimited,
     hasReposData,
     refresh: refreshGithub
-  } = useGithubData();
+  } = useGithubData(undefined, { enabled: usesGithub });
 
   const {
     skills,
@@ -122,7 +135,7 @@ export function App() {
     selectCountry,
     clearCountry,
     refreshActive: refreshWorld
-  } = useWorldIntel({ enabled: true });
+  } = useWorldIntel({ enabled: usesWorld });
 
   const isColdSkillsLoading = ghIsLoading && !hasReposData;
 
@@ -197,12 +210,18 @@ export function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const errorProps = {
+    title: t("core.viewErrorTitle"),
+    body: t("core.viewErrorBody"),
+    retry: t("core.viewRetry")
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <Background />
+      <Background particles={!isGate} />
 
       <AnimatePresence mode="wait">
-        {activeView === "gate" ? (
+        {isGate ? (
           <OpeningGate
             key="opening-gate"
             onEnter={() => handleNavigate("welcome")}
@@ -210,102 +229,111 @@ export function App() {
           />
         ) : activeView === "welcome" ? (
           <div key="welcome-portal" className="view-shell">
-            <WelcomePortal
-              profile={profile}
-              onEnterGithub={() => handleNavigate("github")}
-              onEnterProjects={() => handleNavigate("projects")}
-              onEnterStreaming={() => handleNavigate("streaming")}
-              onNavigate={handleNavigate}
-            />
+            <ErrorBoundary key="welcome-portal-error" {...errorProps}>
+              <Suspense fallback={<ViewLoading label={t("core.loading")} />}>
+                <WelcomePortal
+                  profile={profile}
+                  onEnterGithub={() => handleNavigate("github")}
+                  onEnterProjects={() => handleNavigate("projects")}
+                  onEnterStreaming={() => handleNavigate("streaming")}
+                  onNavigate={handleNavigate}
+                />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         ) : (
           <div key={`suite-${activeView}`} className="view-shell">
-            <Suspense fallback={null}>
-            <Topbar
-              activeView={activeView}
-              onSelectView={handleNavigate}
-              statusText={
-                activeView === "streaming"
-                  ? t("app.status.libraryOnline")
-                  : activeView === "projects"
-                    ? t("app.status.projectsOnline")
-                    : PAGE_VIEWS.has(activeView)
-                      ? t("app.status.pageOnline")
+            <ErrorBoundary key={`suite-error-${activeView}`} {...errorProps}>
+              <Suspense fallback={<ViewLoading label={t("core.loading")} />}>
+                <Topbar
+                  activeView={activeView}
+                  onSelectView={handleNavigate}
+                  statusText={
+                    activeView === "streaming"
+                      ? t("app.status.libraryOnline")
+                      : activeView === "projects"
+                        ? t("app.status.projectsOnline")
+                        : PAGE_VIEWS.has(activeView)
+                          ? t("app.status.pageOnline")
+                          : activeView === "world"
+                            ? worldStatusText
+                            : ghStatusText
+                  }
+                  statusVariant={
+                    isStaticView
+                      ? "online"
                       : activeView === "world"
-                        ? worldStatusText
-                        : ghStatusText
-              }
-              statusVariant={
-                isStaticView
-                  ? "online"
-                  : activeView === "world"
-                    ? worldStatusVariant
-                    : ghStatusVariant
-              }
-              isLoading={isStaticView ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
-              isRateLimited={isStaticView ? false : activeView === "world" ? false : ghIsRateLimited}
-              onRefresh={
-                isStaticView ? undefined : activeView === "world" ? refreshWorld : refreshGithub
-              }
-            />
+                        ? worldStatusVariant
+                        : ghStatusVariant
+                  }
+                  isLoading={isStaticView ? false : activeView === "world" ? worldIsBusy : ghIsLoading}
+                  isRateLimited={isStaticView ? false : activeView === "world" ? false : ghIsRateLimited}
+                  onRefresh={
+                    isStaticView ? undefined : activeView === "world" ? refreshWorld : refreshGithub
+                  }
+                />
 
-            {PAGE_VIEWS.has(activeView) ? (
-              <PortfolioPages view={activeView} onNavigate={handleNavigate} />
-            ) : activeView === "world" ? (
-              <WorldAnalysisView
-                globalData={globalData}
-                selectedCountry={selectedCountry}
-                countryData={countryData}
-                activeIntel={activeIntel}
-                isLoadingGlobal={isLoadingGlobal}
-                isLoadingCountry={isLoadingCountry}
-                error={worldError}
-                onSelectCountry={selectCountry}
-                onClearCountry={clearCountry}
-              />
-            ) : activeView === "streaming" ? (
-              <StreamingView />
-            ) : activeView === "projects" ? (
-              <ProjectsView onSelectView={handleNavigate} />
-            ) : (
-              <GitHubDashboardView
-                profile={profile}
-                repos={repos}
-                syncedAt={syncedAt}
-                error={ghError}
-                isLoading={ghIsLoading}
-                hasReposData={hasReposData}
-                skills={isColdSkillsLoading ? [] : skills}
-                skillsCountNote={isColdSkillsLoading ? t("skills.waiting") : skillsCountNote}
-                languages={languages}
-                totalLanguagesCount={totalLanguagesCount}
-                totalBytes={totalBytes}
-                chartNote={chartNote}
-                ghStatusText={ghStatusText}
-                onSelectView={handleNavigate}
-              />
-            )}
-            </Suspense>
+                {PAGE_VIEWS.has(activeView) ? (
+                  <PortfolioPages view={activeView} onNavigate={handleNavigate} />
+                ) : activeView === "world" ? (
+                  <WorldAnalysisView
+                    globalData={globalData}
+                    selectedCountry={selectedCountry}
+                    countryData={countryData}
+                    activeIntel={activeIntel}
+                    isLoadingGlobal={isLoadingGlobal}
+                    isLoadingCountry={isLoadingCountry}
+                    error={worldError}
+                    onSelectCountry={selectCountry}
+                    onClearCountry={clearCountry}
+                  />
+                ) : activeView === "streaming" ? (
+                  <StreamingView />
+                ) : activeView === "projects" ? (
+                  <ProjectsView onSelectView={handleNavigate} />
+                ) : (
+                  <GitHubDashboardView
+                    profile={profile}
+                    repos={repos}
+                    syncedAt={syncedAt}
+                    error={ghError}
+                    isLoading={ghIsLoading}
+                    hasReposData={hasReposData}
+                    skills={isColdSkillsLoading ? [] : skills}
+                    skillsCountNote={isColdSkillsLoading ? t("skills.waiting") : skillsCountNote}
+                    languages={languages}
+                    totalLanguagesCount={totalLanguagesCount}
+                    totalBytes={totalBytes}
+                    chartNote={chartNote}
+                    ghStatusText={ghStatusText}
+                    onSelectView={handleNavigate}
+                  />
+                )}
+              </Suspense>
+            </ErrorBoundary>
           </div>
         )}
       </AnimatePresence>
 
       {/* Leak + Muza: World mode = floating chat; GitHub mode = inline chat in GitHubDashboardView */}
       {activeView === "world" && (
-        <LeakChat
-          activeView="world"
-          worldSnapshot={worldSnapshot}
-          profile={null}
-          skills={[]}
-          languages={[]}
-          totalLanguagesCount={0}
-          syncedAt={null}
-          statusText={worldStatusText}
-        />
+        <ErrorBoundary key="leak-chat-error" {...errorProps}>
+          <Suspense fallback={null}>
+            <LeakChat
+              activeView="world"
+              worldSnapshot={worldSnapshot}
+              profile={null}
+              skills={[]}
+              languages={[]}
+              totalLanguagesCount={0}
+              syncedAt={null}
+              statusText={worldStatusText}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       <MascotOverlay />
-
     </MotionConfig>
   );
 }

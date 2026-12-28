@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -40,19 +40,77 @@ export const INSTITUTIONAL_ITEMS = [
   { id: "contact", Icon: Mail }
 ];
 
+function listFocusable(container) {
+  if (!container) return [];
+  return Array.from(
+    container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((el) => el.getAttribute("aria-hidden") !== "true");
+}
+
 export function HamburgerMenu({ activeView, onSelectView }) {
   const { t, lang } = useI18n();
   const PROJECT_ITEMS = getProjectMenuItems(lang);
   const [isOpen, setIsOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
+  // Foco inicial no painel ao abrir, Tab preso dentro e foco de volta ao botão ao fechar.
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        const trigger = triggerRef.current;
+        if (trigger && typeof trigger.focus === "function") trigger.focus({ preventScroll: true });
+      }
+      return undefined;
+    }
+
+    wasOpenRef.current = true;
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = listFocusable(panel);
+      const target = focusables[0] || panel;
+      if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+    }, 0);
+
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setIsOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = listFocusable(panel);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !panel.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [isOpen]);
 
   function handlePick(viewId, anchor) {
@@ -66,6 +124,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
     <>
       <button
         id="hamburger-menu-btn"
+        ref={triggerRef}
         type="button"
         className={`hamburger-trigger ${isOpen ? "is-open" : ""}`}
         onClick={() => setIsOpen((prev) => !prev)}
@@ -96,6 +155,8 @@ export function HamburgerMenu({ activeView, onSelectView }) {
 
                 <motion.aside
                   id="main-navigation-drawer"
+                  ref={panelRef}
+                  tabIndex={-1}
                   className="nav-drawer-panel"
                   initial={{ x: "-100%", opacity: 0.6 }}
                   animate={{ x: 0, opacity: 1 }}

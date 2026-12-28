@@ -1,9 +1,59 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve, dirname } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolveViewMeta, STATIC_HTML_VIEWS } from "./src/lib/viewMeta.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+function escapeAttr(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function replaceMetaTag(html, attr, key, value) {
+  const re = new RegExp(`<meta[^>]*${attr}="${key}"[^>]*>`, "i");
+  const tag = `<meta ${attr}="${key}" content="${escapeAttr(value)}" />`;
+  if (re.test(html)) return html.replace(re, tag);
+  return html.replace("</head>", `    ${tag}\n  </head>`);
+}
+
+// Serve meta própria por ?view= no link compartilhado: gera um HTML por view
+// (o vercel.json reescreve /?view=how para /how.html) e o cliente atualiza
+// title/description/canonical ao trocar de idioma ou de view.
+function viewMetaHtmlPlugin() {
+  return {
+    name: "view-meta-html",
+    apply: "build",
+    closeBundle() {
+      const distIndex = resolve(__dirname, "dist/index.html");
+      if (!existsSync(distIndex)) return;
+      const base = readFileSync(distIndex, "utf8");
+      for (const view of STATIC_HTML_VIEWS) {
+        const meta = resolveViewMeta(view, "pt");
+        let html = base.replace(/<html[^>]*>/, '<html lang="pt-BR">');
+        html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
+        html = replaceMetaTag(html, "name", "description", meta.description);
+        html = replaceMetaTag(html, "property", "og:title", meta.title);
+        html = replaceMetaTag(html, "property", "og:description", meta.description);
+        html = replaceMetaTag(html, "property", "og:url", meta.url);
+        html = replaceMetaTag(html, "property", "og:locale", meta.locale);
+        html = replaceMetaTag(html, "property", "og:locale:alternate", meta.alternateLocale);
+        html = replaceMetaTag(html, "name", "twitter:title", meta.title);
+        html = replaceMetaTag(html, "name", "twitter:description", meta.description);
+        html = html.replace(
+          /<link[^>]*rel="canonical"[^>]*>/,
+          `<link rel="canonical" href="${escapeAttr(meta.url)}" />`
+        );
+        writeFileSync(resolve(__dirname, `dist/${view}.html`), html);
+      }
+    }
+  };
+}
 
 // Rotas de API servidas pelo Vite em desenvolvimento (mesma assinatura das
 // funções serverless da Vercel em /api).
@@ -78,7 +128,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), localVercelApiPlugin()],
+    plugins: [react(), localVercelApiPlugin(), viewMetaHtmlPlugin()],
     server: ALLOWED_HOSTS.length ? { allowedHosts: ALLOWED_HOSTS } : undefined,
     build: {
       outDir: "dist",

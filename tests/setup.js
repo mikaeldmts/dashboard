@@ -3,8 +3,12 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
 afterEach(() => {
-  cleanup();
-  localStorage.clear();
+  if (typeof document !== "undefined") cleanup();
+  try {
+    if (typeof localStorage !== "undefined") localStorage.clear();
+  } catch {
+    // ambiente node sem localStorage
+  }
   vi.restoreAllMocks();
 });
 

@@ -851,10 +851,22 @@ export function LeakPanel({ profile, skills, languages, totalLanguagesCount, syn
 }
 
 // ------------------------------------------------------------------ World floating widget (bottom-left)
+function listChatFocusable(container) {
+  if (!container) return [];
+  return Array.from(
+    container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((el) => el.getAttribute("aria-hidden") !== "true");
+}
+
 export function LeakChat({ activeView = "world", worldSnapshot = null, statusText = "Online" }) {
   const { t, lang } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+  const wasOpenRef = useRef(false);
   const initialMessage = useMemo(
     () => ({
       id: "leak-welcome",
@@ -891,6 +903,59 @@ export function LeakChat({ activeView = "world", worldSnapshot = null, statusTex
     return () => document.removeEventListener("mousedown", handler);
   }, [isOpen]);
 
+  // Foco inicial no chat ao abrir, Tab preso dentro do painel e foco de volta ao botão ao fechar.
+  useEffect(() => {
+    if (!isOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        const trigger = triggerRef.current;
+        if (trigger && typeof trigger.focus === "function") trigger.focus({ preventScroll: true });
+      }
+      return undefined;
+    }
+
+    wasOpenRef.current = true;
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const target = panel.querySelector("textarea, input") || listChatFocusable(panel)[0] || panel;
+      if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+    }, 40);
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = listChatFocusable(panel);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !panel.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+
   // only render floating widget in world view
   if (activeView !== "world") return null;
 
@@ -898,6 +963,7 @@ export function LeakChat({ activeView = "world", worldSnapshot = null, statusTex
     <div id="overthinker-container" className={isOpen ? "is-open" : ""} ref={containerRef}>
       <motion.button
         id="overthinker-toggle"
+        ref={triggerRef}
         type="button"
         className={`overthinker-trigger${isOpen ? " active" : ""}`}
         aria-label={isOpen ? t("leak.triggerClose") : t("leak.triggerOpen")}
@@ -918,6 +984,8 @@ export function LeakChat({ activeView = "world", worldSnapshot = null, statusTex
         {isOpen && (
           <motion.section
             id="overthinker-panel"
+            ref={panelRef}
+            tabIndex={-1}
             className="overthinker-panel"
             role="dialog"
             aria-label={t("leak.panelAria")}

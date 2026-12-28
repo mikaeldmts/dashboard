@@ -18,7 +18,7 @@
 
 .streaming-kicker {
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -58,7 +58,7 @@
   gap: 10px 22px;
   padding-top: 6px;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -95,7 +95,7 @@
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-secondary);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
@@ -165,7 +165,7 @@
   background: rgba(255, 255, 255, 0.03);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
@@ -269,7 +269,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f2f2f2;
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   backdrop-filter: blur(8px);
@@ -307,7 +307,7 @@
   align-items: center;
   gap: 8px 12px;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -357,7 +357,7 @@
   justify-content: space-between;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
@@ -405,7 +405,7 @@
 .streaming-empty-hint {
   margin-top: 8px !important;
   font-family: var(--mono);
-  font-size: 0.68rem !important;
+  font-size: 0.6875rem !important;
   opacity: 0.75;
 }
 
@@ -427,7 +427,7 @@
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-secondary);
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -512,7 +512,7 @@
   background: rgba(255, 255, 255, 0.04);
   color: var(--accent-soft);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
@@ -538,22 +538,25 @@
   padding-top: 12px;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .streaming-article-cover {
   margin: 0;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--line);
+  background: #0d0d0d;
 }
 
 .streaming-article-cover img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 
 .streaming-detail-skeleton {
@@ -662,7 +665,7 @@
 .streaming-prose figcaption {
   margin-top: 8px;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   color: var(--muted);
   text-align: center;
 }
@@ -682,7 +685,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.35);
@@ -739,5 +742,12 @@
 .streaming-card-skeleton,
   .streaming-detail-skeleton {
     animation: none;
+  }
+
+  .streaming-card,
+  .streaming-cover-img,
+  .streaming-play-badge {
+    transition: none !important;
+    transform: none !important;
   }
 }

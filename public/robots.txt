@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login.html
+Disallow: /admin-chat.html
+Disallow: /admin-streaming.html
+Disallow: /admin-welcome.html
