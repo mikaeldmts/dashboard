@@ -1,6 +1,6 @@
 // Metadados por view e idioma. Usado no cliente (App) e no build (HTML
 // estático por ?view= para o preview de link em produção).
-import { STATIC_HTML_VIEWS } from "./staticViews.js";
+import { STATIC_HTML_VIEWS, previewLang } from "./staticViews.js";
 
 export { STATIC_HTML_VIEWS };
 export const SITE_URL = "https://datazeromi.vercel.app";
@@ -133,6 +133,13 @@ export function canonicalUrl(view) {
   return `${SITE_URL}/?view=${key}`;
 }
 
+/** URL que o preview de link deve anunciar. Inglês leva ?lang=en; pt fica sem. */
+export function shareUrl(view, lang = "pt") {
+  const url = canonicalUrl(view);
+  if (previewLang(lang) !== "en") return url;
+  return url.includes("?") ? `${url}&lang=en` : `${url}?lang=en`;
+}
+
 export function resolveViewMeta(view, lang = "en") {
   const key = VIEW_META[view] ? view : "welcome";
   const langKey = String(lang || "").toLowerCase().startsWith("pt") ? "pt" : "en";
@@ -179,6 +186,43 @@ export function applyViewMeta(view, lang) {
   canonical.setAttribute("href", meta.url);
 
   return meta;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function replaceMetaTag(html, attr, key, value) {
+  const re = new RegExp(`<meta[^>]*${attr}="${key}"[^>]*>`, "i");
+  const tag = `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`;
+  if (re.test(html)) return html.replace(re, tag);
+  return html.replace("</head>", `    ${tag}\n  </head>`);
+}
+
+/** HTML estático do preview: título, descrição, OG e canonical na língua pedida. */
+export function renderViewDocument(html, view, lang = "pt") {
+  const language = previewLang(lang);
+  const meta = resolveViewMeta(view, language);
+  const url = shareUrl(view, language);
+  let next = html.replace(/<html[^>]*>/, `<html lang="${language === "en" ? "en" : "pt-BR"}">`);
+  next = next.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
+  next = replaceMetaTag(next, "name", "description", meta.description);
+  next = replaceMetaTag(next, "property", "og:title", meta.title);
+  next = replaceMetaTag(next, "property", "og:description", meta.description);
+  next = replaceMetaTag(next, "property", "og:url", url);
+  next = replaceMetaTag(next, "property", "og:locale", meta.locale);
+  next = replaceMetaTag(next, "property", "og:locale:alternate", meta.alternateLocale);
+  next = replaceMetaTag(next, "name", "twitter:title", meta.title);
+  next = replaceMetaTag(next, "name", "twitter:description", meta.description);
+  next = next.replace(
+    /<link[^>]*rel="canonical"[^>]*>/,
+    `<link rel="canonical" href="${escapeHtml(url)}" />`
+  );
+  return next;
 }
 
 export default VIEW_META;

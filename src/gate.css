@@ -314,6 +314,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* As animações já nascem só em no-preference; isto desliga o parallax,
+     que está declarado acima com a mesma especificidade. */
   .gate-copy,
   .gate-copy > *,
   .gate-enter,
@@ -322,13 +324,13 @@
   .gate-line .agent-line,
   .gate-star,
   .gate-hint-dot {
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
   }
 
   .gate-line--leak,
   .gate-line--muza {
-    transform: none !important;
+    transform: none;
   }
 
   .gate-star {

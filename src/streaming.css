@@ -217,13 +217,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .welcome-featured-play span {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
 /* ================================================================
    Welcome — "O que está no ar agora" redesenhado
    ================================================================ */
@@ -536,13 +529,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-.welcome-saas-grid .welcome-saas-preview {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
 /* ---------- Imersão nas prévias: hover/toque sem esconder conteúdo ---------- */
 .welcome-featured {
   transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
@@ -592,15 +578,23 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome-featured,
   .welcome-featured-media img,
+  .welcome-featured-play span,
+  .welcome-saas-grid .welcome-saas-preview,
   .welcome-saas-arrow,
   .welcome-featured-link {
-    transition: none !important;
+    transition: none;
   }
 
   .welcome-featured:hover,
   .welcome-featured:active,
+  .welcome-featured:focus-within,
   .welcome-featured:hover .welcome-featured-media img,
-  .welcome-saas-preview:hover .welcome-saas-arrow {
-    transform: none !important;
+  .welcome-featured-play:hover span,
+  .welcome-saas-grid .welcome-saas-preview:hover,
+  .welcome-saas-grid .welcome-saas-preview:active,
+  .welcome-saas-grid .welcome-saas-preview:focus-within,
+  .welcome-saas-preview:hover .welcome-saas-arrow,
+  .welcome-saas-preview:focus-within .welcome-saas-arrow {
+    transform: none;
   }
 }

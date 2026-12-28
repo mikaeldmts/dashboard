@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo } from "react";
-import { useReducedMotion } from "framer-motion";
 import { getPerfProfile } from "../lib/performance.js";
+import { usePrefersReducedMotion } from "../lib/reducedMotion.js";
 
 const ParticleDust = lazy(() => import("./ParticleDust.jsx"));
 
@@ -95,7 +95,7 @@ export function createParticlesOptions(shouldReduceMotion = false, profile = nul
 }
 
 export function Background({ particles = true }) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = usePrefersReducedMotion();
   const options = useMemo(
     () => createParticlesOptions(Boolean(shouldReduceMotion), getPerfProfile()),
     [shouldReduceMotion]

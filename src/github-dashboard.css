@@ -438,7 +438,7 @@
 @media (prefers-reduced-motion: reduce) {
   .work-method,
   .work-method * {
-    transition: none !important;
-    animation: none !important;
+    transition: none;
+    animation: none;
   }
 }

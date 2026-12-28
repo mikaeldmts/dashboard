@@ -1,18 +1,19 @@
 // @vitest-environment node
-// Screenshot smoke mobile (390x844) e desktop (1440x900) das páginas
-// principais, falhando se o corpo estiver vazio/preto ou sem contraste,
-// e simulação de falha de chunk com a tela de erro e o retry.
-import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
+// Screenshot smoke mobile (390x844) e desktop (1440x900).
+// Sem Chromium o teste falha com SMOKE_BROWSER_MISSING.
+// Para pular de propósito: SKIP_SMOKE=1 npm test
+import { createReadStream, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium } from "playwright";
 import { build } from "vite";
-import { STATIC_HTML_VIEWS } from "../src/lib/staticViews.js";
+import { staticHtmlPath } from "../src/lib/staticViews.js";
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, "dist");
 const SHOTS = join(ROOT, "test-results", "smoke");
+const SKIP_SMOKE = process.env.SKIP_SMOKE === "1" || process.env.SKIP_SMOKE === "true";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -44,7 +45,57 @@ let baseUrl = "";
 let browser = null;
 let unavailable = "";
 
-const STATIC_VIEW_SET = new Set(STATIC_HTML_VIEWS);
+function discoverChromium() {
+  const fromEnv = process.env.SMOKE_CHROMIUM_PATH;
+  if (fromEnv && existsSync(fromEnv)) return fromEnv;
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  if (!root || !existsSync(root)) return null;
+  const stack = [root];
+  while (stack.length) {
+    const dir = stack.pop();
+    let entries = [];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(full);
+      else if (entry.name === "chrome-headless-shell" || entry.name === "chrome" || entry.name === "chromium") {
+        return full;
+      }
+    }
+  }
+  return null;
+}
+
+async function launchBrowser() {
+  const args = ["--no-sandbox", "--disable-dev-shm-usage"];
+  try {
+    return await chromium.launch({ headless: true, args });
+  } catch (primary) {
+    const executablePath = discoverChromium();
+    if (!executablePath) throw primary;
+    try {
+      return await chromium.launch({ headless: true, args, executablePath });
+    } catch (secondary) {
+      throw new Error(`${primary?.message || primary}\nFallback ${executablePath}: ${secondary?.message || secondary}`);
+    }
+  }
+}
+
+function requireBrowser() {
+  if (!browser) {
+    throw new Error(
+      [
+        "SMOKE_BROWSER_MISSING: o smoke visual precisa do Chromium e ele não subiu neste ambiente.",
+        unavailable || "Nenhum executável de navegador foi encontrado.",
+        "Para rodar a suíte sem o smoke, de propósito: SKIP_SMOKE=1 npm test"
+      ].join("\n")
+    );
+  }
+}
 
 function startStaticServer() {
   return new Promise((resolve) => {
@@ -61,8 +112,8 @@ function startStaticServer() {
       let target = null;
       // Aplica o rewrite de ?view= do middleware.js (como em produção).
       if (url.pathname === "/") {
-        const view = url.searchParams.get("view");
-        if (view && STATIC_VIEW_SET.has(view)) target = join(DIST, `${view}.html`);
+        const file = staticHtmlPath(url.searchParams.get("view"), url.searchParams.get("lang"));
+        if (file) target = join(DIST, file);
       }
 
       if (!target) {
@@ -97,7 +148,11 @@ async function inspectPage(page) {
     const root = document.getElementById("root");
     const text = (root?.innerText || "").trim();
     const bodyBg = getComputedStyle(document.body).backgroundColor;
+    const overlay = document.querySelector(".mascot-overlay");
+    const previous = overlay?.style.display;
+    if (overlay) overlay.style.display = "none";
     const overflow = document.documentElement.scrollWidth - window.innerWidth;
+    if (overlay) overlay.style.display = previous || "";
 
     const parseColor = (value) => {
       const match = String(value || "").match(/rgba?\(([^)]+)\)/);
@@ -133,7 +188,8 @@ async function inspectPage(page) {
     const samples = [];
     for (const el of candidates) {
       const cs = getComputedStyle(el);
-      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.3) continue;
+      if (el.closest(".mascot-overlay")) continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.99) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) continue;
       const ownText = [...el.childNodes]
@@ -169,26 +225,17 @@ async function inspectPage(page) {
 }
 
 beforeAll(async () => {
+  if (SKIP_SMOKE) return;
+  mkdirSync(SHOTS, { recursive: true });
+  await build({ logLevel: "silent" });
+  const started = await startStaticServer();
+  server = started.server;
+  baseUrl = started.url;
   try {
-    mkdirSync(SHOTS, { recursive: true });
-    await build({ logLevel: "silent" });
-    const started = await startStaticServer();
-    server = started.server;
-    baseUrl = started.url;
-    browser = await chromium.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-dev-shm-usage"]
-    });
+    browser = await launchBrowser();
   } catch (error) {
     unavailable = error?.message || String(error);
-    if (browser) {
-      await browser.close().catch(() => {});
-      browser = null;
-    }
-    if (server) {
-      server.close();
-      server = null;
-    }
+    browser = null;
   }
 }, 240000);
 
@@ -202,15 +249,16 @@ afterAll(async () => {
 describe("screenshot smoke das páginas principais", () => {
   for (const viewport of VIEWPORTS) {
     it(`renderiza as páginas em ${viewport.id} (${viewport.width}x${viewport.height}) com contraste e sem overflow`, async (ctx) => {
-      if (!browser) {
-        console.warn(`[smoke] Chromium indisponível neste ambiente: ${unavailable}`);
+      if (SKIP_SMOKE) {
         ctx.skip();
         return;
       }
+      requireBrowser();
 
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
-        locale: "pt-BR"
+        locale: "pt-BR",
+        reducedMotion: "no-preference"
       });
 
       try {
@@ -219,28 +267,42 @@ describe("screenshot smoke das páginas principais", () => {
           await page.goto(`${baseUrl}${item.path}`, { waitUntil: "domcontentloaded" });
           await page.waitForSelector(item.ready, { timeout: 20000 });
           await page.evaluate(() => document.fonts?.ready);
-          await page.waitForTimeout(350);
 
-          // Percorre cada bloco com entrada por IntersectionObserver, como um
-          // visitante rolando até o fim, e volta ao topo antes da captura.
+          // Rola cada bloco até o observer marcar .is-visible e espera a
+          // opacidade terminar. O cameo aleatório fica de fora da medida.
           await page.evaluate(async () => {
             const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-            const reveals = [...document.querySelectorAll(".imm-page .reveal, .welcome-stage .reveal")];
-            for (const el of reveals) {
+            const reveals = () => [...document.querySelectorAll(".imm-page .reveal, .welcome-stage .reveal")];
+            for (const el of reveals()) {
               el.scrollIntoView({ block: "center", behavior: "instant" });
-              await sleep(110);
+              await sleep(90);
             }
             window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
-            await sleep(300);
-            const deadline = Date.now() + 3000;
+            await sleep(180);
+            const deadline = Date.now() + 4000;
             while (Date.now() < deadline) {
               const pending = document.querySelector(".imm-page .reveal:not(.is-visible), .welcome-stage .reveal:not(.is-visible)");
               if (!pending) break;
               pending.scrollIntoView({ block: "center", behavior: "instant" });
-              await sleep(140);
+              await sleep(160);
             }
             window.scrollTo({ top: 0, behavior: "instant" });
-            await sleep(900);
+            const fadeDeadline = Date.now() + 3000;
+            while (Date.now() < fadeDeadline) {
+              const nodes = [
+                ...reveals(),
+                ...document.querySelectorAll("#root h1, #root h2, #root h3, #root p")
+              ];
+              const fading = nodes.some((el) => {
+                const cs = getComputedStyle(el);
+                if (cs.display === "none" || cs.visibility === "hidden") return false;
+                const rect = el.getBoundingClientRect();
+                if (rect.width < 2 || rect.height < 2) return false;
+                return parseFloat(cs.opacity) < 0.99;
+              });
+              if (!fading) break;
+              await sleep(120);
+            }
           });
 
           const metrics = await inspectPage(page);
@@ -273,15 +335,16 @@ describe("screenshot smoke das páginas principais", () => {
   }
 
   it("mostra a tela de erro em falha de chunk e o retry recupera a página", async (ctx) => {
-    if (!browser) {
-      console.warn(`[smoke] Chromium indisponível neste ambiente: ${unavailable}`);
+    if (SKIP_SMOKE) {
       ctx.skip();
       return;
     }
+    requireBrowser();
 
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
-      locale: "pt-BR"
+      locale: "pt-BR",
+      reducedMotion: "no-preference"
     });
 
     try {
@@ -310,11 +373,11 @@ describe("screenshot smoke das páginas principais", () => {
 
   for (const viewport of VIEWPORTS) {
     it(`balão com texto gerado aparece em ${viewport.id} (${viewport.width}x${viewport.height}) sem overflow e com contraste`, async (ctx) => {
-      if (!browser) {
-        console.warn(`[smoke] Chromium indisponível neste ambiente: ${unavailable}`);
+      if (SKIP_SMOKE) {
         ctx.skip();
         return;
       }
+      requireBrowser();
 
       const generated = [
         "Eu deixei o 6Point e a Toca do Coelho online: entra em My Projects.",
@@ -326,7 +389,8 @@ describe("screenshot smoke das páginas principais", () => {
       ];
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
-        locale: "pt-BR"
+        locale: "pt-BR",
+        reducedMotion: "no-preference"
       });
 
       try {
@@ -348,6 +412,14 @@ describe("screenshot smoke das páginas principais", () => {
 
         const bubble = page.locator(".mascot-overlay .mascot-bubble[data-line-source=\"ai\"]");
         await bubble.waitFor({ state: "visible", timeout: 25000 });
+        await page.waitForFunction(() => {
+          const slot = document.querySelector(".mascot-overlay-slot");
+          const line = document.querySelector(".mascot-overlay .mascot-line");
+          if (!slot || !line) return false;
+          const slotOpacity = parseFloat(getComputedStyle(slot).opacity);
+          const lineOpacity = parseFloat(getComputedStyle(line).opacity);
+          return slotOpacity >= 0.99 && lineOpacity >= 0.99;
+        });
         const line = (await bubble.locator(".mascot-line").innerText()).trim();
         expect(generated).toContain(line);
         expect(batchCalls).toBe(1);
@@ -418,15 +490,16 @@ describe("screenshot smoke das páginas principais", () => {
   }
 
   it("a porta não dispara nenhuma chamada de dados antes do Entrar", async (ctx) => {
-    if (!browser) {
-      console.warn(`[smoke] Chromium indisponível neste ambiente: ${unavailable}`);
+    if (SKIP_SMOKE) {
       ctx.skip();
       return;
     }
+    requireBrowser();
 
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
-      locale: "pt-BR"
+      locale: "pt-BR",
+      reducedMotion: "no-preference"
     });
 
     try {

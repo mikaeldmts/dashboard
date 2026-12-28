@@ -81,8 +81,14 @@ Other scripts:
 npm run dev:open      # start and open the browser
 npm run build         # production build into dist/
 npm run preview       # serve the production build on port 4173
-npm run test          # vitest run
+npm run test          # vitest run, including the visual smoke when Chromium is available
 npm run sync:profile  # optional: sync the GitHub profile with Firebase Admin
+```
+
+The visual smoke (`tests/smoke-pages.test.js`) launches Chromium, builds the site and screenshots the main pages. If the browser cannot start, the suite fails with `SMOKE_BROWSER_MISSING` instead of skipping. To run the unit tests without that smoke locally:
+
+```bash
+SKIP_SMOKE=1 npm test
 ```
 
 ## Repository layout

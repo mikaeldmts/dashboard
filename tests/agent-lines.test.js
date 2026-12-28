@@ -1,10 +1,14 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/agent-lines.js";
+import { resetRateLimits } from "../api/_lib/http.js";
 import {
   BATCH_SIZE,
   CACHE_TTL_MS,
+  FAILURE_COOLDOWN_MS,
+  GENERATION_LIMIT,
   MIN_VALID_LINES,
+  clearAgentLinesBatchCache,
   generateAgentLines,
   getAgentLinesBatch,
   getCachedAgentLines,
@@ -65,6 +69,7 @@ describe("Lote de falas do agente (servidor)", () => {
 
   beforeEach(() => {
     resetAgentLinesCache();
+    resetRateLimits();
     process.env.GROQ_API_KEY = "test-groq-key";
     delete process.env.GROQ_MODEL;
   });
@@ -203,6 +208,83 @@ describe("Lote de falas do agente (servidor)", () => {
     await handler(makeReq({ method: "POST" }), res);
     expect(res.statusCode).toBe(405);
     expect(res.getHeader("allow")).toBe("GET");
+  });
+
+  it("limita o IP e não chama a Groq de novo nem expõe a chave", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(groqReply(makeLines(BATCH_SIZE)));
+    vi.stubGlobal("fetch", fetchMock);
+    const ip = "198.51.100.77";
+
+    for (let index = 0; index < 8; index += 1) {
+      const res = makeRes();
+      await handler(makeReq({ ip }), res);
+      expect(res.statusCode).toBe(200);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const blocked = makeRes();
+    await handler(makeReq({ ip }), blocked);
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.getHeader("cache-control")).toBe("no-store, max-age=0");
+    expect(blocked.body.lines).toBeUndefined();
+    expect(JSON.stringify(blocked.body)).not.toContain("test-groq-key");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("segura a geração por instância mesmo com IPs diferentes e cache frio", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(groqReply(makeLines(BATCH_SIZE)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    for (let index = 0; index < GENERATION_LIMIT; index += 1) {
+      clearAgentLinesBatchCache();
+      const res = makeRes();
+      await handler(makeReq({ ip: `203.0.113.${index + 20}` }), res);
+      expect(res.statusCode).toBe(200);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(GENERATION_LIMIT);
+
+    clearAgentLinesBatchCache();
+    const blocked = makeRes();
+    await handler(makeReq({ ip: "203.0.113.200" }), blocked);
+    expect(blocked.statusCode).toBe(503);
+    expect(blocked.getHeader("cache-control")).toBe("no-store, max-age=0");
+    expect(fetchMock).toHaveBeenCalledTimes(GENERATION_LIMIT);
+    expect(JSON.stringify(blocked.body)).not.toContain("test-groq-key");
+  });
+
+  it("não martela a Groq enquanto a falha ainda está em cooldown", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error("timeout"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = makeRes();
+    await handler(makeReq({ ip: "192.0.2.21" }), first);
+    expect(first.statusCode).toBe(503);
+    const callsAfterFailure = fetchMock.mock.calls.length;
+    expect(callsAfterFailure).toBeGreaterThan(0);
+
+    const second = makeRes();
+    await handler(makeReq({ ip: "192.0.2.22" }), second);
+    expect(second.statusCode).toBe(503);
+    expect(second.getHeader("cache-control")).toBe("no-store, max-age=0");
+    expect(fetchMock.mock.calls.length).toBe(callsAfterFailure);
+    expect(FAILURE_COOLDOWN_MS).toBeGreaterThan(0);
+  });
+
+  it("deduplica chamadas simultâneas do mesmo idioma numa única ida à Groq", async () => {
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const fetchMock = vi.fn(() => gate.then(() => groqReply(makeLines(BATCH_SIZE))));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = Promise.all([getAgentLinesBatch("pt"), getAgentLinesBatch("pt")]);
+    release();
+    const [first, second] = await pending;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(first.lines).toEqual(second.lines);
+    expect(first.generated).toBe(true);
+    expect(second.generated).toBe(true);
   });
 });
 

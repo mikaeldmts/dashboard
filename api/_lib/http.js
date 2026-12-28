@@ -112,6 +112,10 @@ export function rateLimit(key, limit, windowMs) {
   return bucket.count <= limit;
 }
 
+export function resetRateLimits() {
+  RATE_BUCKETS.clear();
+}
+
 export function cleanText(value, maxLength) {
   return String(value ?? "")
     .replace(/\u0000/g, "")

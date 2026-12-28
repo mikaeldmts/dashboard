@@ -6,6 +6,9 @@ export const BATCH_SIZE = 24;
 export const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
 export const REQUEST_TIMEOUT_MS = 10_000;
 export const MIN_VALID_LINES = 8;
+export const FAILURE_COOLDOWN_MS = 60_000;
+export const GENERATION_LIMIT = 4;
+export const GENERATION_WINDOW_MS = 10 * 60 * 1000;
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const FALLBACK_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
@@ -173,6 +176,9 @@ export async function generateAgentLines(lang, options = {}) {
 // Cache em memória por instância (visitantes diferentes na mesma função
 // reaproveitam o lote). O CDN da Vercel cacheia junto pela resposta pública.
 const batchCache = new Map();
+const negativeUntil = new Map();
+const inflight = new Map();
+let generationWindow = { start: 0, count: 0 };
 
 export function getCachedAgentLines(lang, now = Date.now()) {
   const entry = batchCache.get(lang);
@@ -192,6 +198,25 @@ export function setCachedAgentLines(lang, lines, now = Date.now()) {
 
 export function resetAgentLinesCache() {
   batchCache.clear();
+  negativeUntil.clear();
+  inflight.clear();
+  generationWindow = { start: 0, count: 0 };
+}
+
+/** Limpa só o lote (e o cooldown), sem zerar o orçamento de chamadas à Groq. */
+export function clearAgentLinesBatchCache() {
+  batchCache.clear();
+  negativeUntil.clear();
+}
+
+function allowGeneration(now) {
+  if (!generationWindow.start || now - generationWindow.start >= GENERATION_WINDOW_MS) {
+    generationWindow = { start: now, count: 1 };
+    return true;
+  }
+  if (generationWindow.count >= GENERATION_LIMIT) return false;
+  generationWindow.count += 1;
+  return true;
 }
 
 export async function getAgentLinesBatch(lang, options = {}) {
@@ -200,8 +225,28 @@ export async function getAgentLinesBatch(lang, options = {}) {
   const hit = getCachedAgentLines(normalized, now);
   if (hit) return { ...hit, generated: false };
 
-  const lines = await generateAgentLines(normalized, options);
-  if (!lines.length) return null;
-  const entry = setCachedAgentLines(normalized, lines, now);
-  return { lang: normalized, lines, expiresAt: entry.expiresAt, cached: false, generated: true };
+  if ((negativeUntil.get(normalized) || 0) > now) return null;
+
+  const pending = inflight.get(normalized);
+  if (pending) return pending;
+
+  if (!allowGeneration(now)) return null;
+
+  const job = (async () => {
+    const lines = await generateAgentLines(normalized, options);
+    if (!lines.length) {
+      negativeUntil.set(normalized, now + FAILURE_COOLDOWN_MS);
+      return null;
+    }
+    negativeUntil.delete(normalized);
+    const entry = setCachedAgentLines(normalized, lines, now);
+    return { lang: normalized, lines, expiresAt: entry.expiresAt, cached: false, generated: true };
+  })();
+
+  inflight.set(normalized, job);
+  try {
+    return await job;
+  } finally {
+    if (inflight.get(normalized) === job) inflight.delete(normalized);
+  }
 }

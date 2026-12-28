@@ -402,10 +402,10 @@
   line-height: 1.6;
 }
 
-.streaming-empty-hint {
-  margin-top: 8px !important;
+.streaming-empty p.streaming-empty-hint {
+  margin-top: 8px;
   font-family: var(--mono);
-  font-size: 0.6875rem !important;
+  font-size: 0.6875rem;
   opacity: 0.75;
 }
 
@@ -739,15 +739,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-.streaming-card-skeleton,
-  .streaming-detail-skeleton {
-    animation: none;
-  }
-
+  .streaming-card-skeleton,
+  .streaming-detail-skeleton,
   .streaming-card,
   .streaming-cover-img,
   .streaming-play-badge {
-    transition: none !important;
-    transform: none !important;
+    animation: none;
+    transition: none;
+  }
+
+  .streaming-card:hover,
+  .streaming-card:active,
+  .streaming-card:hover .streaming-cover-img {
+    transform: none;
   }
 }

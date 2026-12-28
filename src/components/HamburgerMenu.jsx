@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
   ChevronDown,
@@ -40,6 +39,14 @@ export const INSTITUTIONAL_ITEMS = [
   { id: "contact", Icon: Mail }
 ];
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function listFocusable(container) {
   if (!container) return [];
   return Array.from(
@@ -53,10 +60,52 @@ export function HamburgerMenu({ activeView, onSelectView }) {
   const { t, lang } = useI18n();
   const PROJECT_ITEMS = getProjectMenuItems(lang);
   const [isOpen, setIsOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+  const [drawerShown, setDrawerShown] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
+  const [projectsMounted, setProjectsMounted] = useState(false);
+  const [projectsShown, setProjectsShown] = useState(false);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const wasOpenRef = useRef(false);
+
+  function setOpen(next) {
+    if (next) setDrawerMounted(true);
+    setIsOpen(next);
+  }
+
+  // Entrada/saída do menu em CSS (a porta não carrega framer-motion).
+  useEffect(() => {
+    if (isOpen) {
+      setDrawerMounted(true);
+      if (prefersReducedMotion()) {
+        setDrawerShown(true);
+        return undefined;
+      }
+      const id = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setDrawerShown(true));
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+    setDrawerShown(false);
+    const timer = window.setTimeout(() => setDrawerMounted(false), prefersReducedMotion() ? 0 : 280);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (projectsOpen) {
+      setProjectsMounted(true);
+      if (prefersReducedMotion()) {
+        setProjectsShown(true);
+        return undefined;
+      }
+      const id = window.requestAnimationFrame(() => setProjectsShown(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    setProjectsShown(false);
+    const timer = window.setTimeout(() => setProjectsMounted(false), prefersReducedMotion() ? 0 : 220);
+    return () => window.clearTimeout(timer);
+  }, [projectsOpen]);
 
   // Foco inicial no painel ao abrir, Tab preso dentro e foco de volta ao botão ao fechar.
   useEffect(() => {
@@ -81,7 +130,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        setIsOpen(false);
+        setOpen(false);
         return;
       }
       if (e.key !== "Tab") return;
@@ -114,7 +163,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
   }, [isOpen]);
 
   function handlePick(viewId, anchor) {
-    setIsOpen(false);
+    setOpen(false);
     if (typeof onSelectView === "function") {
       onSelectView(viewId, anchor);
     }
@@ -127,7 +176,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
         ref={triggerRef}
         type="button"
         className={`hamburger-trigger ${isOpen ? "is-open" : ""}`}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() => setOpen(!isOpen)}
         aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
         aria-expanded={isOpen}
         aria-controls="main-navigation-drawer"
@@ -141,28 +190,21 @@ export function HamburgerMenu({ activeView, onSelectView }) {
 
       {typeof document !== "undefined" &&
         createPortal(
-          <AnimatePresence>
-            {isOpen && (
-              <div className="nav-drawer-root" role="dialog" aria-modal="true" aria-label={t("nav.mainLabel")}>
-                <motion.div
-                  className="nav-drawer-backdrop"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={() => setIsOpen(false)}
-                />
+          drawerMounted ? (
+            <div
+              className={`nav-drawer-root${drawerShown ? " is-shown" : ""}`}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("nav.mainLabel")}
+            >
+              <div className="nav-drawer-backdrop" onClick={() => setOpen(false)} />
 
-                <motion.aside
-                  id="main-navigation-drawer"
-                  ref={panelRef}
-                  tabIndex={-1}
-                  className="nav-drawer-panel"
-                  initial={{ x: "-100%", opacity: 0.6 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  exit={{ x: "-100%", opacity: 0.6 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                >
+              <aside
+                id="main-navigation-drawer"
+                ref={panelRef}
+                tabIndex={-1}
+                className="nav-drawer-panel"
+              >
                   <div className="nav-drawer-header">
                     <div>
                       <span className="nav-drawer-kicker">{t("nav.kicker")}</span>
@@ -171,7 +213,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                     <button
                       type="button"
                       className="nav-drawer-close"
-                      onClick={() => setIsOpen(false)}
+                      onClick={() => setOpen(false)}
                       aria-label={t("nav.close")}
                     >
                       <X size={17} aria-hidden="true" />
@@ -281,16 +323,9 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                                 </button>
                               </div>
 
-                              <AnimatePresence initial={false}>
-                                {projectsOpen && (
-                                  <motion.ul
-                                    id="nav-projects-list"
-                                    className="nav-drawer-sublist"
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={{ height: "auto", opacity: 1 }}
-                                    exit={{ height: 0, opacity: 0 }}
-                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                                  >
+                              {projectsMounted && (
+                                <div className={`nav-drawer-sublist-wrap${projectsShown ? " is-open" : ""}`}>
+                                  <ul id="nav-projects-list" className="nav-drawer-sublist">
                                     {PROJECT_ITEMS.map(({ id: projectId, title, Icon, href }) => {
                                       const isProjectActive = !href && activeView === projectId;
                                       const projectContent = (
@@ -324,7 +359,7 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                                               href={href}
                                               target="_blank"
                                               rel="noreferrer"
-                                              onClick={() => setIsOpen(false)}
+                                              onClick={() => setOpen(false)}
                                             >
                                               {projectContent}
                                             </a>
@@ -346,9 +381,9 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                                         </li>
                                       );
                                     })}
-                                  </motion.ul>
-                                )}
-                              </AnimatePresence>
+                                  </ul>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -371,10 +406,9 @@ export function HamburgerMenu({ activeView, onSelectView }) {
                       <span>{t("nav.footnote")}</span>
                     </div>
                   </div>
-                </motion.aside>
+                </aside>
               </div>
-            )}
-          </AnimatePresence>,
+            ) : null,
           document.body
         )}
     </>

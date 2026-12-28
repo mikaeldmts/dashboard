@@ -2730,8 +2730,8 @@
 @media (prefers-reduced-motion: reduce) {
   .world-made,
   .world-made * {
-    transition: none !important;
-    animation: none !important;
+    transition: none;
+    animation: none;
   }
 }
 

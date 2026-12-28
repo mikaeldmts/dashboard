@@ -3,28 +3,14 @@ import react from "@vitejs/plugin-react";
 import { resolve, dirname } from "node:path";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { resolveViewMeta, STATIC_HTML_VIEWS } from "./src/lib/viewMeta.js";
+import { STATIC_HTML_VIEWS, renderViewDocument } from "./src/lib/viewMeta.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-function escapeAttr(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function replaceMetaTag(html, attr, key, value) {
-  const re = new RegExp(`<meta[^>]*${attr}="${key}"[^>]*>`, "i");
-  const tag = `<meta ${attr}="${key}" content="${escapeAttr(value)}" />`;
-  if (re.test(html)) return html.replace(re, tag);
-  return html.replace("</head>", `    ${tag}\n  </head>`);
-}
-
 // Serve meta própria por ?view= no link compartilhado: gera um HTML por view
-// (o middleware.js reescreve /?view=how para /how.html) e o cliente atualiza
-// title/description/canonical ao trocar de idioma ou de view.
+// em português (padrão) e outro em inglês (/how.en.html para ?lang=en).
+// O middleware.js reescreve a URL e o cliente atualiza title/description
+// ao trocar de idioma ou de view.
 function viewMetaHtmlPlugin() {
   return {
     name: "view-meta-html",
@@ -34,22 +20,8 @@ function viewMetaHtmlPlugin() {
       if (!existsSync(distIndex)) return;
       const base = readFileSync(distIndex, "utf8");
       for (const view of STATIC_HTML_VIEWS) {
-        const meta = resolveViewMeta(view, "pt");
-        let html = base.replace(/<html[^>]*>/, '<html lang="pt-BR">');
-        html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
-        html = replaceMetaTag(html, "name", "description", meta.description);
-        html = replaceMetaTag(html, "property", "og:title", meta.title);
-        html = replaceMetaTag(html, "property", "og:description", meta.description);
-        html = replaceMetaTag(html, "property", "og:url", meta.url);
-        html = replaceMetaTag(html, "property", "og:locale", meta.locale);
-        html = replaceMetaTag(html, "property", "og:locale:alternate", meta.alternateLocale);
-        html = replaceMetaTag(html, "name", "twitter:title", meta.title);
-        html = replaceMetaTag(html, "name", "twitter:description", meta.description);
-        html = html.replace(
-          /<link[^>]*rel="canonical"[^>]*>/,
-          `<link rel="canonical" href="${escapeAttr(meta.url)}" />`
-        );
-        writeFileSync(resolve(__dirname, `dist/${view}.html`), html);
+        writeFileSync(resolve(__dirname, `dist/${view}.html`), renderViewDocument(base, view, "pt"));
+        writeFileSync(resolve(__dirname, `dist/${view}.en.html`), renderViewDocument(base, view, "en"));
       }
     }
   };

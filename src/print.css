@@ -17,18 +17,21 @@
 
   html,
   body {
+    /* !important: o CSS de tela fixa fundo preto, altura da viewport e overflow. */
     background: #ffffff !important;
     height: auto !important;
     overflow: visible !important;
   }
 
   body > *:not(.world-report-portal):not(.doc-print-portal) {
+    /* !important: esconde o app inteiro; display dos filhos vem de várias folhas. */
     display: none !important;
   }
 
   .world-report-portal,
   .doc-print-portal,
   .doc-print-portal[hidden] {
+    /* !important: o atributo hidden usa display:none !important no navegador. */
     display: block !important;
   }
 
@@ -346,6 +349,7 @@
 
   .doc-print,
   .doc-print * {
+    /* !important: o relatório não pode herdar sombra, brilho ou transição da tela. */
     animation: none !important;
     transition: none !important;
     box-shadow: none !important;

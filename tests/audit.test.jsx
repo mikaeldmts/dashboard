@@ -10,7 +10,8 @@ import { HamburgerMenu } from "../src/components/HamburgerMenu.jsx";
 import { useGithubData } from "../src/hooks/useGithubData.js";
 import { LanguageProvider, useI18n } from "../src/lib/i18n.jsx";
 import { sanitizeContentHtml } from "../src/lib/streaming.js";
-import { applyViewMeta, canonicalUrl, resolveViewMeta, STATIC_HTML_VIEWS } from "../src/lib/viewMeta.js";
+import { applyViewMeta, canonicalUrl, renderViewDocument, resolveViewMeta, shareUrl, STATIC_HTML_VIEWS } from "../src/lib/viewMeta.js";
+import { staticHtmlPath } from "../src/lib/staticViews.js";
 import middleware from "../middleware.js";
 
 const ROOT = process.cwd();
@@ -76,6 +77,53 @@ describe("meta por view (A4)", () => {
     expect(existsSync(join(ROOT, "public/robots.txt"))).toBe(true);
     expect(readFileSync(join(ROOT, "public/robots.txt"), "utf8")).toMatch(/User-agent: \*/);
     expect(readFileSync(join(ROOT, "index.html"), "utf8")).toMatch(/rel="canonical"/);
+  });
+
+  it("rewrites ?lang=en to the English preview and keeps Portuguese as the default", () => {
+    expect(staticHtmlPath("how", null)).toBe("how.html");
+    expect(staticHtmlPath("how", "pt-BR")).toBe("how.html");
+    expect(staticHtmlPath("how", "en")).toBe("how.en.html");
+    expect(staticHtmlPath("proposal", "en-US")).toBe("proposal.en.html");
+    expect(middleware(new Request("https://datazeromi.vercel.app/?view=how&lang=en"))?.headers.get("x-middleware-rewrite")).toBe(
+      "https://datazeromi.vercel.app/how.en.html"
+    );
+    expect(middleware(new Request("https://datazeromi.vercel.app/?view=proposal&lang=en"))?.headers.get("x-middleware-rewrite")).toBe(
+      "https://datazeromi.vercel.app/proposal.en.html"
+    );
+    expect(middleware(new Request("https://datazeromi.vercel.app/?view=how&lang=pt"))?.headers.get("x-middleware-rewrite")).toBe(
+      "https://datazeromi.vercel.app/how.html"
+    );
+
+    const shell = `<html lang="en"><head><title>old</title><meta name="description" content="old" /><meta property="og:title" content="old" /><meta property="og:description" content="old" /><meta property="og:url" content="old" /><meta property="og:locale" content="old" /><meta property="og:locale:alternate" content="old" /><meta name="twitter:title" content="old" /><meta name="twitter:description" content="old" /><link rel="canonical" href="old" /></head><body></body></html>`;
+    const howEn = renderViewDocument(shell, "how", "en");
+    const proposalPt = renderViewDocument(shell, "proposal", "pt");
+    expect(howEn).toMatch(/<html lang="en">/);
+    expect(howEn).toMatch(/How I work/);
+    expect(howEn).toMatch(/30 days/);
+    expect(howEn).toMatch(/property="og:locale" content="en_US"/);
+    expect(howEn).toMatch(/property="og:description" content="In 30 days/);
+    expect(howEn).toMatch(/\?view=how&amp;lang=en/);
+    expect(proposalPt).toMatch(/<html lang="pt-BR">/);
+    expect(proposalPt).toMatch(/Proposta comercial/);
+    expect(proposalPt).toMatch(/Valores combinados caso a caso/);
+    expect(proposalPt).not.toMatch(/lang=en/);
+    expect(shareUrl("how", "en")).toBe("https://datazeromi.vercel.app/?view=how&lang=en");
+    expect(shareUrl("proposal", "pt")).toBe("https://datazeromi.vercel.app/?view=proposal");
+  });
+
+  it("keeps framer-motion out of the gate entry modules", () => {
+    const files = [
+      "src/main.jsx",
+      "src/App.jsx",
+      "src/components/OpeningGate.jsx",
+      "src/components/Background.jsx",
+      "src/components/HamburgerMenu.jsx",
+      "src/components/AgentLine.jsx",
+      "src/components/LanguageSwitcher.jsx"
+    ];
+    for (const file of files) {
+      expect(readFileSync(join(ROOT, file), "utf8"), file).not.toMatch(/from ["']framer-motion["']/);
+    }
   });
 });
 

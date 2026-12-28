@@ -1089,12 +1089,14 @@
 
 /* ---------- Impressão: nada de animação nem fundo escuro no PDF ---------- */
 @media print {
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
+  /* !important: filhos com seletor mais específico (hover, media) ainda animam no PDF sem isso. */
   .imm-page,
   .imm-page * {
     animation: none !important;
