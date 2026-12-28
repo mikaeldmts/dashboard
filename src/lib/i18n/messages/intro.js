@@ -253,6 +253,8 @@ export default {
     "projects.statOutside": "demonstrações online",
     "projects.listAria": "Lista dos meus projetos",
     "projects.techAria": "Tecnologias de {name}",
+    "projects.stackTitle": "Stack de tecnologia",
+    "projects.stackAria": "Tecnologias e o papel de cada uma em {name}",
     "projects.foot": "Demonstrações online e o observatório em tempo real · atualizados sempre que entra algo novo no ar"
   },
   en: {
@@ -508,6 +510,8 @@ export default {
     "projects.statOutside": "online demos",
     "projects.listAria": "List of my projects",
     "projects.techAria": "Technologies of {name}",
+    "projects.stackTitle": "Technology stack",
+    "projects.stackAria": "Technologies and the role of each one in {name}",
     "projects.foot": "Online demos and the real-time observatory · updated whenever something new goes live"
   }
 };

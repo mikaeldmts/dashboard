@@ -90,6 +90,22 @@ export function ProjectsView({ onSelectView }) {
                 ))}
               </ul>
 
+              {project.stack?.length > 0 && (
+                <section
+                  className="projects-card-stack"
+                  aria-label={t("projects.stackAria", { name: project.name })}
+                >
+                  <h3 className="projects-card-stack-title">{t("projects.stackTitle")}</h3>
+                  <ul className="projects-card-stack-list">
+                    {project.stack.map((item) => (
+                      <li key={item.name}>
+                        <strong>{item.name}</strong> <span>{item.role}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               <div className="projects-card-tech" aria-label={t("projects.techAria", { name: project.name })}>
                 {project.tech.map((item) => (
                   <span key={item}>{item}</span>

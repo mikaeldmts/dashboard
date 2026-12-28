@@ -180,6 +180,45 @@
   background: #7d7d7d;
 }
 
+.projects-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.projects-card-stack-title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.projects-card-stack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.projects-card-stack-list li {
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.projects-card-stack-list li strong {
+  font-weight: 600;
+  color: #ececec;
+}
+
 .projects-card-tech {
   display: flex;
   flex-wrap: wrap;
