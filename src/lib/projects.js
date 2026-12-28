@@ -242,7 +242,7 @@ const PROJECT_COPY = {
         },
         {
           name: "Vercel",
-          role: "Hospeda o hub e faz o deploy (vercel.json)."
+          role: "Hospeda o hub e faz o deploy."
         }
       ],
       tech: ["JavaScript", "Vite", "Node.js", "Neon PostgreSQL", "Neon Auth", "Groq AI", "API v1", "Vercel"],
@@ -447,7 +447,7 @@ const PROJECT_COPY = {
         },
         {
           name: "Vercel",
-          role: "Hosts the hub and runs the deploy (vercel.json)."
+          role: "Hosts the hub and runs the deploy."
         }
       ],
       tech: ["JavaScript", "Vite", "Node.js", "Neon PostgreSQL", "Neon Auth", "Groq AI", "API v1", "Vercel"],

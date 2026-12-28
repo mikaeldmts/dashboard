@@ -10,7 +10,8 @@ import { HamburgerMenu } from "../src/components/HamburgerMenu.jsx";
 import { useGithubData } from "../src/hooks/useGithubData.js";
 import { LanguageProvider, useI18n } from "../src/lib/i18n.jsx";
 import { sanitizeContentHtml } from "../src/lib/streaming.js";
-import { applyViewMeta, canonicalUrl, resolveViewMeta } from "../src/lib/viewMeta.js";
+import { applyViewMeta, canonicalUrl, resolveViewMeta, STATIC_HTML_VIEWS } from "../src/lib/viewMeta.js";
+import middleware from "../middleware.js";
 
 const ROOT = process.cwd();
 
@@ -63,18 +64,15 @@ describe("meta por view (A4)", () => {
     );
   });
 
-  it("ships rewrites for shared links, robots.txt and the default canonical", () => {
-    const vercel = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
-    const hasView = (view) =>
-      vercel.rewrites.some(
-        (rule) =>
-          rule.source === "/" &&
-          rule.destination === `/${view}.html` &&
-          rule.has.some((cond) => cond.type === "query" && cond.key === "view" && cond.value === view)
+  it("rewrites shared ?view= links to static HTML in the edge middleware, with robots.txt and canonical", () => {
+    for (const view of STATIC_HTML_VIEWS) {
+      const response = middleware(new Request(`https://datazeromi.vercel.app/?view=${view}`));
+      expect(response?.headers.get("x-middleware-rewrite")).toBe(
+        `https://datazeromi.vercel.app/${view}.html`
       );
-    expect(hasView("how")).toBe(true);
-    expect(hasView("proposal")).toBe(true);
-    expect(hasView("welcome")).toBe(true);
+    }
+    expect(middleware(new Request("https://datazeromi.vercel.app/"))).toBeUndefined();
+    expect(middleware(new Request("https://datazeromi.vercel.app/?view=desconhecido"))).toBeUndefined();
     expect(existsSync(join(ROOT, "public/robots.txt"))).toBe(true);
     expect(readFileSync(join(ROOT, "public/robots.txt"), "utf8")).toMatch(/User-agent: \*/);
     expect(readFileSync(join(ROOT, "index.html"), "utf8")).toMatch(/rel="canonical"/);

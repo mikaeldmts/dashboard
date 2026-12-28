@@ -23,7 +23,7 @@ function replaceMetaTag(html, attr, key, value) {
 }
 
 // Serve meta própria por ?view= no link compartilhado: gera um HTML por view
-// (o vercel.json reescreve /?view=how para /how.html) e o cliente atualiza
+// (o middleware.js reescreve /?view=how para /how.html) e o cliente atualiza
 // title/description/canonical ao trocar de idioma ou de view.
 function viewMetaHtmlPlugin() {
   return {

@@ -2,12 +2,13 @@
 // Screenshot smoke mobile (390x844) e desktop (1440x900) das páginas
 // principais, falhando se o corpo estiver vazio/preto ou sem contraste,
 // e simulação de falha de chunk com a tela de erro e o retry.
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium } from "playwright";
 import { build } from "vite";
+import { STATIC_HTML_VIEWS } from "../src/lib/staticViews.js";
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, "dist");
@@ -43,16 +44,9 @@ let baseUrl = "";
 let browser = null;
 let unavailable = "";
 
-function readRewrites() {
-  try {
-    const config = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
-    return Array.isArray(config.rewrites) ? config.rewrites : [];
-  } catch {
-    return [];
-  }
-}
+const STATIC_VIEW_SET = new Set(STATIC_HTML_VIEWS);
 
-function startStaticServer(rewrites) {
+function startStaticServer() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       const url = new URL(req.url, "http://127.0.0.1");
@@ -65,16 +59,10 @@ function startStaticServer(rewrites) {
       }
 
       let target = null;
-      // Aplica as rewrites de ?view= do vercel.json (como em produção).
+      // Aplica o rewrite de ?view= do middleware.js (como em produção).
       if (url.pathname === "/") {
         const view = url.searchParams.get("view");
-        const rewrite = rewrites.find(
-          (rule) =>
-            rule.source === "/" &&
-            Array.isArray(rule.has) &&
-            rule.has.some((cond) => cond.type === "query" && cond.key === "view" && cond.value === view)
-        );
-        if (rewrite?.destination) target = join(DIST, rewrite.destination);
+        if (view && STATIC_VIEW_SET.has(view)) target = join(DIST, `${view}.html`);
       }
 
       if (!target) {
@@ -184,7 +172,7 @@ beforeAll(async () => {
   try {
     mkdirSync(SHOTS, { recursive: true });
     await build({ logLevel: "silent" });
-    const started = await startStaticServer(readRewrites());
+    const started = await startStaticServer();
     server = started.server;
     baseUrl = started.url;
     browser = await chromium.launch({

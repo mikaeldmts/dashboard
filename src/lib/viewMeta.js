@@ -1,5 +1,8 @@
 // Metadados por view e idioma. Usado no cliente (App) e no build (HTML
 // estático por ?view= para o preview de link em produção).
+import { STATIC_HTML_VIEWS } from "./staticViews.js";
+
+export { STATIC_HTML_VIEWS };
 export const SITE_URL = "https://datazeromi.vercel.app";
 export const SITE_NAME = "Mikael F. de Matos";
 
@@ -123,18 +126,6 @@ const VIEW_META = {
     }
   }
 };
-
-export const STATIC_HTML_VIEWS = [
-  "welcome",
-  "how",
-  "proposal",
-  "about",
-  "contact",
-  "projects",
-  "streaming",
-  "github",
-  "world"
-];
 
 export function canonicalUrl(view) {
   if (!view || view === "gate") return `${SITE_URL}/`;
