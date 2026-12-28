@@ -14,27 +14,7 @@
   padding: 8px 14px;
 }
 
-/* ---------- Entrada suave ao rolar (desligada com reduced-motion) ---------- */
-.reveal {
-  opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition:
-    opacity 620ms var(--ease-out) var(--reveal-delay, 0ms),
-    transform 620ms var(--ease-out) var(--reveal-delay, 0ms);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
+/* .reveal (entrada suave ao rolar) mora em index.css para valer também nas boas-vindas. */
 
 /* ---------- Abertura forte com as duas linhas vivas, sem se cruzarem ---------- */
 .imm-hero {

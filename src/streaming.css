@@ -542,3 +542,65 @@
     transform: none !important;
   }
 }
+
+/* ---------- Imersão nas prévias: hover/toque sem esconder conteúdo ---------- */
+.welcome-featured {
+  transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+
+.welcome-featured:hover,
+.welcome-featured:focus-within {
+  border-color: rgba(52, 211, 153, 0.34);
+  transform: translateY(-2px);
+  box-shadow: 0 30px 62px -30px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(52, 211, 153, 0.08);
+}
+
+.welcome-featured:active {
+  transform: translateY(0) scale(0.997);
+}
+
+.welcome-featured-media img {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-featured:hover .welcome-featured-media img {
+  transform: scale(1.035);
+}
+
+.welcome-saas-grid .welcome-saas-preview:hover,
+.welcome-saas-grid .welcome-saas-preview:focus-within {
+  border-color: rgba(251, 191, 36, 0.32);
+  box-shadow: 0 30px 62px -30px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(251, 191, 36, 0.07);
+}
+
+.welcome-saas-grid .welcome-saas-preview:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.welcome-saas-arrow,
+.welcome-featured-link {
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.welcome-saas-preview:hover .welcome-saas-arrow,
+.welcome-saas-preview:focus-within .welcome-saas-arrow {
+  transform: translate(1px, -1px);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-featured,
+  .welcome-featured-media img,
+  .welcome-saas-arrow,
+  .welcome-featured-link {
+    transition: none !important;
+  }
+
+  .welcome-featured:hover,
+  .welcome-featured:active,
+  .welcome-featured:hover .welcome-featured-media img,
+  .welcome-saas-preview:hover .welcome-saas-arrow {
+    transform: none !important;
+  }
+}

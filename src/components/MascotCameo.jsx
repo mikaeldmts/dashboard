@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { AGENTS } from "../lib/mascot.js";
+import { createAgentLinesDeck } from "../lib/agentLinesDeck.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { AgentLine } from "./AgentLine.jsx";
 
@@ -71,6 +72,8 @@ export function MascotCameo({
   action = null,
   label,
   className = "",
+  speaking = false,
+  lineSource,
   onPoke
 }) {
   const key = AGENTS[agent] ? agent : "leak";
@@ -85,7 +88,7 @@ export function MascotCameo({
   const currentLine = lines.length ? lines[lineIndex % lines.length] : "";
   const agentName = AGENTS[key].name;
   const resolvedTag = tag ?? t(key === "leak" ? "mascot.leakTag" : "mascot.muzaTag");
-  const lineState = poked ? "speaking" : key === "muza" ? "waiting" : "idle";
+  const lineState = poked || speaking ? "speaking" : key === "muza" ? "waiting" : "idle";
 
   const handlePoke = () => {
     if (onPoke) onPoke();
@@ -109,7 +112,7 @@ export function MascotCameo({
       aria-hidden={decorative ? "true" : undefined}
     >
       {showBubble && currentLine ? (
-        <div className="mascot-bubble">
+        <div className="mascot-bubble" data-line-source={lineSource || undefined}>
           <span className="mascot-tag">{resolvedTag}</span>
           <p className="mascot-line">{currentLine}</p>
           {action ? <div className="mascot-bubble-action">{action}</div> : null}
@@ -157,31 +160,59 @@ export function MascotPorter({ agent = "leak", side = "left", line, ctaLabel, ta
   );
 }
 
-// Camada global: a cada 11–18 s uma das duas linhas entra em cena em um canto
-// aleatório da tela e some. Puramente decorativa.
-export function MascotOverlay() {
-  const { t } = useI18n();
-  const reduceMotion = useReducedMotion();
+// Aparições do agente: mais espaçadas que antes (uma a cada ~24–31 s), com o
+// texto vindo do lote gerado pela Groq e consumido um por vez. Sem lote (ou
+// com falha na API), cai nos textos fixos. Pausa com a aba oculta e desliga
+// com prefers-reduced-motion. Nunca aparece na porta (enabled=false no gate).
+const FIRST_SPAWN_MIN_MS = 6500;
+const FIRST_SPAWN_SPREAD_MS = 3000;
+const VISIBLE_MS = 8500;
+const NEXT_SPAWN_MIN_MS = 15000;
+const NEXT_SPAWN_SPREAD_MS = 7000;
+
+export function MascotOverlay({ enabled = true }) {
+  const { t, lang } = useI18n();
+  const tRef = useRef(t);
+  tRef.current = t;
+  // useReducedMotion devolve null na primeira renderização e só depois o
+  // booleano; normalizar evita recriar o baralho e repetir a busca do lote.
+  const prefersReduced = Boolean(useReducedMotion());
+  const deckRef = useRef(null);
   const [cameo, setCameo] = useState(null);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
+    if (prefersReduced || !enabled) return undefined;
+
+    // Reaproveita o baralho entre remontagens do efeito (StrictMode), para não
+    // repetir a busca do lote enquanto o primeiro pedido ainda está no ar.
+    let deck = deckRef.current;
+    if (!deck || deck.lang !== lang) {
+      deck = createAgentLinesDeck({ lang });
+      deckRef.current = deck;
+    }
+    deck.prefetch();
 
     let spawnTimer = 0;
     let hideTimer = 0;
     let cancelled = false;
     let lastSlot = -1;
 
-    const schedule = (delay) => {
+    const clearTimers = () => {
+      window.clearTimeout(spawnTimer);
+      window.clearTimeout(hideTimer);
+      spawnTimer = 0;
+      hideTimer = 0;
+    };
+
+    const scheduleNext = (delay) => {
+      window.clearTimeout(spawnTimer);
+      if (cancelled || (typeof document !== "undefined" && document.hidden)) return;
       spawnTimer = window.setTimeout(spawn, delay);
     };
 
     const spawn = () => {
       if (cancelled) return;
-      if (typeof document !== "undefined" && document.hidden) {
-        schedule(7000);
-        return;
-      }
+      if (typeof document !== "undefined" && document.hidden) return;
       const compact = window.innerWidth < 720;
       const slots = compact ? MOBILE_SLOTS : DESKTOP_SLOTS;
       let slotIndex = randomIndex(slots.length);
@@ -191,11 +222,23 @@ export function MascotOverlay() {
       lastSlot = slotIndex;
 
       const agent = Math.random() < 0.5 ? "leak" : "muza";
-      const keys = AGENT_LINE_KEYS[agent];
-      const startIndex = randomIndex(keys.length);
-      const agentLines = Array.from({ length: keys.length }, (_, offset) =>
-        t(keys[(startIndex + offset) % keys.length])
-      );
+      let generated = null;
+      try {
+        generated = deck.take();
+      } catch {
+        generated = null;
+      }
+
+      let agentLines;
+      if (generated) {
+        agentLines = [generated];
+      } else {
+        const keys = AGENT_LINE_KEYS[agent];
+        const startIndex = randomIndex(keys.length);
+        agentLines = Array.from({ length: keys.length }, (_, offset) =>
+          tRef.current(keys[(startIndex + offset) % keys.length])
+        );
+      }
 
       setCameo({
         id: `${agent}-${Date.now()}`,
@@ -203,25 +246,39 @@ export function MascotOverlay() {
         slot: slots[slotIndex],
         slotIndex,
         compact,
-        lines: agentLines
+        lines: agentLines,
+        source: generated ? "ai" : "fallback"
       });
 
       hideTimer = window.setTimeout(() => {
         setCameo(null);
-        schedule(8000 + Math.random() * 6000);
-      }, 9000);
+        hideTimer = 0;
+        scheduleNext(NEXT_SPAWN_MIN_MS + Math.random() * NEXT_SPAWN_SPREAD_MS);
+      }, VISIBLE_MS);
     };
 
-    schedule(4500 + Math.random() * 3000);
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        // Aba oculta: nada aparece e nenhum lote é consumido.
+        clearTimers();
+        setCameo(null);
+        return;
+      }
+      if (!cancelled) scheduleNext(4500 + Math.random() * 2500);
+    };
+
+    setCameo(null);
+    scheduleNext(FIRST_SPAWN_MIN_MS + Math.random() * FIRST_SPAWN_SPREAD_MS);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       cancelled = true;
-      window.clearTimeout(spawnTimer);
-      window.clearTimeout(hideTimer);
+      clearTimers();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [reduceMotion, t]);
+  }, [enabled, lang, prefersReduced]);
 
-  if (reduceMotion || !cameo) return null;
+  if (prefersReduced || !enabled || !cameo) return null;
 
   const onRight = Boolean(cameo.slot.right);
   const bubbleSide = cameo.compact ? "top" : onRight ? "left" : "right";
@@ -244,6 +301,8 @@ export function MascotOverlay() {
             size={cameo.compact ? 76 : 104}
             bubbleSide={bubbleSide}
             decorative
+            speaking
+            lineSource={cameo.source}
           />
         </motion.div>
       </AnimatePresence>

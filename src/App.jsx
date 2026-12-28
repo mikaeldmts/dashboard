@@ -333,7 +333,7 @@ export function App() {
         </ErrorBoundary>
       )}
 
-      <MascotOverlay />
+      <MascotOverlay enabled={!isGate} />
     </MotionConfig>
   );
 }

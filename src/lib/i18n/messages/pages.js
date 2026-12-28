@@ -18,6 +18,7 @@ export default {
     "gate.body":
       "São sete anos de operação administrativa, fiscal e logística. Hoje eu construo automações, dados e agentes de IA sobre essa experiência.",
     "gate.enter": "Entrar",
+    "gate.hint": "Lá dentro: projetos ao vivo, meus agentes e como eu trabalho.",
 
     "welcome.summary":
       "O meu observatório e o meu portfólio. Aqui ficam o essencial: quem eu sou, os meus agentes Leak e Muza, a prévia do My Streaming e a prévia dos projetos. O resto tem página própria.",
@@ -25,6 +26,23 @@ export default {
     "welcome.dockHow": "Método",
     "welcome.dockProposal": "Proposta",
     "welcome.dockContact": "Contato",
+
+    "welcome.agentLeakMyagent": "Falar com o Leak no MyAgent",
+    "welcome.agentMuzaMyagent": "Falar com a Muza no MyAgent",
+    "welcome.nextKicker": "PRÓXIMOS PASSOS",
+    "welcome.nextTitle": "Para onde ir agora",
+    "welcome.nextLead":
+      "Três caminhos para continuar a partir daqui: o meu método, a proposta comercial e o contato.",
+    "welcome.next.cta": "Abrir",
+    "welcome.next.how.title": "Como eu trabalho",
+    "welcome.next.how.body":
+      "As cinco etapas do meu método, a linha do tempo dos 30 dias e como eu chego à primeira automação rodando.",
+    "welcome.next.proposal.title": "Proposta comercial",
+    "welcome.next.proposal.body":
+      "O que está incluído, escopo, formatos e como funciona a contratação — sem preço fechado.",
+    "welcome.next.contact.title": "Entre em contato",
+    "welcome.next.contact.body":
+      "Fale comigo pelo contato ou pelos meus agentes no MyAgent, onde eles atendem e podem me chamar em tempo real.",
 
     "app.status.pageOnline": "Página · Online",
 
@@ -263,6 +281,7 @@ export default {
     "gate.body":
       "Seven years in administrative, tax and logistics operations. Today I build automations, data and AI agents on that experience.",
     "gate.enter": "Enter",
+    "gate.hint": "Inside: live projects, my agents and how I work.",
 
     "welcome.summary":
       "My observatory and my portfolio. What stays here is the short version: who I am, my agents Leak and Muza, the My Streaming preview and the projects preview. The rest has its own page.",
@@ -270,6 +289,23 @@ export default {
     "welcome.dockHow": "Method",
     "welcome.dockProposal": "Proposal",
     "welcome.dockContact": "Contact",
+
+    "welcome.agentLeakMyagent": "Talk to Leak on MyAgent",
+    "welcome.agentMuzaMyagent": "Talk to Muza on MyAgent",
+    "welcome.nextKicker": "NEXT STEPS",
+    "welcome.nextTitle": "Where to go next",
+    "welcome.nextLead":
+      "Three paths to continue from here: my method, the commercial proposal and contact.",
+    "welcome.next.cta": "Open",
+    "welcome.next.how.title": "How I work",
+    "welcome.next.how.body":
+      "The five steps of my method, the 30-day timeline and how I get to the first automation running.",
+    "welcome.next.proposal.title": "Commercial proposal",
+    "welcome.next.proposal.body":
+      "What is included, scope, formats and how hiring works — no fixed price.",
+    "welcome.next.contact.title": "Contact me",
+    "welcome.next.contact.body":
+      "Reach me through contact or through my agents on MyAgent, where they answer and can call me in real time.",
 
     "app.status.pageOnline": "Page · Online",
 

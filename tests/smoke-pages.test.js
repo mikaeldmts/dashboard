@@ -152,7 +152,7 @@ async function inspectPage(page) {
       });
     }
 
-    const reveals = [...document.querySelectorAll(".imm-page .reveal")];
+    const reveals = [...document.querySelectorAll(".imm-page .reveal, .welcome-stage .reveal")];
     const hiddenReveals = reveals.filter(
       (el) => parseFloat(getComputedStyle(el).opacity) < 0.5
     ).length;
@@ -225,19 +225,21 @@ describe("screenshot smoke das páginas principais", () => {
           // visitante rolando até o fim, e volta ao topo antes da captura.
           await page.evaluate(async () => {
             const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-            const reveals = [...document.querySelectorAll(".imm-page .reveal")];
+            const reveals = [...document.querySelectorAll(".imm-page .reveal, .welcome-stage .reveal")];
             for (const el of reveals) {
-              el.scrollIntoView({ block: "center" });
-              await sleep(90);
+              el.scrollIntoView({ block: "center", behavior: "instant" });
+              await sleep(110);
             }
-            window.scrollTo(0, document.documentElement.scrollHeight);
-            await sleep(250);
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+            await sleep(300);
             const deadline = Date.now() + 3000;
             while (Date.now() < deadline) {
-              if (!document.querySelector(".imm-page .reveal:not(.is-visible)")) break;
-              await sleep(100);
+              const pending = document.querySelector(".imm-page .reveal:not(.is-visible), .welcome-stage .reveal:not(.is-visible)");
+              if (!pending) break;
+              pending.scrollIntoView({ block: "center", behavior: "instant" });
+              await sleep(140);
             }
-            window.scrollTo(0, 0);
+            window.scrollTo({ top: 0, behavior: "instant" });
             await sleep(900);
           });
 
@@ -301,6 +303,157 @@ describe("screenshot smoke das páginas principais", () => {
       await page.locator(".view-error-retry").click();
       await page.waitForSelector(".imm-proposal", { timeout: 20000 });
       expect(await page.locator(".imm-proposal h1").innerText()).toMatch(/Como contratar/i);
+    } finally {
+      await context.close();
+    }
+  }, 90000);
+
+  for (const viewport of VIEWPORTS) {
+    it(`balão com texto gerado aparece em ${viewport.id} (${viewport.width}x${viewport.height}) sem overflow e com contraste`, async (ctx) => {
+      if (!browser) {
+        console.warn(`[smoke] Chromium indisponível neste ambiente: ${unavailable}`);
+        ctx.skip();
+        return;
+      }
+
+      const generated = [
+        "Eu deixei o 6Point e a Toca do Coelho online: entra em My Projects.",
+        "Meus projetos demo estão rodando agora, vai lá espiar.",
+        "Se quiser ver meu método, abre como eu trabalho.",
+        "A proposta comercial explica como eu contrato, sem preço fechado.",
+        "Fala com os meus agentes no MyAgent e me chama em tempo real.",
+        "O World Analysis é o meu observatório ao vivo, dá uma olhada."
+      ];
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        locale: "pt-BR"
+      });
+
+      try {
+        let batchCalls = 0;
+        await context.route("**/api/agent-lines**", (route) => {
+          batchCalls += 1;
+          route.fulfill({
+            status: 200,
+            contentType: "application/json; charset=utf-8",
+            headers: { "cache-control": "public, s-maxage=21600" },
+            body: JSON.stringify({ lang: "pt", lines: generated, count: generated.length })
+          });
+        });
+
+        const page = await context.newPage();
+        await page.goto(`${baseUrl}/?view=welcome`, { waitUntil: "domcontentloaded" });
+        await page.waitForSelector(".welcome-stage", { timeout: 20000 });
+        await page.evaluate(() => document.fonts?.ready);
+
+        const bubble = page.locator(".mascot-overlay .mascot-bubble[data-line-source=\"ai\"]");
+        await bubble.waitFor({ state: "visible", timeout: 25000 });
+        const line = (await bubble.locator(".mascot-line").innerText()).trim();
+        expect(generated).toContain(line);
+        expect(batchCalls).toBe(1);
+
+        const check = await page.evaluate(() => {
+          const bubble = document.querySelector(".mascot-overlay .mascot-bubble[data-line-source='ai']");
+          const line = bubble?.querySelector(".mascot-line");
+          if (!bubble || !line) return null;
+          const rect = bubble.getBoundingClientRect();
+          const parse = (value) => {
+            const match = String(value || "").match(/rgba?\(([^)]+)\)/);
+            if (!match) return null;
+            const parts = match[1].split(",").map((part) => Number(part.trim()));
+            return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+          };
+          const lum = ({ r, g, b }) => {
+            const c = (v) => {
+              const n = v / 255;
+              return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+          };
+          const ratio = (fg, bg) => {
+            const a = lum(fg);
+            const b = lum(bg);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          };
+          const cs = getComputedStyle(line);
+          let node = line;
+          let bg = null;
+          while (node && node !== document.documentElement) {
+            const color = parse(getComputedStyle(node).backgroundColor);
+            if (color && color.a >= 0.6) {
+              bg = color;
+              break;
+            }
+            node = node.parentElement;
+          }
+          const fg = parse(cs.color);
+          return {
+            text: line.textContent.trim(),
+            fontSize: parseFloat(cs.fontSize),
+            contrast: fg && bg ? Math.round(ratio(fg, bg) * 100) / 100 : 0,
+            inViewport:
+              rect.left >= -1 &&
+              rect.top >= -1 &&
+              rect.right <= window.innerWidth + 1 &&
+              rect.bottom <= window.innerHeight + 1,
+            overflow: document.documentElement.scrollWidth - window.innerWidth,
+            bodyText: (document.getElementById("root")?.innerText || "").trim().length
+          };
+        });
+
+        expect(check).toBeTruthy();
+        expect(check.text).toBe(line);
+        expect(check.inViewport, JSON.stringify(check)).toBe(true);
+        expect(check.contrast, JSON.stringify(check)).toBeGreaterThanOrEqual(4.5);
+        expect(check.overflow, JSON.stringify(check)).toBeLessThanOrEqual(1);
+        expect(check.bodyText).toBeGreaterThan(80);
+        expect(check.fontSize).toBeGreaterThanOrEqual(11);
+
+        await page.screenshot({ path: join(SHOTS, `balloon-ai-${viewport.id}.png`) });
+        expect(existsSync(join(SHOTS, `balloon-ai-${viewport.id}.png`))).toBe(true);
+      } finally {
+        await context.close();
+      }
+    }, 90000);
+  }
+
+  it("a porta não dispara nenhuma chamada de dados antes do Entrar", async (ctx) => {
+    if (!browser) {
+      console.warn(`[smoke] Chromium indisponível neste ambiente: ${unavailable}`);
+      ctx.skip();
+      return;
+    }
+
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      locale: "pt-BR"
+    });
+
+    try {
+      const page = await context.newPage();
+      const dataCalls = [];
+      const consoleErrors = [];
+      page.on("request", (request) => {
+        const url = request.url();
+        if (url.startsWith("/api/") || new URL(url).pathname.startsWith("/api/")) {
+          dataCalls.push(url);
+          return;
+        }
+        if (!url.startsWith(baseUrl)) dataCalls.push(url);
+      });
+      page.on("console", (message) => {
+        if (message.type() === "error") consoleErrors.push(message.text());
+      });
+
+      await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+      await page.waitForSelector(".gate-stage", { timeout: 20000 });
+      await page.waitForTimeout(10500); // passa do primeiro horário possível de balão
+
+      expect(dataCalls, `chamadas antes do Entrar: ${JSON.stringify(dataCalls)}`).toEqual([]);
+      expect(await page.locator(".gate-stage").isVisible()).toBe(true);
+      expect(await page.locator(".gate-hint").isVisible()).toBe(true);
+      expect(await page.locator(".mascot-overlay").count()).toBe(0);
+      expect(consoleErrors.filter((text) => /agent-lines|api\//i.test(text))).toEqual([]);
     } finally {
       await context.close();
     }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import "../world.css";
 import "../streaming.css";
@@ -6,7 +6,10 @@ import "../pages.css";
 import {
   ArrowRight,
   ArrowUpRight,
+  Compass,
+  FileText,
   Folder,
+  Mail,
   MessageSquare,
   Play,
   PlaySquare,
@@ -24,6 +27,7 @@ import { AgentLine } from "./AgentLine.jsx";
 import { ContributionsCard } from "./ContributionsCard.jsx";
 import { HamburgerMenu } from "./HamburgerMenu.jsx";
 import { WelcomeHow } from "./HowIWork.jsx";
+import { Reveal } from "./Reveal.jsx";
 
 // Catálogo fixo dos projetos exibidos na seção "O que está no ar agora".
 // Quais aparecem e em que ordem vem de /api/chat?action=welcome e é editado
@@ -147,6 +151,13 @@ const DOCK_SECTIONS = [
   { id: "page-contact", key: "welcome.dockContact", view: "contact" }
 ];
 
+// Próximos passos visuais no fechamento das boas-vindas.
+const NEXT_STEPS = [
+  { id: "how", view: "how", Icon: Compass, agent: "leak" },
+  { id: "proposal", view: "proposal", Icon: FileText, agent: "muza" },
+  { id: "contact", view: "contact", Icon: Mail, agent: "leak" }
+];
+
 function formatUtcClock(date) {
   return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
@@ -188,7 +199,7 @@ function WelcomeGreeting() {
   }
 
   return (
-    <>
+    <div className="welcome-greeting">
       <div className="welcome-polyglot-bar" role="tablist" aria-label={t("welcome.greetingsAria")}>
         {GREETINGS.map((item, idx) => (
           <button
@@ -205,6 +216,7 @@ function WelcomeGreeting() {
       </div>
 
       <div className="welcome-salutation-slot">
+        <span className="welcome-greeting-rule" aria-hidden="true" />
         <AnimatePresence mode="wait">
           <motion.p
             key={activeGreeting.lang}
@@ -220,7 +232,35 @@ function WelcomeGreeting() {
           </motion.p>
         </AnimatePresence>
       </div>
-    </>
+    </div>
+  );
+}
+
+// Linha viva do agente que reage ao passar o cursor e ao toque: vibra como voz
+// (state speaking) por um instante, sem re-renderizar o portal inteiro.
+function LiveAgentFigure({ agent }) {
+  const [speaking, setSpeaking] = useState(false);
+  const timerRef = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const wake = () => {
+    setSpeaking(true);
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setSpeaking(false), 1100);
+  };
+
+  const state = speaking ? "speaking" : agent === "muza" ? "waiting" : "idle";
+
+  return (
+    <span
+      className={`welcome-agent-live-line welcome-agent-live-line--${agent}${speaking ? " is-speaking" : ""}`}
+      onPointerEnter={wake}
+      onPointerDown={wake}
+      aria-hidden="true"
+    >
+      <MascotFigure agent={agent} size={64} state={state} />
+    </span>
   );
 }
 
@@ -462,24 +502,37 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
           </div>
         </section>
 
-        <ContributionsCard variant="band" />
+        <div className="welcome-journey">
+          <div className="welcome-thread" aria-hidden="true">
+            <span className="welcome-thread-leak" />
+            <span className="welcome-thread-muza" />
+            <span className="welcome-thread-node" />
+          </div>
 
-        <section
-          id="welcome-agents"
-          className="intro-section welcome-section welcome-agents"
-          aria-labelledby="welcome-agents-title"
-        >
-          <div className="intro-section-head">
+          <Reveal className="welcome-contrib">
+            <ContributionsCard variant="band" />
+          </Reveal>
+
+          <section
+            id="welcome-agents"
+            className="intro-section welcome-section welcome-agents"
+            aria-labelledby="welcome-agents-title"
+          >
+          <Reveal className="intro-section-head" delay={40}>
             <span className="intro-kicker">{t("welcome.agentsKicker")}</span>
             <h2 id="welcome-agents-title">{t("welcome.agentsTitle")}</h2>
             <p>{t("welcome.agentsLead")}</p>
-          </div>
+          </Reveal>
 
           <div className="welcome-agents-grid">
-            <article className="welcome-agent-card welcome-agent-card--leak">
+            <Reveal
+              as="article"
+              className="welcome-agent-card welcome-agent-card--leak"
+              delay={60}
+            >
               <div className="welcome-agent-head">
-                <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-leak" aria-hidden="true">
-                  <MascotFigure agent="leak" size={40} state="idle" />
+                <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-leak">
+                  <LiveAgentFigure agent="leak" />
                 </span>
                 <div>
                   <div className="welcome-agent-title-row">
@@ -495,12 +548,25 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 <li>{t("welcome.agentsLeakTag2")}</li>
                 <li>{t("welcome.agentsLeakTag3")}</li>
               </ul>
-            </article>
+              <a
+                className="welcome-agent-myagent"
+                href={MYAGENT_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>{t("welcome.agentLeakMyagent")}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </Reveal>
 
-            <article className="welcome-agent-card welcome-agent-card--muza">
+            <Reveal
+              as="article"
+              className="welcome-agent-card welcome-agent-card--muza"
+              delay={120}
+            >
               <div className="welcome-agent-head">
-                <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-muza" aria-hidden="true">
-                  <MascotFigure agent="muza" size={40} state="waiting" />
+                <span className="welcome-agent-avatar welcome-agent-avatar--mascot is-muza">
+                  <LiveAgentFigure agent="muza" />
                 </span>
                 <div>
                   <div className="welcome-agent-title-row">
@@ -516,10 +582,21 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                 <li>{t("welcome.agentsMuzaTag2")}</li>
                 <li>{t("welcome.agentsMuzaTag3")}</li>
               </ul>
-            </article>
+              <a
+                className="welcome-agent-myagent"
+                href={MYAGENT_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>{t("welcome.agentMuzaMyagent")}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </Reveal>
           </div>
 
-          <p className="welcome-agents-flow">{t("welcome.agentsFlow")}</p>
+          <Reveal as="p" className="welcome-agents-flow" delay={140}>
+            {t("welcome.agentsFlow")}
+          </Reveal>
 
           <div className="welcome-agents-actions">
             <button type="button" className="welcome-primary-btn" onClick={onEnterGithub}>
@@ -538,22 +615,22 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
-        </section>
+          </section>
 
-        <section
-          id="welcome-suite"
-          className="intro-section welcome-section welcome-suite"
-          aria-labelledby="welcome-suite-title"
-        >
-          <div className="intro-section-head">
+          <section
+            id="welcome-suite"
+            className="intro-section welcome-section welcome-suite"
+            aria-labelledby="welcome-suite-title"
+          >
+          <Reveal className="intro-section-head" delay={40}>
             <span className="intro-kicker">{t("welcome.deckKicker")}</span>
             <h2 id="welcome-suite-title">{t("welcome.deckTitle")}</h2>
             <p>{t("welcome.deckLead")}</p>
-          </div>
+          </Reveal>
 
           <div className="welcome-deck">
             {featured && (
-              <div className="welcome-featured">
+              <Reveal className="welcome-featured" delay={40}>
                 <div className="welcome-card-top">
                   <span className="welcome-card-badge">{t("welcome.featuredHead")}</span>
                   <span className="welcome-card-source">
@@ -616,15 +693,17 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                   {t("welcome.exploreStreaming")}
                   <ArrowRight size={13} aria-hidden="true" />
                 </button>
-              </div>
+              </Reveal>
             )}
 
             {products.length > 0 && (
               <div className="welcome-saas-grid" data-count={products.length}>
-                {products.map((product) => (
-                  <article
+                {products.map((product, index) => (
+                  <Reveal
+                    as="article"
                     key={product.id}
                     className={`welcome-saas-preview welcome-saas-preview--${product.id}`}
+                    delay={Math.min(index * 50, 100)}
                   >
                     <div className="welcome-saas-chrome">
                       <span className="welcome-saas-dots" aria-hidden="true">
@@ -704,21 +783,74 @@ export function WelcomePortal({ profile, onEnterGithub, onEnterProjects, onEnter
                         <ArrowUpRight size={15} aria-hidden="true" />
                       </a>
                     </div>
-                  </article>
+                  </Reveal>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="welcome-tools-block">
+          <Reveal className="welcome-tools-block" delay={120}>
             <span className="intro-kicker">{t("welcome.toolsLabel")}</span>
             <div className="welcome-tools-stack">
               {(TOOLS[lang] || TOOLS.pt).map((tool) => (
                 <span key={tool}>{tool}</span>
               ))}
             </div>
-          </div>
-        </section>
+          </Reveal>
+          </section>
+
+          <section
+            id="welcome-next"
+            className="intro-section welcome-section welcome-next"
+            aria-labelledby="welcome-next-title"
+          >
+            <Reveal className="intro-section-head" delay={40}>
+              <span className="intro-kicker">{t("welcome.nextKicker")}</span>
+              <h2 id="welcome-next-title">{t("welcome.nextTitle")}</h2>
+              <p>{t("welcome.nextLead")}</p>
+            </Reveal>
+
+            <div className="welcome-next-grid">
+              {NEXT_STEPS.map(({ id, view, Icon, agent }, index) => (
+                <Reveal
+                  as="button"
+                  key={id}
+                  type="button"
+                  className={`welcome-next-card welcome-next-card--${agent}`}
+                  delay={Math.min(index * 60, 120)}
+                  onClick={() => onNavigate?.(view)}
+                >
+                  <span className="welcome-next-top">
+                    <span className="welcome-next-icon">
+                      <Icon size={18} aria-hidden="true" />
+                    </span>
+                    <span className="welcome-next-num" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </span>
+                  <span className="welcome-next-title">
+                    {t(`welcome.next.${id}.title`)}
+                  </span>
+                  <span className="welcome-next-body">
+                    {t(`welcome.next.${id}.body`)}
+                  </span>
+                  <span className="welcome-next-cta">
+                    <span>{t("welcome.next.cta")}</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                  <span className="welcome-next-line" aria-hidden="true">
+                    <AgentLine
+                      agent={agent}
+                      state={agent === "muza" ? "waiting" : "idle"}
+                      size={72}
+                      decorative
+                    />
+                  </span>
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
 
       <nav className="welcome-dock" aria-label={t("welcome.dockAria")}>
