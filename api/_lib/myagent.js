@@ -1,8 +1,8 @@
-// Integração de registro com o hub myagent (https://www.mikaeldmts.space/api/v1).
+// Integração de registro com o hub myagent (https://www.myecosystem.space/api/v1).
 // Somente operações de escrita seguras: criar atividade (POST /activities) e
 // criar anotação (POST /notes). Nunca apaga nem altera registros existentes.
 
-const DEFAULT_BASE_URL = "https://www.mikaeldmts.space/api/v1";
+const DEFAULT_BASE_URL = "https://www.myecosystem.space/api/v1";
 const SOURCE = "dashboard/datazeromi";
 const ALLOWED_PATHS = new Set(["/activities", "/notes"]);
 

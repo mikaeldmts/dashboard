@@ -137,14 +137,14 @@ export default {
       "O aceite é a assinatura da proposta. É ela que abre a imersão e o prazo combinado.",
     "proposal.cta": "Falar pelo myagent",
     "proposal.ctaBody":
-      "Para combinar o escopo, o contato é pelo myagent em mikaeldmts.space. Quem atende são os meus agentes — Leak e Muza — e essa automação pode me chamar em tempo real quando for necessário.",
+      "Para combinar o escopo, o contato é pelo myagent em myecosystem.space. Quem atende são os meus agentes — Leak e Muza — e essa automação pode me chamar em tempo real quando for necessário.",
 
     "contact.kicker": "ENTRE EM CONTATO COMIGO",
     "contact.title": "Entre em contato comigo",
     "contact.lead":
       "Três caminhos. O myagent é o atendimento principal: a conversa começa com a automação, não com um formulário desta página.",
     "contact.myagent.kicker": "MYAGENT · EM DESTAQUE",
-    "contact.myagent.title": "mikaeldmts.space",
+    "contact.myagent.title": "myecosystem.space",
     "contact.myagent.body":
       "Pelo myagent você é atendido pelos meus agentes de inteligência artificial — o Leak e a Muza. Essa automação pode me chamar em tempo real quando for necessário.",
     "contact.linkedin.title": "LinkedIn",
@@ -400,14 +400,14 @@ export default {
       "Acceptance is the signature of the proposal. That signature opens the immersion and the agreed timeline.",
     "proposal.cta": "Talk through myagent",
     "proposal.ctaBody":
-      "To agree the scope, contact is through myagent at mikaeldmts.space. My agents — Leak and Muza — take the conversation, and that automation can call me in real time when needed.",
+      "To agree the scope, contact is through myagent at myecosystem.space. My agents — Leak and Muza — take the conversation, and that automation can call me in real time when needed.",
 
     "contact.kicker": "CONTACT ME",
     "contact.title": "Contact me",
     "contact.lead":
       "Three ways in. myagent is the main desk: the conversation starts with the automation, not with a form on this page.",
     "contact.myagent.kicker": "MYAGENT · FEATURED",
-    "contact.myagent.title": "mikaeldmts.space",
+    "contact.myagent.title": "myecosystem.space",
     "contact.myagent.body":
       "Through myagent you are served by my artificial intelligence agents — Leak and Muza. That automation can call me in real time when needed.",
     "contact.linkedin.title": "LinkedIn",

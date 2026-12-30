@@ -81,7 +81,7 @@ const WHY_ITEMS = [
   { id: "agents", Icon: Sparkles }
 ];
 
-const MYAGENT_URL = "https://mikaeldmts.space";
+const MYAGENT_URL = "https://myecosystem.space";
 const LINKEDIN_URL = "https://www.linkedin.com/in/mikaelferreira";
 const GITHUB_URL = "https://github.com/mikaeldmts";
 
@@ -142,7 +142,7 @@ function DocPrint({ kicker, title, children }) {
         <p className="doc-print-kicker">{kicker}</p>
         <h1>{title}</h1>
         {children}
-        <footer className="doc-print-foot">datazeromi · Mikael F. de Matos · mikaeldmts.space</footer>
+        <footer className="doc-print-foot">datazeromi · Mikael F. de Matos · myecosystem.space</footer>
       </article>
     </div>,
     document.body

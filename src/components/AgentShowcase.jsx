@@ -3,7 +3,7 @@ import { RotateCcw, Send } from "lucide-react";
 import { useI18n } from "../lib/i18n.jsx";
 import { MascotFigure } from "./MascotCameo.jsx";
 
-const SITE = "mikaeldmts.space";
+const SITE = "myecosystem.space";
 
 // Cartela de estreia no hero: o lockup "LEAK & MUZA" da arte de referência,
 // com as duas linhas clicáveis para responderem ao visitante.

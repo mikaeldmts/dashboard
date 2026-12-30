@@ -63,16 +63,16 @@ describe("portfolio pages", () => {
     expect(within(page).getByText(/Confidencialidade/i)).toBeInTheDocument();
     expect(within(page).getByRole("heading", { name: "Aceite" })).toBeInTheDocument();
     const cta = within(page).getByRole("link", { name: /Falar pelo myagent/i });
-    expect(cta).toHaveAttribute("href", "https://mikaeldmts.space");
+    expect(cta).toHaveAttribute("href", "https://myecosystem.space");
     expect(page.textContent).not.toMatch(/R\$\s*\d|US\$\s*\d|\b\d+\s*(reais|dollars)\b/i);
     expect(within(page).getByRole("button", { name: /Baixar PDF/i })).toBeInTheDocument();
   });
 
   it("offers linkedin, github and a featured myagent that can call Mikael", () => {
     renderUi(<ContactPage onNavigate={() => {}} />);
-    expect(screen.getByRole("link", { name: /mikaeldmts\.space/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /myecosystem\.space/i })).toHaveAttribute(
       "href",
-      "https://mikaeldmts.space"
+      "https://myecosystem.space"
     );
     expect(screen.getByText(/pode me chamar em tempo real/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /LinkedIn/i })).toHaveAttribute(
